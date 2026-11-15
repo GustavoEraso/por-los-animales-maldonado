@@ -29,7 +29,7 @@ export default async function Nosotros() {
   const sponsorMap = new Map<string, SponsorType>(sponsors.map((s) => [s.id, s]));
 
   return (
-    <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+    <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-paper">
       <Hero imgURL="/nosotros.webp" imgAlt="cachorros jugando mientras su madre mira desde atras" />
       <section className="flex flex-col lg:flex-row gap-4 px-9 py-4 w-full  max-w-7xl justify-center items-center">
         <section className="w-full">
@@ -40,13 +40,13 @@ export default async function Nosotros() {
               alt="Rescate animal"
               width={300}
               height={400}
-              className="w-full h-auto object-cover rounded-lg"
+              className="w-full h-auto object-cover border-2 border-ink"
               priority
             />
           </div>
 
           {/* Texto que rodea la imagen */}
-          <p className="mt-4 text-lg leading-relaxed">
+          <p className="mt-4 text-base font-medium leading-relaxed text-ink/80">
             <strong>Por Los Animales</strong> empezó sin saber en lo que se iba a convertir. Una de
             nuestras compañeras hizo la página para difundir algún caso que se encontraba en la
             calle y no molestar a sus contactos personales. Enseguida tuvo el apoyo de conocidos y
@@ -74,7 +74,7 @@ export default async function Nosotros() {
           <div className="clear-both"></div>
         </section>
       </section>
-      <h3 className="uppercase text-center text-balance text-2xl lg:text-4xl font-bold   text-black px-4 ">
+      <h3 className="font-display uppercase text-center text-balance text-3xl lg:text-4xl text-ink px-4 ">
         ¿Cómo desarrollamos nuestras actividades?
       </h3>
       <section>

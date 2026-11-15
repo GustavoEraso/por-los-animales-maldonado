@@ -21,14 +21,14 @@ function ThanksContent() {
 
   return (
     <>
-      <h1 className="text-3xl lg:text-5xl font-bold text-center text-balance text-black">
+      <h1 className="font-display text-3xl uppercase text-center text-balance text-ink lg:text-5xl">
         ¡Gracias <span className="capitalize">{name}</span>!
       </h1>
-      <p className="text-lg lg:text-xl text-center text-balance text-gray-700">
+      <p className="text-base lg:text-lg text-center text-balance text-ink/70">
         Tu {contributionType[type]} de {amount} {currency}
         {type === 'suscription' ? ' al mes' : ''} es muy valiosa para nosotros.
       </p>
-      <p className="text-lg lg:text-xl text-center text-balance text-gray-700">
+      <p className="text-base lg:text-lg text-center text-balance text-ink/70">
         Con tu ayuda, podemos seguir brindando atención y amor a nuestros animales rescatados.
       </p>
     </>
@@ -38,7 +38,7 @@ function ThanksContent() {
 // Componente principal de la página
 export default function ThanksPage() {
   return (
-    <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+    <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-paper">
       <Hero
         imgURL="/madre-con-cachorros.webp"
         imgAlt="cachorros jugando mientras su madre mira desde atras"

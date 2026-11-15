@@ -37,36 +37,35 @@ export default function LoginForm(): React.ReactElement {
   };
 
   return (
-    <div className=" bg-white flex min-h-full flex-1 flex-col justify-center px-6 py-12 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
+    <div className="flex min-h-full flex-1 flex-col justify-center bg-paper px-6 py-16 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <Image
           width={500}
           height={500}
-          className="mx-auto h-48 w-auto"
+          className="mx-auto h-40 w-auto border-2 border-ink bg-paper-light p-2 shadow-brutal"
           src={'/logo300.webp'}
           alt="logo por los animales"
         />
-        <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-          Hola Bienvenido!!
+        <h2 className="mt-8 text-center font-display text-3xl uppercase leading-none tracking-tight text-ink">
+          Hola, bienvenido
         </h2>
-        <p className="mt-10 text-center text-xl font-bold  tracking-tight text-gray-900 text-balance">
-          {' '}
+        <p className="mt-4 text-center text-sm font-medium leading-relaxed text-ink/70">
           Accedé con tu cuenta de Google para continuar.
         </p>
       </div>
 
-      <div className=" flex flex-col gap-8 mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+      <div className="mt-10 flex flex-col gap-8 sm:mx-auto sm:w-full sm:max-w-sm">
         <button
           onClick={() => {
             handleGoogleSigIn();
           }}
           type="button"
-          className="flex w-full justify-center items-center gap-4 rounded-md bg-gray-200 px-3 py-1.5 text-sm font-semibold leading-6  shadow-sm hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="flex w-full items-center justify-center gap-4 border-2 border-ink bg-paper-light px-5 py-4 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
           <Image
             width={500}
             height={500}
-            className="w-8 h-8"
+            className="h-6 w-6"
             src="https://cloudinary-res.cloudinary.com/image/upload/v1645708175/sign_up/cdnlogo.com_google-icon.svg"
             alt=" google logo"
           />

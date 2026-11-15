@@ -29,7 +29,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
 
   if (!animal) {
     return (
-      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-paper">
         <Hero title="ups" />
         <section className="flex flex-col gap-4 px-9 py-4 max-w-7xl">
           <h1>Mascota no encontrada</h1>
@@ -75,7 +75,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
   };
 
   return (
-    <div className="flex flex-col items-center pb-6 gap-8 w-full min-h-screen bg-white">
+    <div className="flex flex-col items-center pb-6 gap-8 w-full min-h-screen bg-paper">
       <ViewTransition name={`animal-${id}`}>
         <Hero imgURL={bannerImg.imgUrl} title={name} imgAlt={bannerImg.imgAlt} enableShare />
       </ViewTransition>
@@ -84,42 +84,42 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex flex-col md:flex-row gap-4 px-9 py-4 w-full max-w-7xl">
           <div className="flex flex-col gap-4 text-start text-black px-2 md:w-3/5">
             <textarea
-              className="text-green-dark text-lg font-bold field-sizing-content resize-none"
+              className="field-sizing-content resize-none border-2 border-ink bg-paper-light p-4 text-base font-medium leading-relaxed text-ink"
               value={description}
               readOnly
               aria-label="Descripción del animal"
               disabled
             />
-            <ul className="list-disc pl-4 text-green-dark">
-              <li className="text-xl font-semibold">
+            <ul className="list-disc pl-4 text-ink">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Estado:{' '}
                 <span className="font-normal">{`${isAvailable ? 'Disponible' : 'De momento no se puede adoptar'}`}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Género: <span className="font-normal">{gender}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Especie: <span className="font-normal">{species}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Tamaño: <span className="font-normal">{size}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Situación actual: <span className="font-normal">{status}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Edad: <span className="font-normal">{yearsOrMonthsElapsed(aproxBirthDate)}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Esperándote desde:{' '}
                 <span className="font-normal">{`${formatDateMMYYYY(waitingSince)} (hace ${yearsOrMonthsElapsed(waitingSince)})`}</span>
               </li>
-              <li className="text-xl font-semibold">
+              <li className="text-sm font-bold uppercase tracking-wide">
                 Está esterilizado:{' '}
                 <span className="font-normal">{YesNoUnknownMap[isSterilized]}</span>
               </li>
               <li>
-                <span className="text-xl font-semibold">Compatibilidad:</span>
+                <span className="text-sm font-bold uppercase tracking-wide">Compatibilidad:</span>
                 <ul className="list-disc pl-4 ">
                   <li>
                     {' '}
@@ -139,21 +139,21 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
             </ul>
             {isAvailable && (
               <Modal buttonText="Postularme para adopción">
-                <section className="flex flex-col items-center justify-around bg-cream-light w-full h-full p-4 gap-1 text-center ">
-                  <h4 className="font-extrabold text-2xl  text-green-dark">
+                <section className="flex h-full w-full flex-col items-center justify-around gap-3 border-2 border-ink bg-paper-light p-6 text-center">
+                  <h4 className="font-display text-2xl uppercase leading-tight text-ink">
                     Antes de continuar, por favor lee con atención:
                   </h4>
-                  <p className=" text-green-dark text-md font-bold ">
+                  <p className="text-sm font-medium leading-relaxed text-ink/80">
                     Adoptar una mascota es un compromiso para toda la vida. No se trata de una
                     decisión impulsiva, sino de una responsabilidad que requiere tiempo, dedicación,
                     amor y recursos.
                   </p>
 
-                  <p className=" text-green-dark text-md font-bold ">
+                  <p className="text-sm font-medium leading-relaxed text-ink/80">
                     Si estás completamente seguro de que puedes ofrecerle un hogar responsable y
                     amoroso, entonces te invitamos a continuar con el formulario.
                   </p>
-                  <p className=" text-green-dark text-md font-bold ">
+                  <p className="text-sm font-medium leading-relaxed text-ink/80">
                     Gracias por querer cambiar una vida. 🐾❤️
                   </p>
                   {/* <a href="https://docs.google.com/forms/d/1csJabjokYazcnd5CB4inEXJF27_m_9UjK854l1p_G3o/edit?ts=62f54023#" target="_blank" */}
@@ -171,14 +171,14 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
             )}
 
             {!isAvailable && (
-              <div className="text-red-600 font-bold text-xl">
+              <div className="border-2 border-signal bg-signal/10 p-4 text-sm font-bold uppercase tracking-wide text-signal">
                 Actualmente {name} no está disponible para adopción. Si deseas más información,
                 contáctanos a través de nuestras redes sociales o correo electrónico.
               </div>
             )}
           </div>
           {/* Photo Carrousel */}
-          <div className="w-full md:w-2/5 h-auto rounded-lg bg-amber-sunset">
+          <div className="h-auto w-full border-2 border-ink bg-paper-light p-2 shadow-brutal md:w-2/5">
             <PhotoCarrousel images={img} />
           </div>
         </div>
@@ -209,7 +209,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
       </section>
       {parents.length > 0 && (
         <section className="flex flex-col items-center gap-4 px-9 py-4 w-full max-w-7xl">
-          <h3 className="text-2xl font-bold text-green-dark">Padres</h3>
+          <h3 className="font-display text-2xl uppercase text-ink">Padres</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 w-full">
             {parents.map((parent) => (
               <div key={parent.id} className="flex flex-col items-center gap-1">
@@ -225,7 +225,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
 
       {siblings.length > 0 && (
         <section className="flex flex-col items-center gap-4 px-9 py-4 w-full max-w-7xl">
-          <h3 className="text-2xl font-bold text-green-dark">
+          <h3 className="font-display text-2xl uppercase text-ink">
             🐾 Hermanos de camada ({animal.litterName})
           </h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 w-full">
@@ -238,7 +238,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
 
       {offspring.length > 0 && (
         <section className="flex flex-col items-center gap-4 px-9 py-4 w-full max-w-7xl">
-          <h3 className="text-2xl font-bold text-green-dark">Hijos ({offspring.length})</h3>
+          <h3 className="font-display text-2xl uppercase text-ink">Hijos ({offspring.length})</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 w-full">
             {offspring.map((child) => (
               <Card key={child.id} animal={child} />
@@ -256,9 +256,9 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
  */
 function AnimalDetailsFallback() {
   return (
-    <div className="flex flex-col items-center justify-center gap-8 w-full min-h-screen bg-white">
+    <div className="flex flex-col items-center justify-center gap-8 w-full min-h-screen bg-paper">
       <Loader />
-      <p className="text-green-dark text-lg">Cargando información...</p>
+      <p className="text-ink text-lg">Cargando información...</p>
     </div>
   );
 }

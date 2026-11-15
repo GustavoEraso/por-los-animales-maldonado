@@ -5,23 +5,23 @@ import ShareButton from '@/elements/ShareButton';
 
 export default function Bingo() {
   return (
-    <section className="flex flex-col items-center justify-center w-full bg-white p-6">
+    <section className="flex flex-col items-center justify-center w-full bg-paper p-6">
       <div className="flex flex-col lg:flex-row gap-8 items-center justify-center w-full  ">
         <Image
           width={500}
           height={500}
           src="https://res.cloudinary.com/dytabfg7v/image/upload/v1760111715/flyer_njhq2f.webp"
           alt="Flyer del Bingo solidario"
-          className="w-full  lg:w-1/3 rounded-lg shadow-lg "
+          className="w-full border-2 border-ink shadow-brutal lg:w-1/3"
         />
-        <div className="flex flex-col w-full gap-4 text-start text-black px-2 ">
-          <h3 className="font-bold text-3xl  sm:text-4xl balance text-center">
+        <div className="flex flex-col w-full gap-4 text-start text-ink px-2 ">
+          <h3 className="font-display text-3xl uppercase text-center sm:text-4xl">
             🎉¡BINGO, BINGO!🎉
           </h3>
           <p className="text-lg">
             ¡Ya están disponibles los bonos para nuestro gran Bingo solidario!
           </p>
-          <p className="text-lg bg-[#25d366] active:scale-95 shadow-md text-white rounded-md p-2 w-fit">
+          <p className="border-2 border-ink bg-green-forest p-2 w-fit text-paper shadow-brutal-sm">
             <SmartLink href="https://wa.me/59895260657" className="flex gap-1 w-fit">
               Pedí el tuyo al <strong>095 260 657</strong> <WhatsAppIcon />
             </SmartLink>
@@ -49,7 +49,7 @@ export default function Bingo() {
           </p>
           <p className="text-lg font-semibold">
             Será una tarde llena de diversión, solidaridad y premios…{' '}
-            <span className="text-amber-sunset">
+            <span className="bg-sun px-1 text-ink">
               PODES GANARTE UN PASAJE PARA 2 PERSONAS A BUENOS AIRES
             </span>{' '}
             y muchos premios más 🎁 incluso para los amigos de 4 🐾
@@ -70,11 +70,11 @@ export default function Bingo() {
             </SmartLink>{' '}
             por impulsar este hermoso evento y apoyarnos siempre.
           </p>
-          <p className="text-lg font-bold text-caramel-deep">
+          <p className="text-lg font-bold text-signal">
             No te quedes sin tu bono, se van rápido 🥳
           </p>
           <div className="flex flex-col gap-4 lg:flex-row items-center justify-center p-4">
-            <p className="text-lg bg-[#25d366] shadow-md active:scale-95 text-white rounded-md p-2 w-fit">
+            <p className="border-2 border-ink bg-green-forest p-2 w-fit text-paper shadow-brutal-sm">
               <SmartLink href="https://wa.me/59895260657" className="flex gap-1 w-fit">
                 Pedí el tuyo al <strong>095 260 657</strong> <WhatsAppIcon />
               </SmartLink>
@@ -83,7 +83,7 @@ export default function Bingo() {
               shareTitle="Bingo Solidario"
               shareText="¡Participa y gana increíbles premios!"
               urlToShare="https://www.porlosanimalesmaldonado.org/bingo"
-              className="text-2xl bg-amber-sunset hover:bg-amber-600 active:scale-95 text-white font-bold py-2 px-4 rounded-full flex items-center justify-center w-fit mx-auto"
+              className="border-2 border-ink bg-sun px-4 py-2 font-display text-sm uppercase text-ink shadow-brutal flex items-center justify-center w-fit mx-auto"
             >
               {' '}
               Avisale a tus amigos !

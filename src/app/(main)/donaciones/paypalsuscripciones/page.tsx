@@ -31,9 +31,9 @@ export default function PaypalSuscripciones() {
     ['100', 'P-9UA87528FR860041CNCEVPQA'],
   ];
   return (
-    <div>
+    <div className="min-h-screen bg-paper">
       <Hero title="Paypal suscripciones" />
-      <section className="flex flex-col items-center justify-center p-8 w-full   text-black text-lg">
+      <section className="flex flex-col items-center justify-center p-8 w-full   text-ink text-lg">
         <p className="max-w-7xl">
           Las suscripciones económicas de ustedes son nuestro respaldo fundamental para continuar
           con nuestra labor. Los aportes recurrentes se destinan principalmente a cubrir atención
@@ -44,10 +44,10 @@ export default function PaypalSuscripciones() {
 
       <PayPalProvider type="subscription">
         {/* PayPal suscribirse */}
-        <article className=" flex flex-col items-center justify-between bg-white rounded-lg  w-full py-8 gap-10 ">
+        <article className="mx-auto my-8 flex w-[calc(100%-2rem)] max-w-5xl flex-col items-center justify-between gap-10 border-2 border-ink bg-paper-light p-6 shadow-brutal sm:p-8">
           <Image src="/paypal-3.svg" alt="logo paypal" width={300} height={80} />
 
-          <p className="text-xl text-black   font-bold">Planes de suscripción mensual</p>
+          <p className="font-display text-xl uppercase text-ink">Planes de suscripción mensual</p>
 
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 w-full h-full place-items-center max-w-xl">
             {subscriptionPlans.map(([amount, planId], index) => (
