@@ -1,16 +1,23 @@
+import type { Metadata } from 'next';
+import Image from 'next/image';
 import HeroCarrousel from '@/components/HeroCarrousel';
-import CircleCard from '@/components/CircleCard';
+import Card from '@/components/Card';
 import RevealSection from '@/components/RevealSection';
 import LogoCarousel from '@/components/LogoCarousel';
-import SmartLink from '@/lib/SmartLink';
-import { FacebookIcon, InstagramIcon } from '@/components/Icons';
 import ImpactoBanner from '@/components/ImpactoBanner';
 import JsonLd from '@/components/JsonLd';
+import Marquee from '@/components/ui/Marquee';
+import SectionHeading from '@/components/ui/SectionHeading';
+import Sticker from '@/components/ui/Sticker';
+import ActionPanel from '@/components/ui/ActionPanel';
+import SmartLink from '@/lib/SmartLink';
+import { FacebookIcon, InstagramIcon } from '@/components/Icons';
 import { getSponsorsData, getCarouselsForPlace } from '@/lib/data/sponsors';
 import { getBannersData } from '@/lib/data/banners';
-import { SponsorType } from '@/types';
+import { getAnimalsData } from '@/lib/data/animals';
+import { getDashboardAnalyticsData } from '@/lib/data/dashboardAnalytics';
 import { SITE_URL, SITE_NAME } from '@/lib/site';
-import type { Metadata } from 'next';
+import type { SponsorType } from '@/types';
 
 const ORGANIZATION_JSON_LD = {
   '@context': 'https://schema.org',
@@ -31,6 +38,40 @@ const ORGANIZATION_JSON_LD = {
   },
 };
 
+/**
+ * Estimated adoptions completed before the digital record started (pre-2025).
+ * It is added to the registered total so the historical figure keeps growing
+ * with every new adoption entered in the admin panel.
+ */
+const HISTORICAL_ADOPTIONS_ESTIMATE = 6500;
+
+/**
+ * Builds the YYYY-MM keys for the twelve months ending at the provided month.
+ * It does not read the current time, so the page stays cacheable.
+ *
+ * @param latestMonthKey - Latest month with registered activity (YYYY-MM)
+ * @returns Month keys ordered from oldest to newest
+ */
+function getLastTwelveMonthKeys(latestMonthKey: string): string[] {
+  const [latestYear, latestMonth] = latestMonthKey.split('-').map(Number);
+
+  if (!Number.isFinite(latestYear) || !Number.isFinite(latestMonth)) {
+    return [];
+  }
+
+  const latestMonthIndex = latestYear * 12 + (latestMonth - 1);
+  const monthKeys: string[] = [];
+
+  for (let monthOffset = 11; monthOffset >= 0; monthOffset -= 1) {
+    const monthIndex = latestMonthIndex - monthOffset;
+    const year = Math.floor(monthIndex / 12);
+    const month = (monthIndex % 12) + 1;
+    monthKeys.push(`${year}-${String(month).padStart(2, '0')}`);
+  }
+
+  return monthKeys;
+}
+
 export const generateMetadata = (): Metadata => {
   return {
     title: { absolute: SITE_NAME },
@@ -46,158 +87,272 @@ export const generateMetadata = (): Metadata => {
 };
 
 export default async function Home() {
-  const [banners, sponsors, carousels] = await Promise.all([
+  const [banners, sponsors, carousels, animals, analytics] = await Promise.all([
     getBannersData(),
     getSponsorsData(),
     getCarouselsForPlace('home'),
+    getAnimalsData(),
+    getDashboardAnalyticsData(),
   ]);
 
-  const sponsorMap = new Map<string, SponsorType>(sponsors.map((s) => [s.id, s]));
+  const sponsorMap = new Map(sponsors.map((sponsor) => [sponsor.id, sponsor]));
+
+  const adoptableAnimalsTotal = animals.filter(
+    (animal) =>
+      animal.status !== 'adoptado' && animal.status !== 'fallecido' && animal.isAvailable !== false
+  );
+  const adoptableAnimals = adoptableAnimalsTotal.slice(0, 6);
+
+  const adoptionTotal = analytics
+    ? Object.values(analytics.monthly).reduce((total, month) => total + month.adoptionCount, 0)
+    : 0;
+
+  const analyticsMonthKeys = analytics ? Object.keys(analytics.monthly).sort() : [];
+  const latestAnalyticsMonthKey =
+    analyticsMonthKeys.length > 0 ? analyticsMonthKeys[analyticsMonthKeys.length - 1] : null;
+
+  const lastTwelveMonthsAdoptionTotal =
+    analytics && latestAnalyticsMonthKey
+      ? getLastTwelveMonthKeys(latestAnalyticsMonthKey).reduce(
+          (total, monthKey) => total + (analytics.monthly[monthKey]?.adoptionCount ?? 0),
+          0
+        )
+      : 0;
+
+  const historicalAdoptionTotal = adoptionTotal + HISTORICAL_ADOPTIONS_ESTIMATE;
+
+  const stats = [
+    {
+      value: `${historicalAdoptionTotal.toLocaleString('es-UY')}+`,
+      label: 'Histórico',
+    },
+    {
+      value: lastTwelveMonthsAdoptionTotal.toLocaleString('es-UY'),
+      label: 'Últimos 12 meses',
+    },
+    {
+      value: adoptableAnimalsTotal.length.toLocaleString('es-UY'),
+      label: 'Buscando hogar',
+    },
+  ];
 
   return (
-    <div className="flex flex-col items-center min-h-screen overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
       <JsonLd data={ORGANIZATION_JSON_LD} />
       <HeroCarrousel items={banners} replaceDefault />
-      {/* <Hero /> */}
-      <main className="flex flex-col w-full  items-center justify-center">
-        <section className="flex flex-col items-center justify-center w-full bg-white px-6">
-          <div className="flex flex-col md:flex-row gap-8 items-center justify-center w-full max-w-6xl py-16">
-            <div className="bg-cream-light rounded-full w-full max-w-lg aspect-square flex items-center justify-center">
-              <img className="w-9/12" src="/logo300.webp" alt="logo" />
-            </div>
-            <div className="flex flex-col gap-4   text-start text-black px-2">
-              <h3 className="font-bold text-4xl">CONOCENOS</h3>
-              <p>
-                Somos un equipo de personas impulsadas por la empatía hacia los animales,
-                reconociéndolos como nuestros semejantes debido a su capacidad para experimentar
-                placer, alegría, dolor y sufrimiento.
-              </p>
-              <SmartLink variant="primary" href="/nosotros">
-                Ver más
-              </SmartLink>
-            </div>
-          </div>
-        </section>
+      <Marquee
+        items={['Rescatamos', 'Cuidamos', 'Buscamos un hogar', 'Adoptá', 'Colaborá']}
+        tone="sun"
+      />
 
-        <section className="flex flex-col items-center justify-center w-full bg-cream-light px-6">
-          <div className="flex flex-col md:flex-row gap-8 items-center justify-center w-full max-w-6xl py-16">
-            <div className="w-full min-w-1/3 flex items-center justify-center">
-              <CircleCard
-                imgAlt="imagen madre cn sus cachorros"
-                imgUrl="/madre-con-cachorros.webp"
-                linkUrl="/adopta"
-                linkText="quiero adoptar"
-              />
+      <main className="flex w-full flex-col">
+        {/* Quiénes somos */}
+        <section className="grain border-b-2 border-ink bg-paper px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <div className="relative">
+              <div className="border-2 border-ink bg-paper-light p-2 shadow-brutal">
+                <div className="aspect-square overflow-hidden border-2 border-ink">
+                  <Image
+                    src="/madre-con-cachorros.webp"
+                    alt="Madre con sus cachorros rescatados"
+                    width={800}
+                    height={800}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+              <Sticker tone="signal" rotate="2" className="absolute -bottom-4 right-4">
+                Maldonado, Uruguay
+              </Sticker>
             </div>
-            <div className="flex flex-col gap-4   text-start text-black px-2">
-              <h3 className="font-bold text-4xl uppercase">adoptá</h3>
-              <p>
-                Al pensar en adoptar, es crucial tener en cuenta diversos factores para garantizar
-                una convivencia armoniosa. Evalúa el espacio disponible en tu hogar, el tiempo que
-                puedes dedicar al juego y paseo, así como los costos asociados con la alimentación,
-                atención veterinaria y cuidado durante las vacaciones. Asegúrate de que tu elección
-                de mascota se ajuste a tu estilo de vida y a la cantidad de tiempo que puedes
-                comprometer.
-              </p>
-              <div className="flex flex-col md:flex-row gap-4 items-center justify-center">
-                <SmartLink variant="primary" href="/adopta#antes-de-adoptar">
-                  Antes de adoptar
+
+            <div className="flex flex-col gap-6">
+              <SectionHeading
+                eyebrow="Quiénes somos"
+                title="Rescatamos. Cuidamos. Buscamos un hogar."
+                description="Somos un grupo de rescatistas independientes que trabaja todos los días para que perros y gatos en situación de calle tengan una segunda oportunidad."
+              />
+              <div className="flex flex-wrap gap-3">
+                <SmartLink href="/nosotros" variant="primary">
+                  Conocenos
+                  <span aria-hidden="true">→</span>
                 </SmartLink>
-                <SmartLink variant="primary" href="/adopta#requisitos">
-                  Requisitos
+                <SmartLink href="/involucrate" variant="secondary">
+                  Sumate
+                  <span aria-hidden="true">→</span>
                 </SmartLink>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="flex flex-col items-center justify-center w-full bg-white">
-          <div className="grid grid-cols-1 sm:grid-cols-2  gap-8 w-full max-w-6xl p-4 py-16">
-            <CircleCard
-              imgUrl={'/perro-amarillo-feliz.webp'}
-              imgAlt={'imagen perro amarillo feliz'}
-              linkUrl={'/donaciones#aportes-economicos'}
-              linkText="doná ahora"
-              invert={true}
+        {/* Animales en adopción */}
+        <section className="border-b-2 border-ink bg-paper-light px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-6xl">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <SectionHeading
+                eyebrow="Adopción"
+                title="Animales en adopción"
+                description="Conocé a quienes están esperando una familia. Cada adopción cambia dos vidas."
+              />
+              <SmartLink href="/adopta" variant="secondary">
+                Ver todos
+                <span aria-hidden="true">→</span>
+              </SmartLink>
+            </div>
+
+            {adoptableAnimals.length > 0 ? (
+              <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {adoptableAnimals.map((animal) => (
+                  <Card key={animal.id} animal={animal} />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-10 border-2 border-ink bg-paper p-8 shadow-brutal">
+                <p className="font-display text-2xl uppercase leading-tight">
+                  No hay animales publicados en este momento.
+                </p>
+                <p className="mt-2 text-sm font-medium text-ink/70">
+                  Escribinos para conocer los casos que están en tránsito o volvé a revisar pronto.
+                </p>
+                <SmartLink
+                  href="mailto:porlosanimalesmaldo@gmail.com"
+                  variant="primary"
+                  className="mt-5 w-fit"
+                >
+                  Contactanos
+                  <span aria-hidden="true">→</span>
+                </SmartLink>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Ayuda + números */}
+        <section className="border-b-2 border-ink bg-paper px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            <ActionPanel
+              eyebrow="Sumate"
+              title="Ayudá a seguir haciendo la diferencia"
+              text="Tu aporte nos permite rescatar, curar y encontrar hogares. También podés colaborar con traslados, tránsitos o difundiendo los casos."
+              ctaLabel="Colaborá"
+              ctaHref="/donaciones"
+              tone="ink"
             />
-            <CircleCard
-              imgUrl="/perro-pelado.webp"
-              imgAlt={'imagen perro blanco que necesita atencion medica'}
-              linkUrl={'/donaciones#donacion-de-insumos'}
-              linkText="doná insumos"
-              invert={false}
-            />
+
+            <div className="border-2 border-ink bg-sun p-6 shadow-brutal sm:p-8">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <p className="font-display text-2xl uppercase leading-none tracking-tight">
+                  Nuestras acciones
+                </p>
+                <span className="border-2 border-ink bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink shadow-brutal-sm">
+                  Desde 2012
+                </span>
+              </div>
+              <ul className="mt-6 divide-y-2 divide-ink border-y-2 border-ink">
+                {stats.map((stat) => (
+                  <li key={stat.label} className="flex items-baseline justify-between gap-4 py-4">
+                    <span className="font-display text-4xl leading-none">{stat.value}</span>
+                    <span className="max-w-[9rem] text-right text-[11px] font-bold uppercase leading-tight tracking-wide text-ink/70">
+                      {stat.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 text-[10px] font-bold uppercase tracking-wide text-ink/50">
+                Histórico estimado: incluye adopciones anteriores a 2025.
+              </p>
+            </div>
           </div>
         </section>
 
         <RevealSection
-          imgSrc="/logo300.webp"
-          imgAlt="Logo"
-          title="Involucrate"
-          text="Hay muchas formas de ayudar a los animales más allá de adoptar. Podés colaborar ayudando con traslados, siendo hogar transitorio, ofreciendo un espacio para guardar donaciones, difundiendo casos en redes o incluso denunciando situaciones de maltrato animal. También recibimos donaciones de insumos, alimentos, mantas o cualquier elemento útil. Cada granito de arena cuenta y suma al bienestar de quienes más nos necesitan. ¡Tu compromiso puede hacer una gran diferencia!"
+          imgSrc="/perro-amarillo-feliz.webp"
+          imgAlt="Perro rescatado sonriendo"
+          title="Hay muchas formas de ayudar"
+          text="Podés ser hogar transitorio, ayudar con traslados, ofrecer un espacio para guardar donaciones, difundir casos o denunciar maltrato. Cada gesto suma al bienestar de quienes más nos necesitan."
           linkHref="/involucrate"
-          linkText="Ver más"
+          linkText="Quiero ayudar"
         />
-        <section className="flex flex-col items-center justify-center w-full  py-12">
-          {/* <h3 className="font-bold text-2xl text-center text-balance md:text-4xl uppercase">
-            Infintas gracias a ellos:
-          </h3> */}
 
-          {carousels.length > 0 &&
-            carousels.map((carousel) => {
-              const logos = carousel.sponsorIds
-                .map((id) => sponsorMap.get(id))
-                .filter((s): s is SponsorType => s !== undefined)
-                .map((s) => ({ src: s.image.imgUrl, alt: s.image.imgAlt, href: s.href }));
+        <ImpactoBanner />
 
-              return logos.length > 0 ? (
-                <LogoCarousel
-                  key={carousel.id}
-                  speed={carousel.speed}
-                  reverse={carousel.direction === 'reverse'}
-                  logos={logos}
-                />
-              ) : null;
-            })}
-        </section>
+        {/* Sponsors */}
+        {carousels.length > 0 && (
+          <section className="border-b-2 border-ink bg-paper px-4 py-14 sm:px-6 lg:px-8">
+            <div className="mx-auto w-full max-w-6xl">
+              <SectionHeading
+                eyebrow="Gracias"
+                title="Nos acompañan"
+                description="Empresas y personas que hacen posible nuestro trabajo."
+              />
+              <div className="mt-8 flex flex-col gap-6">
+                {carousels.map((carousel) => {
+                  const logos = carousel.sponsorIds
+                    .map((id) => sponsorMap.get(id))
+                    .filter((sponsor): sponsor is SponsorType => sponsor !== undefined)
+                    .map((sponsor) => ({
+                      src: sponsor.image.imgUrl,
+                      alt: sponsor.image.imgAlt,
+                      href: sponsor.href,
+                    }));
 
-        <section className="flex flex-col items-center justify-center w-full bg-white px-6 py-12">
-          <div className="flex flex-col gap-4   text-start text-black px-2">
-            <h3 className="font-bold text-4xl uppercase text-center text-balance">
-              siguenos en nuestras redes:
-            </h3>
-            <section className="flex flex-col md:flex-row gap-6 items-center justify-center ">
+                  return logos.length > 0 ? (
+                    <LogoCarousel
+                      key={carousel.id}
+                      speed={carousel.speed}
+                      reverse={carousel.direction === 'reverse'}
+                      logos={logos}
+                    />
+                  ) : null;
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Redes */}
+        <section className="bg-ink px-4 py-16 text-paper sm:px-6 lg:px-8">
+          <div className="mx-auto w-full max-w-6xl">
+            <SectionHeading
+              eyebrow="Comunidad"
+              title="Seguinos en nuestras redes"
+              description="Publicamos rescates, adopciones y formas de ayudar. También podés escribirnos directamente."
+              tone="dark"
+            />
+
+            <div className="mt-8 flex flex-wrap gap-3">
               <SmartLink
                 href="https://www.facebook.com/PorLosAnimalesMaldonado"
                 aria-label="Enlace a Facebook"
+                variant="accent"
               >
-                <span className="flex justify-center items-center p-4 rounded-full gap-2 text-2xl hover:bg-white transition duration-300 ease-in-out">
-                  <FacebookIcon />
-                  FACEBOOK
-                </span>
+                <FacebookIcon size={20} color="currentColor" title="Facebook" />
+                Facebook
               </SmartLink>
               <SmartLink
                 href="https://www.instagram.com/porlosanimales_maldonado/?hl=es"
                 aria-label="Enlace a Instagram"
+                variant="secondary"
               >
-                <span className="flex justify-center items-center p-4 rounded-full gap-2 text-2xl hover:bg-white transition duration-300 ease-in-out">
-                  <InstagramIcon />
-                  INSTAGRAM
-                </span>
+                <InstagramIcon size={20} color="currentColor" title="Instagram" />
+                Instagram
               </SmartLink>
-            </section>
-            <h3 className="font-bold text-4xl uppercase text-center text-balance">
-              nuestro correo electronico:
-            </h3>
-            <SmartLink
-              className=" text-xl md:text-3xl text-center"
-              href="mailto:porlosanimalesmaldo@gmail.com"
-            >
-              porlosanimalesmaldo@gmail.com
-            </SmartLink>
+            </div>
+
+            <div className="mt-10 border-t-2 border-paper/20 pt-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-paper/50">
+                Nuestro correo electrónico
+              </p>
+              <a
+                href="mailto:porlosanimalesmaldo@gmail.com"
+                className="mt-2 inline-block break-all font-display text-2xl uppercase leading-none tracking-tight text-paper underline decoration-sun decoration-4 underline-offset-8 hover:text-sun sm:text-3xl"
+              >
+                porlosanimalesmaldo@gmail.com
+              </a>
+            </div>
           </div>
         </section>
-        <ImpactoBanner />
       </main>
     </div>
   );
