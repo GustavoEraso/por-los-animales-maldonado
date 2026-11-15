@@ -20,7 +20,7 @@ export default function AdoptaSkeleton(): React.ReactElement {
       <section className="flex w-full max-w-7xl flex-col items-center justify-center gap-4 px-4 py-6 sm:px-6 lg:px-8">
         {/* SearchBox Skeleton */}
         <div className="mb-7 w-full">
-          <div className="h-14 w-full animate-pulse border-2 border-ink bg-paper-light" />
+          <div className="h-14 w-full animate-pulse rounded-full border-2 border-ink/10 bg-paper-light" />
         </div>
 
         <div className="w-full">
@@ -38,11 +38,11 @@ export default function AdoptaSkeleton(): React.ReactElement {
           <div className="mt-8 flex flex-col items-center gap-4">
             <div className="h-5 w-40 animate-pulse bg-ink/20" />
             <div className="flex items-center gap-2">
-              <div className="h-10 w-10 animate-pulse border-2 border-ink bg-paper-light" />
-              <div className="h-10 w-10 animate-pulse border-2 border-ink bg-paper-light" />
-              <div className="h-10 w-10 animate-pulse border-2 border-ink bg-paper-light" />
-              <div className="h-10 w-10 animate-pulse border-2 border-ink bg-paper-light" />
-              <div className="h-10 w-10 animate-pulse border-2 border-ink bg-paper-light" />
+              <div className="h-10 w-10 animate-pulse rounded-full border-2 border-ink/10 bg-paper-light" />
+              <div className="h-10 w-10 animate-pulse rounded-full border-2 border-ink/10 bg-paper-light" />
+              <div className="h-10 w-10 animate-pulse rounded-full border-2 border-ink/10 bg-paper-light" />
+              <div className="h-10 w-10 animate-pulse rounded-full border-2 border-ink/10 bg-paper-light" />
+              <div className="h-10 w-10 animate-pulse rounded-full border-2 border-ink/10 bg-paper-light" />
             </div>
           </div>
         </div>
@@ -59,7 +59,7 @@ export default function AdoptaSkeleton(): React.ReactElement {
  */
 function CardSkeleton(): React.ReactElement {
   return (
-    <article className="flex flex-col border-2 border-ink bg-paper-light shadow-brutal">
+    <article className="flex flex-col rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker-sm">
       {/* Image skeleton */}
       <div className="aspect-square animate-pulse border-b-2 border-ink bg-ink/10" />
 

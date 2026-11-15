@@ -21,7 +21,7 @@ function ThanksContent() {
 
   return (
     <>
-      <h1 className="font-display text-3xl uppercase text-center text-balance text-ink lg:text-5xl">
+      <h1 className="font-display text-3xl font-extrabold text-center text-balance text-ink lg:text-5xl">
         ¡Gracias <span className="capitalize">{name}</span>!
       </h1>
       <p className="text-base lg:text-lg text-center text-balance text-ink/70">

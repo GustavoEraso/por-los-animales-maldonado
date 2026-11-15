@@ -55,7 +55,7 @@ export default async function INVOLUCRATE() {
               alt="perro en malas condiciones"
               width={300}
               height={400}
-              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover border-2 border-ink "
+              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
             />
           </section>
         </section>
@@ -85,7 +85,7 @@ export default async function INVOLUCRATE() {
                 , adjuntando pruebas (fotos, videos, audio, denuncia policial si la hay).
               </li>
             </ul>
-            <div className="flex flex-col gap-4 text-start border-2 border-ink bg-paper-light shadow-brutal p-8 w-full max-w-4xl ">
+            <div className="flex flex-col gap-4 text-start rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker p-8 w-full max-w-4xl ">
               <p className=" text-ink text-lg font-bold text-balance">
                 Se recomienda hacer previamente la denuncia policial para luego adjuntarla al
                 formulario de INBA. Se hace en cualquier seccional, sí o sí deben tomarla.
@@ -154,7 +154,7 @@ export default async function INVOLUCRATE() {
               alt="perro en malas condiciones"
               width={300}
               height={400}
-              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover border-2 border-ink "
+              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
             />
           </section>
         </section>
@@ -175,7 +175,7 @@ export default async function INVOLUCRATE() {
               En Maldonado existen diferentes programas de castraciones gratuitas en todo el
               departamento.
             </h4>
-            <div className="flex flex-col gap-4 text-start border-2 border-ink bg-paper-light shadow-brutal p-8 w-full max-w-4xl ">
+            <div className="flex flex-col gap-4 text-start rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker p-8 w-full max-w-4xl ">
               <ul className="display flex flex-col gap-8 list-disc pl-4  text-ink  w-fit">
                 <li className=" text-ink text-xl font-bold text-balance">
                   <strong>CANINAS</strong> a cargo de la Intendencia en conjunto con INBA, pueden
@@ -320,7 +320,7 @@ export default async function INVOLUCRATE() {
                     rel="noopener noreferrer"
                     aria-label="Enlace a Facebook"
                   >
-                    <span className="flex justify-center items-center p-4 rounded-none gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
+                    <span className="flex justify-center items-center p-4 rounded-full gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
                       <FacebookIcon
                         size={24}
                         color="currentColor"
@@ -336,7 +336,7 @@ export default async function INVOLUCRATE() {
                     rel="noopener noreferrer"
                     aria-label="Enlace a Instagram"
                   >
-                    <span className="flex justify-center items-center p-4 rounded-none gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
+                    <span className="flex justify-center items-center p-4 rounded-full gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
                       <InstagramIcon
                         size={24}
                         color="currentColor"
@@ -378,7 +378,7 @@ export default async function INVOLUCRATE() {
               alt="perro en malas condiciones"
               width={300}
               height={400}
-              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover border-2 border-ink "
+              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
             />
           </section>
           <section className="flex flex-col  gap-4 px-9 py-4 w-full  max-w-7xl justify-center items-center">
@@ -430,7 +430,7 @@ export default async function INVOLUCRATE() {
               alt="perro en malas condiciones"
               width={300}
               height={400}
-              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover border-2 border-ink "
+              className="w-full md:w-1/3 h-auto aspect-video md:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
             />
           </section>
         </section>
@@ -518,7 +518,7 @@ export default async function INVOLUCRATE() {
               alt="perro en malas condiciones"
               width={300}
               height={400}
-              className="w-full lg:w-1/3 h-auto aspect-video lg:aspect-square object-cover border-2 border-ink "
+              className="w-full lg:w-1/3 h-auto aspect-video lg:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
             />
           </section>
         </section>
@@ -563,14 +563,14 @@ export default async function INVOLUCRATE() {
             alt="redes"
             width={300}
             height={400}
-            className="w-full md:hidden h-auto aspect-video md:aspect-square object-cover border-2 border-ink "
+            className="w-full md:hidden h-auto aspect-video md:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
           />
           <Image
             src={'/redes-1-1.jpg'}
             alt="perro en malas condiciones"
             width={300}
             height={400}
-            className=" hidden md:block w-1/3 h-auto aspect-video md:aspect-square object-cover border-2 border-ink "
+            className=" hidden md:block w-1/3 h-auto aspect-video md:aspect-square object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm "
           />
         </section>
         <section className="flex flex-col md:flex-row  items-center justify-center ">
@@ -580,7 +580,7 @@ export default async function INVOLUCRATE() {
             rel="noopener noreferrer"
             aria-label="Enlace a Facebook"
           >
-            <span className="flex justify-center items-center p-4 rounded-none gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
+            <span className="flex justify-center items-center p-4 rounded-full gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
               <FacebookIcon
                 size={24}
                 color="currentColor"
@@ -596,7 +596,7 @@ export default async function INVOLUCRATE() {
             rel="noopener noreferrer"
             aria-label="Enlace a Instagram"
           >
-            <span className="flex justify-center items-center p-4 rounded-none gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
+            <span className="flex justify-center items-center p-4 rounded-full gap-2 text-2xl hover:bg-paper-light transition duration-300 ease-in-out">
               <InstagramIcon
                 size={24}
                 color="currentColor"

@@ -69,7 +69,10 @@ export default async function Donaciones() {
         {/* MENCIONANOS Y AYUDANOS */}
         {cardSponsors.length > 0 && (
           <section className="w-full max-w-7xl px-3 py-6">
-            <h3 id="mensiones" className="font-display text-3xl uppercase text-ink text-center">
+            <h3
+              id="mensiones"
+              className="font-display text-3xl font-extrabold text-ink text-center"
+            >
               MENCIONANOS Y AYUDANOS!!!
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 w-full py-6 gap-4">
@@ -81,16 +84,19 @@ export default async function Donaciones() {
         )}
 
         {/* APORTES ECONOMICOS */}
-        <h3 id="aportes-economicos" className="font-display text-3xl uppercase text-ink text-center">
+        <h3
+          id="aportes-economicos"
+          className="font-display text-3xl font-extrabold text-ink text-center"
+        >
           APORTES ECONOMICOS
         </h3>
         <section className="grid grid-cols-1 sm:grid-cols-2 w-full max-w-7xl py-6 px-3 gap-4">
           {/* PayPal donacion */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
               <Image src="/paypal-3.svg" alt="logo PayPal" width={300} height={80} />
-              <h3 className="font-display text-xl uppercase text-ink text-center">
+              <h3 className="font-display text-xl font-extrabold text-ink text-center">
                 Donaciones por PayPal
               </h3>
             </header>
@@ -115,7 +121,7 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full max-w-md">
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full max-w-md">
               <p className="text-base font-semibold text-ink mb-3">
                 ¿Preferís donar todos los meses?
               </p>
@@ -124,7 +130,7 @@ export default async function Donaciones() {
               </p>
               <Link
                 href="/donaciones/paypalsuscripciones"
-                className="inline-block border-2 border-ink bg-[#0070ba] px-5 py-3 text-center font-display text-sm uppercase tracking-wide text-white shadow-brutal-sm transition-colors hover:bg-[#005ea6]"
+                className="inline-block rounded-full border-2 border-paper-light bg-[#0070ba] px-5 py-3 text-center font-display text-sm font-extrabold uppercase tracking-wide text-white shadow-sticker-sm transition-colors hover:bg-[#005ea6]"
               >
                 Ver planes de suscripción
               </Link>
@@ -132,7 +138,7 @@ export default async function Donaciones() {
           </article>
 
           {/* Mercado Pago */}
-          <article className="flex flex-col items-center justify-between border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center justify-between rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
               <Image
@@ -141,56 +147,54 @@ export default async function Donaciones() {
                 width={300}
                 height={80}
               />
-              <h3 className="font-display text-xl uppercase text-ink text-center">
+              <h3 className="font-display text-xl font-extrabold text-ink text-center">
                 Donaciones por Mercado Pago
               </h3>
             </header>
 
             {/* Main - Botones de donación */}
             <main className="w-full flex flex-col gap-4">
-              <p className="text-center text-base font-semibold text-ink">
-                Elegí el monto a donar
-              </p>
+              <p className="text-center text-base font-semibold text-ink">Elegí el monto a donar</p>
               <section className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full place-items-center">
                 <SmartLink
                   href="https://mpago.la/1wGBy73"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $50
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/2rEweLb"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $100
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/2CwawDF"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $200
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/1NDdWeX"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $500
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/16nU73n"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $1000
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/2L5g2xM"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $1500
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/31eZYyd"
-                  className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none md:col-span-2"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none md:col-span-2"
                 >
                   $2000
                 </SmartLink>
@@ -198,7 +202,7 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full max-w-md">
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full max-w-md">
               <p className="text-base font-semibold text-ink mb-3">
                 ¿Preferís donar todos los meses?
               </p>
@@ -207,7 +211,7 @@ export default async function Donaciones() {
               </p>
               <SmartLink
                 href="https://www.mercadopago.com.uy/subscriptions/checkout?preapproval_plan_id=2c9380848dc7c6e8018dd0ac13f8052e"
-                className="flex w-full items-center justify-center border-2 border-ink bg-sun px-6 py-4 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-4 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
               >
                 Suscripción mensual
               </SmartLink>
@@ -215,10 +219,10 @@ export default async function Donaciones() {
           </article>
 
           {/* MiDinero */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Transferencias MiDinero
               </h3>
               <Image
@@ -248,7 +252,7 @@ export default async function Donaciones() {
                 />
               </section>
 
-              <mark className="border-2 border-ink bg-green-forest px-6 py-3 text-center text-paper shadow-brutal-sm">
+              <mark className="rounded-full border-2 border-paper-light bg-green-forest px-6 py-3 text-center text-paper-light shadow-sticker-sm">
                 <p className="font-bold text-xl">
                   Cuenta: <span className="font-extrabold">679131</span>
                 </p>
@@ -256,7 +260,7 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full">
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full">
               <p className="text-base font-semibold text-ink">
                 Transferí directamente a nuestra cuenta MiDinero para ayudar a nuestros rescatados
               </p>
@@ -264,10 +268,10 @@ export default async function Donaciones() {
           </article>
 
           {/* Lopez quintana dinero */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Donación Directa en Veterinaria
               </h3>
               <Image
@@ -281,25 +285,25 @@ export default async function Donaciones() {
 
             {/* Main - Información de contacto */}
             <main className="w-full max-w-md flex flex-col gap-4">
-              <section className="border-2 border-ink bg-paper p-4 text-center">
-                <h4 className="font-display text-lg uppercase text-ink mb-3">Ubicación</h4>
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
+                <h4 className="font-display text-lg font-extrabold text-ink mb-3">Ubicación</h4>
                 <p className="text-base mb-1">
                   <strong>Dirección:</strong> 25 de mayo 890, Maldonado
                 </p>
               </section>
 
-              <section className="border-2 border-ink bg-paper p-4 text-center">
-                <h4 className="font-display text-lg uppercase text-ink mb-3">Teléfonos</h4>
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
+                <h4 className="font-display text-lg font-extrabold text-ink mb-3">Teléfonos</h4>
                 <div className="flex flex-wrap justify-center gap-2">
                   <a
                     href="tel:+59842223864"
-                    className="border-2 border-ink bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper shadow-brutal-sm transition-colors hover:bg-green-dark"
+                    className="rounded-full border-2 border-paper-light bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-colors hover:bg-green-dark"
                   >
                     4222-3864
                   </a>
                   <a
                     href="tel:+59891929271"
-                    className="border-2 border-ink bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper shadow-brutal-sm transition-colors hover:bg-green-dark"
+                    className="rounded-full border-2 border-paper-light bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-colors hover:bg-green-dark"
                   >
                     091 929 271
                   </a>
@@ -308,7 +312,7 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full">
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full">
               <p className="text-base font-semibold text-ink mb-3">
                 Podés colaborar directamente en López Quintana a nuestro nombre
               </p>
@@ -325,10 +329,10 @@ export default async function Donaciones() {
           </article>
 
           {/* 3IMPACTO */}
-          <article className="sm:col-span-2 flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="sm:col-span-2 flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Comunidad
               </h3>
               <Image
@@ -342,8 +346,8 @@ export default async function Donaciones() {
 
             {/* Main  */}
             <main className="w-full max-w-md sm:max-w-full flex flex-col gap-4 ">
-              <section className="border-2 border-ink bg-paper p-4 text-center">
-                <h4 className="font-display text-lg uppercase text-ink mb-3">Ubicación</h4>
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
+                <h4 className="font-display text-lg font-extrabold text-ink mb-3">Ubicación</h4>
                 <p className="text-base mb-1">
                   3Impacto es una plataforma que impulsa proyectos con impacto social y ambiental. A
                   través de su sistema de “escudos”, permite que personas y empresas apoyen causas
@@ -358,8 +362,8 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full">
-              <h4 className="font-display text-lg uppercase text-ink mb-3">Quiero unirme!</h4>
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full">
+              <h4 className="font-display text-lg font-extrabold text-ink mb-3">Quiero unirme!</h4>
               <div className="flex flex-col justify-center items-center gap-2">
                 <p className="text-base mb-1">
                   Cada escudo adquirido en 3Impacto ayuda directamente a que podamos continuar
@@ -367,7 +371,7 @@ export default async function Donaciones() {
                 </p>
                 <SmartLink
                   href="https://3impacto.eco/marketplace/proyecto-plam"
-                  className="flex items-center justify-center gap-2 border-2 border-ink bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper shadow-brutal-sm transition-colors hover:bg-green-dark"
+                  className="flex items-center justify-center gap-2 rounded-full border-2 border-paper-light bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-colors hover:bg-green-dark"
                 >
                   Adquirir escudo <ShieldIcon size={30} color="white" />
                 </SmartLink>
@@ -376,17 +380,20 @@ export default async function Donaciones() {
           </article>
         </section>
 
-        <h3 id="donacion-de-insumos" className="font-display text-3xl uppercase text-ink text-center">
+        <h3
+          id="donacion-de-insumos"
+          className="font-display text-3xl font-extrabold text-ink text-center"
+        >
           DONACIÓN DE INSUMOS
         </h3>
 
         {/* DONACION DE INSUMOS */}
         <section className="grid grid-cols-1 sm:grid-cols-2 w-full max-w-7xl py-6 px-3 gap-4">
           {/* Lopez quintana insumos */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Donación de Insumos
               </h3>
               <Image
@@ -400,25 +407,25 @@ export default async function Donaciones() {
 
             {/* Main - Información de contacto */}
             <main className="w-full max-w-md flex flex-col gap-4">
-              <section className="border-2 border-ink bg-paper p-4 text-center">
-                <h4 className="font-display text-lg uppercase text-ink mb-3">Ubicación</h4>
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
+                <h4 className="font-display text-lg font-extrabold text-ink mb-3">Ubicación</h4>
                 <p className="text-base mb-1">
                   <strong>Dirección:</strong> 25 de mayo 890, Maldonado
                 </p>
               </section>
 
-              <section className="border-2 border-ink bg-paper p-4 text-center">
-                <h4 className="font-display text-lg uppercase text-ink mb-3">Teléfonos</h4>
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
+                <h4 className="font-display text-lg font-extrabold text-ink mb-3">Teléfonos</h4>
                 <div className="flex flex-wrap justify-center gap-2">
                   <a
                     href="tel:+59842223864"
-                    className="border-2 border-ink bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper shadow-brutal-sm transition-colors hover:bg-green-dark"
+                    className="rounded-full border-2 border-paper-light bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-colors hover:bg-green-dark"
                   >
                     4222-3864
                   </a>
                   <a
                     href="tel:+59891929271"
-                    className="border-2 border-ink bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper shadow-brutal-sm transition-colors hover:bg-green-dark"
+                    className="rounded-full border-2 border-paper-light bg-green-forest px-4 py-2 font-bold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-colors hover:bg-green-dark"
                   >
                     091 929 271
                   </a>
@@ -427,7 +434,7 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full">
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full">
               <p className="text-base font-semibold text-ink mb-3">
                 Podés donar medicamentos e insumos y dejarlos en la veterinaria a nuestro nombre
               </p>
@@ -441,10 +448,10 @@ export default async function Donaciones() {
           </article>
 
           {/* Raciones la coronilla */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Donación de Ración
               </h3>
               <Image
@@ -458,11 +465,11 @@ export default async function Donaciones() {
 
             {/* Main */}
             <main className="w-full max-w-md flex flex-col gap-4">
-              <section className="flex flex-col  items-center justify-center border-2 border-ink bg-paper p-4 text-center">
-                <h4 className="font-display text-lg uppercase text-ink mb-3"> Contacto</h4>
+              <section className="flex flex-col  items-center justify-center rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
+                <h4 className="font-display text-lg font-extrabold text-ink mb-3"> Contacto</h4>
                 <SmartLink
                   href="https://wa.me/59899160536"
-                  className="flex items-center justify-center gap-2 max-w-fit border-2 border-ink bg-green-forest px-4 py-2 font-display text-sm uppercase tracking-wide text-paper shadow-brutal-sm mt-2"
+                  className="rounded-full flex items-center justify-center gap-2 max-w-fit border-2 border-paper-light bg-green-forest px-4 py-2 font-display text-sm font-extrabold uppercase tracking-wide text-paper-light shadow-sticker-sm mt-2"
                 >
                   <WhatsAppIcon size={20} color="white" /> 099 160 536
                 </SmartLink>
@@ -470,10 +477,8 @@ export default async function Donaciones() {
             </main>
 
             {/* Footer */}
-            <footer className="border-2 border-ink bg-paper p-4 text-center w-full">
-              <p className="text-base font-semibold text-ink mb-2">
-                🙌 Donación a precio de costo
-              </p>
+            <footer className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center w-full">
+              <p className="text-base font-semibold text-ink mb-2">🙌 Donación a precio de costo</p>
               <p className="text-sm text-ink">
                 Podés donar ración a través de Raciones La Coronilla,
                 <mark className="bg-amber-sunset/30 px-1 ml-1">nos deja a precio de costo</mark>
@@ -483,16 +488,19 @@ export default async function Donaciones() {
         </section>
 
         {/* OTRAS FORMAS DE APORTAR */}
-        <h3 id="donacion-de-insumos" className="font-display text-3xl uppercase text-ink text-center">
+        <h3
+          id="donacion-de-insumos"
+          className="font-display text-3xl font-extrabold text-ink text-center"
+        >
           OTRAS FORMAS DE APORTAR
         </h3>
 
         <section className="grid grid-cols-1 sm:grid-cols-2 w-full max-w-7xl py-6 px-3 gap-4">
           {/* TRANSITORIO */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Ser Hogar Transitorio
               </h3>
               <Image
@@ -506,7 +514,7 @@ export default async function Donaciones() {
 
             {/* Main */}
             <main className="w-full flex flex-col items-center gap-4">
-              <section className="border-2 border-ink bg-paper p-4 text-center">
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
                 <p className="text-base text-ink leading-relaxed">
                   Prestás un espacio seguro mientras nosotros nos encargamos de{' '}
                   <mark className="bg-amber-sunset/30 px-1">alimento</mark>,{' '}
@@ -525,10 +533,10 @@ export default async function Donaciones() {
           </article>
 
           {/* TRASLADOS SOLIDARIOS */}
-          <article className="flex flex-col items-center border-2 border-ink bg-paper-light shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex flex-col items-center rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
             {/* Header */}
             <header className="flex flex-col items-center gap-4 w-full">
-              <h3 className="font-display text-2xl uppercase text-ink text-center text-balance">
+              <h3 className="font-display text-2xl font-extrabold text-ink text-center text-balance">
                 Traslados Solidarios
               </h3>
               <Image
@@ -542,7 +550,7 @@ export default async function Donaciones() {
 
             {/* Main */}
             <main className="w-full flex flex-col items-center gap-4">
-              <section className="border-2 border-ink bg-paper p-4 text-center">
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
                 <p className="text-base text-ink leading-relaxed mb-3">
                   ¿Tenés <mark className="bg-amber-sunset/30 px-1">auto</mark> y un{' '}
                   <mark className="bg-amber-sunset/30 px-1">rato libre</mark>?
@@ -564,7 +572,7 @@ export default async function Donaciones() {
         </section>
 
         <section className="flex flex-col items-center justify-center w-full max-w-7xl px-3 gap-4">
-          <article className="flex flex-col items-center border-2 border-ink bg-green-forest/15 shadow-brutal w-full py-8 px-4 gap-6">
+          <article className="flex w-full flex-col items-center gap-6 rounded-sticker border-4 border-paper-light bg-green-forest/10 px-4 py-8 shadow-sticker sm:col-span-2">
             {/* Header */}
             <header className="w-full text-center">
               <h3 className="font-bold text-ink text-4xl text-balance mb-2">
@@ -574,7 +582,7 @@ export default async function Donaciones() {
 
             {/* Main */}
             <main className="w-full flex flex-col items-center gap-4">
-              <section className="border-2 border-ink bg-paper p-4 text-center max-w-2xl">
+              <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center max-w-2xl">
                 <p className="text-base text-ink leading-relaxed">
                   Si querés colaborar con otro tipo de donaciones, como{' '}
                   <mark className="bg-amber-sunset/30 px-1">mantas</mark>,{' '}

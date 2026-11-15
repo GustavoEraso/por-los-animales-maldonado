@@ -44,10 +44,12 @@ export default function PaypalSuscripciones() {
 
       <PayPalProvider type="subscription">
         {/* PayPal suscribirse */}
-        <article className="mx-auto my-8 flex w-[calc(100%-2rem)] max-w-5xl flex-col items-center justify-between gap-10 border-2 border-ink bg-paper-light p-6 shadow-brutal sm:p-8">
+        <article className="mx-auto my-8 flex w-[calc(100%-2rem)] max-w-5xl flex-col items-center justify-between gap-10 rounded-sticker-lg border-4 border-paper-light bg-paper-light p-6 shadow-sticker sm:p-8">
           <Image src="/paypal-3.svg" alt="logo paypal" width={300} height={80} />
 
-          <p className="font-display text-xl uppercase text-ink">Planes de suscripción mensual</p>
+          <p className="font-display text-xl font-extrabold text-ink">
+            Planes de suscripción mensual
+          </p>
 
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 w-full h-full place-items-center max-w-xl">
             {subscriptionPlans.map(([amount, planId], index) => (

@@ -40,7 +40,7 @@ export default async function Nosotros() {
               alt="Rescate animal"
               width={300}
               height={400}
-              className="w-full h-auto object-cover border-2 border-ink"
+              className="w-full h-auto object-cover rounded-sticker border-4 border-paper-light shadow-sticker-sm"
               priority
             />
           </div>
@@ -74,7 +74,7 @@ export default async function Nosotros() {
           <div className="clear-both"></div>
         </section>
       </section>
-      <h3 className="font-display uppercase text-center text-balance text-3xl lg:text-4xl text-ink px-4 ">
+      <h3 className="font-display text-center text-balance text-3xl lg:text-4xl text-ink px-4 ">
         ¿Cómo desarrollamos nuestras actividades?
       </h3>
       <section>

@@ -84,7 +84,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
         <div className="flex flex-col md:flex-row gap-4 px-9 py-4 w-full max-w-7xl">
           <div className="flex flex-col gap-4 text-start text-black px-2 md:w-3/5">
             <textarea
-              className="field-sizing-content resize-none border-2 border-ink bg-paper-light p-4 text-base font-medium leading-relaxed text-ink"
+              className="field-sizing-content resize-none rounded-2xl border-2 border-ink/10 bg-paper-light p-4 text-base font-medium leading-relaxed text-ink"
               value={description}
               readOnly
               aria-label="Descripción del animal"
@@ -139,7 +139,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
             </ul>
             {isAvailable && (
               <Modal buttonText="Postularme para adopción">
-                <section className="flex h-full w-full flex-col items-center justify-around gap-3 border-2 border-ink bg-paper-light p-6 text-center">
+                <section className="flex h-full w-full flex-col items-center justify-around gap-3 rounded-sticker border-4 border-paper-light bg-paper-light p-6 text-center shadow-sticker">
                   <h4 className="font-display text-2xl uppercase leading-tight text-ink">
                     Antes de continuar, por favor lee con atención:
                   </h4>
@@ -178,7 +178,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
             )}
           </div>
           {/* Photo Carrousel */}
-          <div className="h-auto w-full border-2 border-ink bg-paper-light p-2 shadow-brutal md:w-2/5">
+          <div className="h-auto w-full rounded-sticker border-4 border-paper-light bg-paper-light p-2 shadow-sticker md:w-2/5">
             <PhotoCarrousel images={img} />
           </div>
         </div>

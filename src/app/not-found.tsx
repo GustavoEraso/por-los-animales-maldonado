@@ -18,7 +18,7 @@ export default function NotFound(): React.ReactElement {
         width={200}
         height={200}
       />
-      <h1 className="font-display text-6xl uppercase leading-none text-ink">404</h1>
+      <h1 className="font-display text-6xl font-extrabold leading-none text-ink">404</h1>
       <p className="text-balance text-base font-medium text-ink/60">
         La página que buscás no existe
       </p>
