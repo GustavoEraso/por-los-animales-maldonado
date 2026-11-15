@@ -1,4 +1,5 @@
 import React from 'react';
+import StickerText from './StickerText';
 
 interface SectionHeadingProps {
   /** Short label rendered inside a sticker above the title. */
@@ -18,7 +19,7 @@ interface SectionHeadingProps {
 }
 
 /**
- * Section title block for the neo-brutalist public pages.
+ * Section title block for the cartoon-sticker public pages.
  *
  * @param props - Heading content and visual options
  * @returns The heading block
@@ -45,27 +46,24 @@ export default function SectionHeading({
     >
       {eyebrow && (
         <span
-          className={`inline-flex items-center border-2 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] ${
-            isDark
-              ? 'border-paper bg-sun text-ink shadow-brutal-paper-sm'
-              : 'border-ink bg-sun text-ink shadow-brutal-sm'
+          className={`inline-flex items-center rounded-full border-2 px-4 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] shadow-sticker-sm ${
+            isDark ? 'border-paper-light bg-sun text-ink' : 'border-ink bg-sun text-ink'
           }`}
         >
           {eyebrow}
         </span>
       )}
-      <h2
+      <StickerText
+        as="h2"
         id={id}
-        className={`font-display text-4xl uppercase leading-[0.9] tracking-tight sm:text-5xl lg:text-6xl ${
-          isDark ? 'text-paper' : 'text-ink'
-        }`}
-      >
-        {title}
-      </h2>
+        text={title}
+        tone="yellow"
+        className="-rotate-1 mt-1 mb-2 font-display text-4xl font-extrabold leading-[1.15] tracking-tight sm:text-5xl lg:text-6xl"
+      />
       {description && (
         <p
-          className={`max-w-2xl text-base font-medium leading-relaxed sm:text-lg ${
-            isDark ? 'text-paper/80' : 'text-ink/70'
+          className={`max-w-2xl text-base font-semibold leading-relaxed sm:text-lg ${
+            isDark ? 'text-paper-light/80' : 'text-ink/70'
           }`}
         >
           {description}

@@ -3,39 +3,51 @@
 @config "../../tailwind.config.js";
 
 :root {
-  --background: #f4eddf;
-  --foreground: #0b0b0b;
+  --background: #f6efd8;
+  --foreground: #241f19;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Neo-brutalist palette layered on top of the PLAM brand colors. */
-  --color-ink: #0b0b0b;
-  --color-paper: #f4eddf;
-  --color-paper-light: #fdfaf2;
-  --color-signal: #d7263d;
-  --color-sun: #ffc857;
+  /* Cute playful / cartoon sticker palette */
+  --color-ink: #241f19;
+  --color-paper: #f6efd8;
+  --color-paper-light: #fffdf7;
+  --color-signal: #e23a2e;
+  --color-sun: #ffd21e;
+  --color-pink: #ff9eb5;
 
-  --color-green-forest: #606c38; /* Verde bosque profundo - Conexión con la naturaleza */
-  --color-green-dark: #283618; /* Verde oliva oscuro - Fuerza y estabilidad */
-  --color-cream-light: #fefae0; /* Crema cálido - Fondo suave y acogedor */
-  --color-amber-sunset: #dda15e; /* Ámbar suave - Detalles cálidos */
-  --color-caramel-deep: #bc6c25; /* Caramelo intenso - Acentos energéticos */
+  --color-green-forest: #3f7d2e;
+  --color-green-dark: #28551f;
+  --color-cream-light: #f6efd8;
+  --color-amber-sunset: #ffd21e;
+  --color-caramel-deep: #e23a2e;
 
-  --font-sans: var(--font-archivo), Helvetica, Arial, sans-serif;
-  --font-display: var(--font-archivo-black), Impact, Haettenschweiler, sans-serif;
+  --font-sans: var(--font-nunito), 'Nunito', system-ui, sans-serif;
+  --font-display: var(--font-baloo), 'Baloo 2', 'Trebuchet MS', sans-serif;
+  --font-handwritten: var(--font-caveat), 'Caveat', cursive;
 
-  --shadow-brutal-sm: 2px 2px 0 0 var(--color-ink);
-  --shadow-brutal: 4px 4px 0 0 var(--color-ink);
-  --shadow-brutal-lg: 6px 6px 0 0 var(--color-ink);
-  --shadow-brutal-paper-sm: 2px 2px 0 0 var(--color-paper);
-  --shadow-brutal-paper: 4px 4px 0 0 var(--color-paper);
+  --radius-sticker: 1.75rem;
+  --radius-sticker-lg: 2.5rem;
+
+  --shadow-sticker-sm: 0 2px 0 rgb(36 31 25 / 0.12);
+  --shadow-sticker: 0 5px 0 rgb(36 31 25 / 0.12), 0 10px 22px rgb(36 31 25 / 0.12);
+  --shadow-sticker-lg: 0 8px 0 rgb(36 31 25 / 0.12), 0 16px 30px rgb(36 31 25 / 0.14);
+
+  /* Legacy aliases keep the remaining neo-brutalist class names soft. */
+  --shadow-brutal-sm: 0 2px 0 rgb(36 31 25 / 0.12);
+  --shadow-brutal: 0 5px 0 rgb(36 31 25 / 0.12), 0 10px 22px rgb(36 31 25 / 0.12);
+  --shadow-brutal-lg: 0 8px 0 rgb(36 31 25 / 0.12), 0 16px 30px rgb(36 31 25 / 0.14);
+  --shadow-brutal-paper-sm: 0 2px 0 rgb(255 253 247 / 0.22);
+  --shadow-brutal-paper: 0 5px 0 rgb(255 253 247 / 0.22);
 
   --animate-wiggle: wiggle 2s ease-in-out forwards;
   --animate-rise: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-marquee: marquee 32s linear infinite;
+  --animate-float: float 3.2s ease-in-out infinite;
+  --animate-wiggle-soft: wiggle-soft 2.8s ease-in-out infinite;
 
   @keyframes rise {
     from {
@@ -45,6 +57,26 @@
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes wiggle-soft {
+    0%,
+    100% {
+      transform: rotate(-1.5deg);
+    }
+    50% {
+      transform: rotate(1.5deg);
     }
   }
 
@@ -86,7 +118,7 @@
   body {
     background-color: var(--color-paper);
     color: var(--color-ink);
-    font-family: var(--font-archivo), Helvetica, Arial, sans-serif;
+    font-family: var(--font-nunito), 'Nunito', system-ui, sans-serif;
   }
 
   ::selection {
@@ -95,39 +127,178 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-signal);
+    outline: 3px solid var(--color-green-forest);
     outline-offset: 3px;
   }
 }
 
 @layer utilities {
-  .brutal-card {
+  .sticker-card {
+    border: 4px solid var(--color-paper-light);
+    border-radius: var(--radius-sticker);
+    background-color: var(--color-paper-light);
+    box-shadow: var(--shadow-sticker);
+  }
+
+  .sticker-card-interactive {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .sticker-card-interactive:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+    box-shadow: var(--shadow-sticker-lg);
+  }
+
+  .sticker-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     border: 2px solid var(--color-ink);
-    box-shadow: var(--shadow-brutal);
+    border-radius: 9999px;
+    background-color: var(--color-paper-light);
+    padding: 0.2rem 0.75rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  /* Clean plotter-cut text: stacked grid layers with vector strokes. */
+  .sticker-3d {
+    display: inline-grid;
+    max-width: 100%;
+    --sticker-inner-width: 4px;
+    --sticker-outer-width: 10px;
+    filter: drop-shadow(0 4px 0 rgb(36 31 25 / 0.14));
+  }
+
+  .sticker-3d-fill {
+    grid-area: 1 / 1;
+    z-index: 2;
+    color: var(--sticker-fill);
+  }
+
+  .sticker-3d::before,
+  .sticker-3d::after {
+    content: attr(data-text);
+    grid-area: 1 / 1;
+    color: transparent;
+    pointer-events: none;
+  }
+
+  .sticker-3d::before {
+    z-index: 1;
+    -webkit-text-stroke-width: var(--sticker-inner-width);
+    -webkit-text-stroke-color: var(--sticker-inner);
+  }
+
+  .sticker-3d::after {
+    z-index: 0;
+    -webkit-text-stroke-width: var(--sticker-outer-width);
+    -webkit-text-stroke-color: var(--sticker-outer);
+  }
+
+  .sticker-3d-sm {
+    --sticker-inner-width: 2.5px;
+    --sticker-outer-width: 6px;
+  }
+
+  .sticker-3d-yellow {
+    --sticker-fill: var(--color-sun);
+    --sticker-inner: var(--color-ink);
+    --sticker-outer: var(--color-paper-light);
+  }
+
+  .sticker-3d-white {
+    --sticker-fill: var(--color-paper-light);
+    --sticker-inner: var(--color-ink);
+    --sticker-outer: var(--color-paper-light);
+  }
+
+  .sticker-3d-green {
+    --sticker-fill: var(--color-green-forest);
+    --sticker-inner: var(--color-ink);
+    --sticker-outer: var(--color-paper-light);
+  }
+
+  .sticker-3d-pink {
+    --sticker-fill: var(--color-pink);
+    --sticker-inner: var(--color-ink);
+    --sticker-outer: var(--color-paper-light);
+  }
+
+  .sticker-3d-ink {
+    --sticker-fill: var(--color-ink);
+    --sticker-inner: var(--color-paper-light);
+    --sticker-outer: var(--color-ink);
+  }
+
+  .photo-caption {
+    text-shadow:
+      0 2px 12px rgb(0 0 0 / 0.85),
+      0 1px 3px rgb(0 0 0 / 0.95);
+  }
+
+  .paper-section {
+    position: relative;
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(rgb(36 31 25 / 0.035) 0.6px, transparent 0.6px),
+      radial-gradient(rgb(255 255 255 / 0.35) 0.6px, transparent 0.6px);
+    background-position:
+      0 0,
+      4px 4px;
+    background-size: 8px 8px;
+  }
+
+  .handwritten {
+    font-family: var(--font-caveat), 'Caveat', cursive;
+    font-weight: 600;
+  }
+
+  .brush-underline {
+    position: relative;
+    display: inline-block;
+    z-index: 0;
+  }
+
+  .brush-underline::after {
+    content: '';
+    position: absolute;
+    left: -0.08em;
+    right: -0.08em;
+    bottom: 0.02em;
+    height: 0.28em;
+    z-index: -1;
+    background-color: var(--color-sun);
+    border-radius: 9999px;
+    transform: rotate(-1deg);
+  }
+
+  .brutal-card {
+    border: 4px solid var(--color-paper-light);
+    border-radius: var(--radius-sticker);
+    box-shadow: var(--shadow-sticker);
   }
 
   .brutal-card-interactive {
     transition:
-      transform 150ms ease,
-      box-shadow 150ms ease;
+      transform 180ms ease,
+      box-shadow 180ms ease;
   }
 
   .brutal-card-interactive:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: var(--shadow-brutal-lg);
-  }
-
-  .brutal-card-interactive:active {
-    transform: translate(2px, 2px);
-    box-shadow: none;
+    transform: translateY(-4px) rotate(-0.4deg);
+    box-shadow: var(--shadow-sticker-lg);
   }
 
   .brutal-input {
     width: 100%;
     border: 2px solid var(--color-ink);
-    background-color: #ffffff;
+    border-radius: 1.25rem;
+    background-color: var(--color-paper-light);
     color: var(--color-ink);
-    padding: 0.625rem 0.75rem;
+    padding: 0.625rem 0.9rem;
     font-size: 0.875rem;
     line-height: 1.25rem;
   }
@@ -138,8 +309,8 @@
 
   .brutal-input:focus {
     outline: none;
-    box-shadow: var(--shadow-brutal-sm);
-    background-color: var(--color-paper-light);
+    box-shadow: 0 0 0 4px rgb(255 210 30 / 0.55);
+    border-color: var(--color-green-forest);
   }
 
   .brutal-sticker {
@@ -147,12 +318,13 @@
     align-items: center;
     gap: 0.375rem;
     border: 2px solid var(--color-ink);
+    border-radius: 9999px;
     background-color: var(--color-sun);
-    padding: 0.25rem 0.75rem;
-    font-weight: 700;
+    padding: 0.25rem 0.8rem;
+    font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
-    box-shadow: var(--shadow-brutal-sm);
+    letter-spacing: 0.04em;
+    box-shadow: var(--shadow-sticker-sm);
   }
 
   .brutal-rule {
@@ -175,7 +347,7 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    opacity: 0.05;
+    opacity: 0.04;
     background-image: radial-gradient(var(--color-ink) 0.5px, transparent 0.5px);
     background-size: 4px 4px;
   }
@@ -186,7 +358,7 @@
   }
 
   .text-outline-paper {
-    -webkit-text-stroke: 2px var(--color-paper);
+    -webkit-text-stroke: 2px var(--color-paper-light);
     color: transparent;
   }
 
@@ -194,7 +366,7 @@
     position: relative;
     overflow: hidden;
 
-    background-image: linear-gradient(45deg, #f4eddf, #ffc857);
+    background-image: linear-gradient(45deg, #f6efd8, #ffd21e);
     background-size: 300% 100%;
     animation: shimmer 2s ease-in-out infinite;
   }
@@ -209,12 +381,12 @@
   display: none;
 }
 
-/* Neo-brutalist toast shell */
+/* Playful toast shell */
 .Toastify__toast {
-  border: 2px solid var(--color-ink);
-  border-radius: 0;
+  border: 3px solid var(--color-paper-light);
+  border-radius: 1.25rem;
   background: var(--color-paper-light);
-  box-shadow: var(--shadow-brutal);
+  box-shadow: var(--shadow-sticker);
   padding: 0;
 }
 
@@ -224,5 +396,5 @@
 }
 
 .Toastify__progress-bar {
-  background: var(--color-signal);
+  background: var(--color-sun);
 }

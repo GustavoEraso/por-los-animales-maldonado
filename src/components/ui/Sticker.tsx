@@ -14,8 +14,8 @@ const TONE_CLASSES: Record<NonNullable<StickerProps['tone']>, string> = {
   sun: 'bg-sun text-ink',
   signal: 'bg-signal text-white',
   paper: 'bg-paper-light text-ink',
-  ink: 'bg-ink text-paper',
-  green: 'bg-green-forest text-paper',
+  ink: 'bg-ink text-paper-light',
+  green: 'bg-green-forest text-paper-light',
 };
 
 const ROTATION_CLASSES: Record<NonNullable<StickerProps['rotate']>, string> = {
@@ -42,7 +42,7 @@ export default function Sticker({
 }: StickerProps): React.ReactElement {
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 border-2 border-ink px-3 py-1 text-[11px] font-bold uppercase leading-tight tracking-[0.12em] shadow-brutal-sm ${TONE_CLASSES[tone]} ${ROTATION_CLASSES[rotate]} ${className}`}
+      className={`inline-flex w-fit items-center gap-1.5 rounded-full border-[3px] border-paper-light px-3.5 py-1 text-[11px] font-extrabold uppercase leading-tight tracking-[0.08em] shadow-sticker-sm ${TONE_CLASSES[tone]} ${ROTATION_CLASSES[rotate]} ${className}`}
     >
       {children}
     </span>

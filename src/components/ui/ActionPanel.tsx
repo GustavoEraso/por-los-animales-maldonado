@@ -20,9 +20,9 @@ interface ActionPanelProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<ActionPanelProps['tone']>, string> = {
-  ink: 'bg-ink text-paper',
+  ink: 'bg-ink text-paper-light',
   sun: 'bg-sun text-ink',
-  green: 'bg-green-forest text-paper',
+  green: 'bg-green-forest text-paper-light',
   signal: 'bg-signal text-white',
   paper: 'bg-paper-light text-ink',
 };
@@ -62,18 +62,18 @@ export default function ActionPanel({
 }: ActionPanelProps): React.ReactElement {
   return (
     <section
-      className={`brutal-card grain relative flex h-full flex-col justify-between gap-8 p-6 sm:p-8 ${TONE_CLASSES[tone]} ${className}`}
+      className={`grain relative flex h-full flex-col justify-between gap-8 rounded-sticker-lg border-4 border-paper-light p-6 shadow-sticker sm:p-8 ${TONE_CLASSES[tone]} ${className}`}
     >
       <div className="relative z-10 flex flex-col gap-4">
         {eyebrow && (
-          <span className="inline-flex w-fit items-center border-2 border-ink bg-sun px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-ink shadow-brutal-sm">
+          <span className="inline-flex w-fit items-center rounded-full border-2 border-paper-light bg-sun px-4 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink shadow-sticker-sm">
             {eyebrow}
           </span>
         )}
-        <h3 className="font-display text-3xl uppercase leading-[0.92] tracking-tight sm:text-4xl">
+        <h3 className="font-display text-3xl font-extrabold leading-[0.95] tracking-tight sm:text-4xl">
           {title}
         </h3>
-        <p className="max-w-prose text-sm font-medium leading-relaxed sm:text-base">{text}</p>
+        <p className="max-w-prose text-sm font-semibold leading-relaxed sm:text-base">{text}</p>
       </div>
 
       <SmartLink
