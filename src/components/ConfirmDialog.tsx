@@ -113,29 +113,29 @@ export default function ConfirmDialog({
       ref={dialogRef}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      className="fixed left-1/2 top-1/2 m-0 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border-2 border-ink bg-paper-light p-0 shadow-brutal-lg backdrop:bg-ink/70"
+      className="fixed left-1/2 top-1/2 m-0 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-sticker-lg border-4 border-paper-light bg-paper-light p-0 shadow-sticker-lg backdrop:bg-ink/60"
     >
       <div className="bg-paper-light">
         {/* Header */}
-        <div className="border-b-2 border-ink px-6 py-4">
-          <h2 className="font-display text-xl uppercase leading-none tracking-tight text-ink">
+        <div className="border-b-2 border-ink/10 px-6 py-4">
+          <h2 className="font-display text-xl font-extrabold leading-none tracking-tight text-ink">
             {title}
           </h2>
         </div>
 
         {/* Content */}
         <div className="px-6 py-4">
-          <p className="whitespace-pre-line text-sm font-medium text-ink/75">{message}</p>
+          <p className="whitespace-pre-line text-sm font-semibold text-ink/75">{message}</p>
           {children && <div className="mt-3">{children}</div>}
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 border-t-2 border-ink px-6 py-4">
+        <div className="flex justify-end gap-3 border-t-2 border-ink/10 px-6 py-4">
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="border-2 border-ink bg-paper px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink transition-colors hover:bg-sun"
+              className="rounded-full border-2 border-ink/15 bg-paper px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-ink transition-colors hover:bg-sun"
             >
               {cancelText}
             </button>
@@ -143,7 +143,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`border-2 border-ink px-4 py-2 font-display text-xs uppercase tracking-wide shadow-brutal-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${confirmButtonStyles[variant]}`}
+            className={`rounded-full border-2 border-paper-light px-4 py-2 font-display text-xs font-extrabold uppercase tracking-wide shadow-sticker-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sticker active:translate-y-0.5 active:shadow-none ${confirmButtonStyles[variant]}`}
           >
             {confirmText}
           </button>

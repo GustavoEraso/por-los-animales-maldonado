@@ -31,7 +31,12 @@ export default function LoginForm(): React.ReactElement {
       await loginWithGoogle();
       router.replace('/plam-admin');
     } catch (error) {
-      logger({ level: 'error', code: 'GOOGLE_LOGIN_ERROR', message: error instanceof Error ? error.message : 'Google login error', data: error });
+      logger({
+        level: 'error',
+        code: 'GOOGLE_LOGIN_ERROR',
+        message: error instanceof Error ? error.message : 'Google login error',
+        data: error,
+      });
       router.replace('/login?error=unauthorized'); // Redirect to error page if user is not authorized
     }
   };
@@ -42,11 +47,11 @@ export default function LoginForm(): React.ReactElement {
         <Image
           width={500}
           height={500}
-          className="mx-auto h-40 w-auto border-2 border-ink bg-paper-light p-2 shadow-brutal"
+          className="mx-auto h-40 w-auto rounded-full border-4 border-paper-light bg-paper-light p-2 shadow-sticker"
           src={'/logo300.webp'}
           alt="logo por los animales"
         />
-        <h2 className="mt-8 text-center font-display text-3xl uppercase leading-none tracking-tight text-ink">
+        <h2 className="mt-8 text-center font-display text-3xl font-extrabold leading-none tracking-tight text-ink">
           Hola, bienvenido
         </h2>
         <p className="mt-4 text-center text-sm font-medium leading-relaxed text-ink/70">
@@ -60,7 +65,7 @@ export default function LoginForm(): React.ReactElement {
             handleGoogleSigIn();
           }}
           type="button"
-          className="flex w-full items-center justify-center gap-4 border-2 border-ink bg-paper-light px-5 py-4 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+          className="flex w-full items-center justify-center gap-4 rounded-full border-2 border-ink/10 bg-paper-light px-5 py-4 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
           <Image
             width={500}

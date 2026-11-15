@@ -82,7 +82,7 @@ export default function Pagination({ currentPage, totalPages, total, limit }: Pa
   return (
     <div className="flex flex-col items-center gap-4 mt-8">
       {/* Results summary */}
-      <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
+      <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">
         Mostrando {startItem}-{endItem} de {total} resultados
       </p>
 
@@ -95,7 +95,7 @@ export default function Pagination({ currentPage, totalPages, total, limit }: Pa
           onClick={(e) => {
             if (currentPage === 1) e.preventDefault();
           }}
-          className={`flex h-10 items-center justify-center border-2 border-ink bg-paper-light px-3 text-ink shadow-brutal-sm transition-all hover:-translate-y-0.5 hover:bg-sun ${
+          className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink/10 bg-paper-light text-ink shadow-sticker-sm transition-all hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker ${
             currentPage === 1 ? 'pointer-events-none cursor-not-allowed opacity-40' : ''
           }`}
           aria-label="Página anterior"
@@ -109,7 +109,7 @@ export default function Pagination({ currentPage, totalPages, total, limit }: Pa
           {pageNumbers.map((page, index) => {
             if (page === 'ellipsis') {
               return (
-                <span key={`ellipsis-${index}`} className="px-2 font-bold text-ink/40">
+                <span key={`ellipsis-${index}`} className="px-2 font-extrabold text-ink/40">
                   ...
                 </span>
               );
@@ -125,10 +125,10 @@ export default function Pagination({ currentPage, totalPages, total, limit }: Pa
                 onClick={(e) => {
                   if (isActive) e.preventDefault();
                 }}
-                className={`flex h-10 min-w-[40px] items-center justify-center border-2 border-ink px-3 text-sm font-bold transition-colors ${
+                className={`flex h-11 min-w-[44px] items-center justify-center rounded-full border-2 px-3 font-display text-sm font-extrabold shadow-sticker-sm transition-all hover:-translate-y-0.5 ${
                   isActive
-                    ? 'pointer-events-none bg-signal text-white'
-                    : 'bg-paper-light text-ink hover:bg-sun'
+                    ? 'pointer-events-none border-paper-light bg-signal text-white'
+                    : 'border-ink/10 bg-paper-light text-ink hover:bg-sun'
                 }`}
                 aria-label={`Ir a página ${page}`}
                 aria-current={isActive ? 'page' : undefined}
@@ -146,7 +146,7 @@ export default function Pagination({ currentPage, totalPages, total, limit }: Pa
           onClick={(e) => {
             if (currentPage === totalPages) e.preventDefault();
           }}
-          className={`flex h-10 items-center justify-center border-2 border-ink bg-paper-light px-3 text-ink shadow-brutal-sm transition-all hover:-translate-y-0.5 hover:bg-sun ${
+          className={`flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink/10 bg-paper-light text-ink shadow-sticker-sm transition-all hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker ${
             currentPage === totalPages ? 'pointer-events-none cursor-not-allowed opacity-40' : ''
           }`}
           aria-label="Página siguiente"

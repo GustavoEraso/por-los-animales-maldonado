@@ -269,7 +269,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
 
   return (
     <div className="w-full mb-6">
-      <div className="overflow-hidden border-2 border-ink bg-paper-light shadow-brutal">
+      <div className="overflow-hidden rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker">
         {/* Accordion header */}
         <button
           onClick={() => setIsOpen(!isOpen)}
@@ -278,7 +278,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
           <div className="flex items-center gap-3">
             <h3 className="font-display text-xl uppercase tracking-wide text-ink">Filtros</h3>
             {activeFiltersCount > 0 && (
-              <span className="border-2 border-ink bg-sun px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink">
+              <span className="rounded-full border-2 border-ink/10 bg-sun px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-ink">
                 {activeFiltersCount} {activeFiltersCount === 1 ? 'filtro' : 'filtros'}
               </span>
             )}
@@ -308,7 +308,9 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
               {/* Dashboard-only: ID */}
               {dashboardMode && (
                 <div className="col-span-1 lg:col-span-2">
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">ID</label>
+                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">
+                    ID
+                  </label>
                   <input
                     type="text"
                     placeholder="Buscar por ID..."
@@ -325,7 +327,9 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   dashboardMode ? ' sm:col-span-2 lg:col-span-3' : 'sm:col-span-3 lg:col-span-4'
                 }
               >
-                <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">Nombre</label>
+                <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">
+                  Nombre
+                </label>
                 <input
                   type="text"
                   placeholder="Buscar por nombre..."
@@ -567,7 +571,9 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                 {/* Order - only visible if sorting is selected */}
                 {ordenarPor && (
                   <div>
-                    <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">Orden</label>
+                    <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">
+                      Orden
+                    </label>
                     <select
                       value={orden}
                       onChange={(e) => setOrden(e.target.value)}
@@ -586,7 +592,9 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
                 {/* Is Visible */}
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">Visible</label>
+                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">
+                    Visible
+                  </label>
                   <select
                     value={esVisible}
                     onChange={(e) => setEsVisible(e.target.value)}
@@ -600,7 +608,9 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
 
                 {/* Is Available */}
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">Disponible</label>
+                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">
+                    Disponible
+                  </label>
                   <select
                     value={estaDisponible}
                     onChange={(e) => setEstaDisponible(e.target.value)}
@@ -614,7 +624,9 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
 
                 {/* Is Sterilized */}
                 <div>
-                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">Castrado</label>
+                  <label className="mb-1 block text-xs font-bold uppercase tracking-wide text-ink/70">
+                    Castrado
+                  </label>
                   <select
                     value={estaCastrado}
                     onChange={(e) => setEstaCastrado(e.target.value)}
@@ -784,7 +796,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
               <button
                 onClick={handleSearch}
                 disabled={isPending}
-                className="flex w-full items-center justify-center gap-2 border-2 border-ink bg-green-forest px-8 py-4 font-display text-sm uppercase tracking-wide text-paper shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+                className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-paper-light bg-green-forest px-8 py-4 font-display text-sm font-extrabold uppercase tracking-wide text-paper-light shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
               >
                 <SearchIcon size="md" />
                 {isPending ? 'Buscando...' : 'Buscar'}
@@ -792,7 +804,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
               <button
                 onClick={handleClear}
                 disabled={isPending}
-                className="w-fit border-2 border-ink bg-paper px-8 py-4 font-display text-sm uppercase tracking-wide text-ink shadow-brutal transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-brutal-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+                className="w-fit rounded-full border-2 border-ink/10 bg-paper-light px-8 py-4 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
               >
                 Limpiar
               </button>

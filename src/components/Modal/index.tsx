@@ -123,7 +123,7 @@ function Modal({
             <section className={styles.modal_header}>
               <button
                 onClick={closeModal}
-                className="border-2 border-ink bg-paper p-1 text-ink transition-colors hover:bg-sun"
+                className="rounded-full border-2 border-ink/10 bg-paper p-1 text-ink transition-colors hover:bg-sun"
               >
                 <XCircleIcon
                   size={24}

@@ -86,12 +86,12 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
         onClick={() => {
           openWhatsApp(contacts[0]);
         }}
-        className={`relative border-2 border-ink bg-green-forest p-4 text-paper shadow-brutal transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-lg ${className}`}
+        className={`relative rounded-full border-2 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sticker-lg ${className}`}
         aria-label="Abrir WhatsApp"
       >
         <WhatsAppIcon size={24} color="currentColor" title="WhatsApp" />
         {contacts?.length > 0 && (
-          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center border-2 border-ink bg-signal text-xs font-bold text-white">
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-light bg-signal text-xs font-bold text-white">
             {contacts.length}
           </span>
         )}
@@ -104,12 +104,12 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
     <div className="fixed bottom-6 right-6 z-50">
       <button
         onClick={() => setCurrentView('chatList')}
-        className={`relative border-2 border-ink bg-green-forest p-4 text-paper shadow-brutal transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-lg ${className}`}
+        className={`relative rounded-full border-2 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-sticker-lg ${className}`}
         aria-label="Abrir WhatsApp"
       >
         <WhatsAppIcon size={24} color="currentColor" title="WhatsApp" />
         {contacts?.length > 0 && (
-          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center border-2 border-ink bg-signal text-xs font-bold text-white">
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-light bg-signal text-xs font-bold text-white">
             {contacts.length}
           </span>
         )}
@@ -123,9 +123,9 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
       onClick={() => setCurrentView('closed')}
     >
-      <div className="flex h-96 w-full max-w-md flex-col overflow-hidden border-2 border-ink bg-paper-light shadow-brutal-lg">
+      <div className="flex h-96 w-full max-w-md flex-col overflow-hidden rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker-lg">
         {/* Header */}
-        <div className="flex items-center justify-between border-b-2 border-ink bg-ink p-4 text-paper">
+        <div className="flex items-center justify-between border-b-2 border-paper-light/20 bg-ink p-4 text-paper">
           <h2 className="font-display text-lg uppercase tracking-wide">WhatsApp</h2>
           <button
             onClick={() => setCurrentView('closed')}
@@ -146,7 +146,9 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
                 title="Sin contactos"
                 className="mb-4 opacity-50"
               />
-              <p className="text-sm font-bold uppercase tracking-wide">No hay contactos disponibles</p>
+              <p className="text-sm font-bold uppercase tracking-wide">
+                No hay contactos disponibles
+              </p>
             </div>
           ) : (
             contacts.map((contact, index) => (
@@ -158,7 +160,7 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
                 className="flex cursor-pointer items-center border-b-2 border-ink/15 p-4 transition-colors hover:bg-sun"
               >
                 {/* Avatar */}
-                <div className="mr-3 flex h-12 w-12 items-center justify-center border-2 border-ink bg-green-forest font-display text-lg text-paper">
+                <div className="mr-3 flex h-12 w-12 items-center justify-center rounded-full border-2 border-paper-light bg-green-forest font-display text-lg text-paper">
                   {getInitials(contact.name)}
                 </div>
 
@@ -176,7 +178,7 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
                 </div>
 
                 {/* WhatsApp Icon */}
-                <div className="border-2 border-ink bg-paper p-2 text-green-forest">
+                <div className="rounded-full border-2 border-ink/10 bg-paper-light p-2 text-green-forest">
                   <PhoneIcon size={16} color="currentColor" title="Teléfono" />
                 </div>
               </div>

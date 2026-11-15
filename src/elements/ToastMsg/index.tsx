@@ -9,9 +9,9 @@ interface ToastButton {
 
 const BUTTON_VARIANTS: Record<string, string> = {
   primary:
-    'w-fit inline-flex items-center justify-center gap-1 border-2 border-ink bg-green-forest px-4 py-2 text-center font-display text-xs uppercase tracking-wide text-paper shadow-brutal-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-brutal active:translate-y-0.5 active:shadow-none',
+    'w-fit inline-flex items-center justify-center gap-1 rounded-full border-2 border-paper-light bg-green-forest px-4 py-2 text-center font-display text-xs font-extrabold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sticker active:translate-y-0.5 active:shadow-none',
   secondary:
-    'w-fit inline-flex items-center justify-center gap-1 border-2 border-ink bg-paper px-4 py-2 text-center font-display text-xs uppercase tracking-wide text-ink shadow-brutal-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-sun hover:shadow-brutal active:translate-y-0.5 active:shadow-none',
+    'w-fit inline-flex items-center justify-center gap-1 rounded-full border-2 border-ink/10 bg-paper-light px-4 py-2 text-center font-display text-xs font-extrabold uppercase tracking-wide text-ink shadow-sticker-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker active:translate-y-0.5 active:shadow-none',
 };
 
 /**
@@ -100,7 +100,7 @@ interface MsgProps extends Partial<ToastContentProps> {
   const type = data?.type ?? '';
   const buttons = data?.buttons;
   return (
-    <div className="msg-container flex flex-col items-center justify-center gap-2 border-2 border-ink bg-paper-light p-4 text-ink shadow-brutal">
+    <div className="msg-container flex flex-col items-center justify-center gap-2 border-2 border-ink bg-paper-light p-4 text-ink shadow-sticker">
       <div className="flex items-center justify-center gap-2">
         {type === 'info' && (
           <img src="/hueso-200.webp" alt="imagen de éxito" className="h-16 w-16 object-contain" />
