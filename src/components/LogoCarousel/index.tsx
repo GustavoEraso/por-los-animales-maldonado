@@ -86,16 +86,19 @@ export default function LogoCarousel({
   const [hovered, setHovered] = useState<boolean>(false);
 
   const imgClass = grayscale
-    ? 'h-20 md:h-24 w-auto grayscale opacity-60 transition duration-300 hover:grayscale-0 hover:opacity-100'
-    : 'h-12 md:h-24 w-auto';
+    ? 'h-12 md:h-14 w-auto object-contain grayscale opacity-70 transition duration-300 hover:grayscale-0 hover:opacity-100'
+    : 'h-12 md:h-14 w-auto object-contain';
 
   // Static grid mode: speed 0 renders a centered flex-wrap grid instead of scrolling
   if (speed === 0) {
     return (
-      <section className="w-full py-6 bg-white/5 backdrop-blur-sm">
-        <ul className="flex flex-wrap justify-center items-center gap-x-8 gap-y-4 px-6">
+      <section className="w-full bg-paper py-6">
+        <ul className="flex flex-wrap items-center justify-center gap-4 px-6">
           {logos.map((logo, index) => (
-            <li key={`${logo.src}-${index}`} className="shrink-0">
+            <li
+              key={`${logo.src}-${index}`}
+              className="shrink-0 border-2 border-ink bg-paper-light px-4 py-3 shadow-brutal-sm"
+            >
               {logo.href ? (
                 <SmartLink href={logo.href} aria-label={logo.alt ?? `Logo ${index}`}>
                   <img src={logo.src} alt={logo.alt ?? ''} className={imgClass} loading="lazy" />
@@ -124,7 +127,10 @@ export default function LogoCarousel({
       style={{ animationPlayState: hovered ? 'paused' : 'running', animationDuration: duration }}
     >
       {repeatedLogos.map((logo, index) => (
-        <li key={`${groupKey}-${logo.src}-${index}`} className="ml-6 shrink-0">
+        <li
+          key={`${groupKey}-${logo.src}-${index}`}
+          className="ml-4 shrink-0 border-2 border-ink bg-paper-light px-4 py-3 shadow-brutal-sm"
+        >
           {logo.href ? (
             <SmartLink href={logo.href} aria-label={logo.alt ?? `Logo ${index}`}>
               <img src={logo.src} alt={logo.alt ?? ''} className={imgClass} loading="lazy" />
@@ -139,7 +145,7 @@ export default function LogoCarousel({
 
   return (
     <section
-      className="relative w-full overflow-hidden py-6 bg-white/5 backdrop-blur-sm"
+      className="relative w-full overflow-hidden bg-paper py-6"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >

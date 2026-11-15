@@ -3,6 +3,7 @@
 import React from 'react';
 import { useLayoutEffect, useRef } from 'react';
 import Link from 'next/link';
+import { getButtonClass } from '@/lib/uiStyles';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -130,11 +131,10 @@ export default function RevealSection({
             },
           });
 
-          // Title and button animations
-          gsap.from(q(['.title', '.btn']), {
+          // Title animation
+          gsap.from(q('.title'), {
             y: 40,
             opacity: 0,
-            stagger: 0.1,
             duration: 0.6,
             ease: 'power3.out',
             scrollTrigger: {
@@ -159,31 +159,39 @@ export default function RevealSection({
   return (
     <section
       ref={root}
-      className="flex w-full flex-col items-center justify-center bg-cream-light px-6"
+      className="grain w-full border-b-2 border-ink bg-green-forest px-4 py-16 text-paper sm:px-6 lg:px-8"
     >
-      <div className="flex w-full max-w-6xl flex-col items-center justify-center gap-8 py-16 md:flex-row-reverse">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         {/* Image container */}
-        <div className="flex w-full lg:w-2/3 min-w-1/3 items-center justify-center">
-          <div className="flex aspect-square w-full max-w-lg items-center justify-center rounded-full bg-cream-light">
-            <img src={imgSrc} alt={imgAlt} className="img w-9/12" />
+        <div className="relative order-2 lg:order-1">
+          <div className="border-2 border-ink bg-paper-light p-2 shadow-brutal-paper">
+            <div className="aspect-square overflow-hidden border-2 border-ink bg-cream-light">
+              <img src={imgSrc} alt={imgAlt} className="img h-full w-full object-cover" />
+            </div>
           </div>
         </div>
 
         {/* Text content and optional button */}
-        <div className="flex w-full flex-col gap-4 px-2 text-start text-black">
-          <h3 className="title text-4xl font-bold uppercase">{title}</h3>
+        <div className="order-1 flex flex-col gap-5 lg:order-2">
+          <span className="w-fit border-2 border-ink bg-sun px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-ink shadow-brutal-sm">
+            Involucrate
+          </span>
+          <h3 className="title font-display text-4xl uppercase leading-[0.9] tracking-tight sm:text-5xl">
+            {title}
+          </h3>
 
-          <p className="text">{text}</p>
+          <p className="text max-w-prose text-base font-medium leading-relaxed text-paper/80">
+            {text}
+          </p>
 
           {linkHref && linkText && (
-            <div className="flex flex-col items-center justify-center gap-4 md:flex-row">
-              <Link
-                href={linkHref}
-                className="btn w-fit rounded-full bg-caramel-deep px-4 py-2 text-2xl uppercase text-white transition duration-300 ease-in-out hover:bg-amber-sunset"
-              >
-                {linkText}
-              </Link>
-            </div>
+            <Link
+              href={linkHref}
+              className={`btn w-fit ${getButtonClass('accent')}`}
+            >
+              {linkText}
+              <span aria-hidden="true">→</span>
+            </Link>
           )}
         </div>
       </div>

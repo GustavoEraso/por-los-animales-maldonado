@@ -281,71 +281,88 @@ export default function HeroCarrousel({
   }, [handleImg, clearIntervalIfNeeded]);
 
   return (
-    <div ref={carrouselRef} className="relative w-full ">
-      {/* Carousel wrapper */}
-      {/* <div className="relative overflow-hidden rounded-lg h-[80svh]  w-full"> */}
-      <div className="relative overflow-hidden rounded-lg aspect-[21/9]  w-full">
+    <div
+      ref={carrouselRef}
+      className="relative w-full overflow-hidden border-b-2 border-ink bg-ink"
+    >
+      <div className="relative aspect-[4/5] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
         {items.map((item, index) => (
           <div
             key={`${item.image.imgId}-image-${index}`}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              currentIndex === index ? 'opacity-100 visible' : 'opacity-0 invisible'
+            className={`absolute inset-0 transition-opacity duration-700 ease-out ${
+              currentIndex === index ? 'visible opacity-100' : 'invisible opacity-0'
             }`}
+            aria-hidden={currentIndex !== index}
           >
             <Image
-              width={700}
-              height={400}
+              fill
+              sizes="100vw"
+              priority={index === 0}
               src={item.image.imgUrl}
               alt={item.image.imgAlt}
-              className="absolute w-full h-full object-cover -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
+              className="object-cover"
             />
 
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent sm:bg-gradient-to-r sm:from-ink/60 sm:via-ink/10 sm:to-transparent" />
+
             {(item.showTitle || item.showDescription || item.showButton) && (
-              <section
-                className={`${index == currentIndex && 'animate-wiggle'} w-full h-full md:h-3/4 z-10 flex flex-col justify-end items-center  absolute bottom-0 lg:pb-8 left-1/2 -translate-x-1/2 text-black  p-4 rounded-lg`}
-              >
-                <section className="flex flex-col gap-2 lg:gap-4 w-full h-2/3 justify-end p-2 lg:pb-10 max-w-4xl xl:pr-60 text-cream-light text-shadow-xs  text-shadow-black">
+              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-4 p-4 sm:inset-y-0 sm:left-0 sm:right-auto sm:w-[58%] sm:justify-center sm:p-8 lg:w-[48%] lg:p-12">
+                <div
+                  className={`flex w-full flex-col items-start gap-4 border-2 border-ink bg-paper-light p-5 shadow-brutal sm:p-6 lg:p-8 ${
+                    currentIndex === index ? 'animate-rise' : ''
+                  }`}
+                >
+                  <span className="border-2 border-ink bg-sun px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink">
+                    {String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+                  </span>
+
                   {item.showTitle &&
                     item.title &&
                     (currentIndex === index ? (
-                      <h1 className="text-xl lg:text-5xl font-bold lg:font-extrabold self-start uppercase ">
+                      <h1 className="break-words font-display text-4xl uppercase leading-[0.85] tracking-tight text-ink sm:text-5xl lg:text-6xl">
                         {item.title}
                       </h1>
                     ) : (
-                      <h2 className="text-xl lg:text-5xl font-bold lg:font-extrabold self-start uppercase ">
+                      <h2 className="break-words font-display text-4xl uppercase leading-[0.85] tracking-tight text-ink sm:text-5xl lg:text-6xl">
                         {item.title}
                       </h2>
                     ))}
+
                   {item.showDescription && item.description && (
-                    <p className="text-sm lg:text-2xl text-left font-bold">{item.description}</p>
+                    <p className="max-w-prose text-sm font-medium leading-relaxed text-ink/75 sm:text-base">
+                      {item.description}
+                    </p>
                   )}
 
                   {item.showButton && (
-                    <SmartLink href={item?.buttonUrl || '#'} variant="primary">
+                    <SmartLink
+                      href={item?.buttonUrl || '#'}
+                      variant="primary"
+                      className="px-4 py-2 text-xs sm:px-6 sm:py-3 sm:text-sm"
+                    >
                       {item.buttonText || 'más información'}
+                      <span aria-hidden="true">→</span>
                     </SmartLink>
                   )}
-                </section>
-              </section>
+                </div>
+              </div>
             )}
           </div>
         ))}
       </div>
 
       {/* Slider indicators */}
-      <div className="hidden absolute sm:flex space-x-3 -translate-x-1/2 bottom-5 left-1/2 z-20">
-        {items.map((_, index) => (
+      <div className="absolute bottom-4 right-4 z-20 flex gap-2">
+        {items.map((item, index) => (
           <button
-            key={`indicator-${index}`}
+            key={`indicator-${item.image.imgId}-${index}`}
             type="button"
             onClick={() => setCurrentIndex(index)}
-            className={`w-4 h-4  rounded-full ${
-              currentIndex === index
-                ? 'bg-caramel-deep'
-                : 'bg-white border border-caramel-deep hover:bg-caramel-deep/30'
+            className={`h-3 w-8 border-2 border-ink transition-colors ${
+              currentIndex === index ? 'bg-sun' : 'bg-paper hover:bg-paper/70'
             }`}
             aria-current={currentIndex === index}
-            aria-label={`Slide ${index + 1}`}
+            aria-label={`Ir al slide ${index + 1}`}
           />
         ))}
       </div>
@@ -354,20 +371,18 @@ export default function HeroCarrousel({
       <button
         onClick={() => handleImg('prev')}
         type="button"
-        className="absolute top-0 left-0 flex items-center justify-center h-full px-4 z-20"
+        className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-ink bg-paper text-ink shadow-brutal transition-transform hover:-translate-x-0.5 hover:-translate-y-[calc(50%+2px)] hover:bg-sun sm:left-4 sm:h-12 sm:w-12"
+        aria-label="Slide anterior"
       >
-        <span className="w-10 h-10 rounded-full bg-caramel-deep/30 hover:bg-white/50 flex items-center justify-center">
-          <ChevronLeftIcon size={16} className="w-4 h-4 text-caramel-deep" title="Anterior" />
-        </span>
+        <ChevronLeftIcon size={18} className="h-4 w-4 sm:h-5 sm:w-5" title="Anterior" />
       </button>
       <button
         onClick={() => handleImg('next')}
         type="button"
-        className="absolute top-0 right-0 flex items-center justify-center h-full px-4 z-20"
+        className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-ink bg-paper text-ink shadow-brutal transition-transform hover:-translate-y-[calc(50%+2px)] hover:translate-x-0.5 hover:bg-sun sm:right-4 sm:h-12 sm:w-12"
+        aria-label="Slide siguiente"
       >
-        <span className="w-10 h-10 rounded-full bg-caramel-deep/30 hover:bg-white/50 flex items-center justify-center">
-          <ChevronRightIcon size={16} className="w-4 h-4 text-caramel-deep" title="Siguiente" />
-        </span>
+        <ChevronRightIcon size={18} className="h-4 w-4 sm:h-5 sm:w-5" title="Siguiente" />
       </button>
     </div>
   );

@@ -5,28 +5,18 @@ import Link from 'next/link';
 import { Animal } from '@/types';
 
 /**
- * Animal card component for displaying animal information in a grid layout.
+ * Animal card for the public adoption grid.
  *
- * Renders an animal card with an image, name, basic info (gender, life stage, status),
- * and a link to view more details. Includes hover animations and view transitions.
+ * Renders a framed photo with a sticker-style name, basic info and a link to
+ * the animal detail page. Includes hover lift and view transitions.
  *
- * @param {Object} props - Component props
- * @param {Animal} props.props - Animal data object containing all animal information
- * @param {string} [props.href] - Optional custom href for the link. Defaults to `/adopta/${id}`
- * @returns {React.ReactElement} The rendered animal card component
- *
- * @example
- * // Basic usage
- * <Card props={animalData} />
+ * @param props.animal - Animal data
+ * @param props.href - Optional custom link target
+ * @param props.adminView - Shows internal status badges and the animal id
+ * @returns The rendered animal card
  *
  * @example
- * // With custom href
- * <Card props={animalData} href={`/custom-path/${animalData.id}`} />
- *
- * @example
- * // With animal object
- * const animal = { id: '123', name: 'Max', gender: 'Macho', lifeStage: 'Adulto', status: 'Disponible', images: [...] };
- * <Card props={animal} />
+ * <Card animal={animalData} />
  */
 export default function Card({
   animal,
@@ -47,61 +37,76 @@ export default function Card({
   const isAdopted = status === 'adoptado';
 
   return (
-    <article
-      className={` relative grid grid-rows-[1.8fr_auto] rounded-xl overflow-hidden hover:scale-105 shadow bg-cream-light`}
-    >
+    <article className="group relative flex h-full flex-col border-2 border-ink bg-paper-light shadow-brutal transition-all duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-brutal-lg">
       <Link
         href={href || `/adopta/${id}`}
         prefetch={false}
-        className={` ${isDeceased ? 'grayscale' : ''} block w-full h-full`}
+        className="flex h-full flex-col"
       >
-        <div className="aspect-square">
-          <ViewTransition name={`animal-${id}`}>
-            <Image
-              src={img.imgUrl}
-              alt={img.imgAlt}
-              className="w-full h-full object-cover bg-white"
-              width={300}
-              height={300}
-            />
-          </ViewTransition>
+        <div className="relative border-b-2 border-ink">
+          <div className={`aspect-square overflow-hidden bg-paper ${isDeceased ? 'grayscale' : ''}`}>
+            <ViewTransition name={`animal-${id}`}>
+              <Image
+                src={img.imgUrl}
+                alt={img.imgAlt}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                width={600}
+                height={600}
+              />
+            </ViewTransition>
+          </div>
+
+          {(animal.litterId || adminView) && (
+            <div className="absolute left-2 top-2 z-10 flex flex-col items-start gap-1.5">
+              {animal.litterId && (
+                <span className="border-2 border-ink bg-sun px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink shadow-brutal-sm">
+                  🐾 {animal.litterName ?? 'Camada'}
+                </span>
+              )}
+              {adminView && isDeceased && (
+                <span className="border-2 border-ink bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper shadow-brutal-sm">
+                  Fallecido
+                </span>
+              )}
+              {adminView && isAdopted && (
+                <span className="border-2 border-ink bg-green-forest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper shadow-brutal-sm">
+                  Adoptado
+                </span>
+              )}
+              {adminView && !isDeceased && !isAdopted && !animal.isVisible && (
+                <span className="border-2 border-ink bg-signal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-brutal-sm">
+                  No se está mostrando
+                </span>
+              )}
+              {adminView && !isDeceased && !isAdopted && !animal.isAvailable && (
+                <span className="border-2 border-ink bg-signal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-brutal-sm">
+                  No está disponible
+                </span>
+              )}
+            </div>
+          )}
+
+          <span className="absolute -bottom-4 left-3 z-10 inline-block max-w-[85%] -rotate-1 truncate border-2 border-ink bg-paper-light px-3 py-1 font-display text-lg uppercase leading-none tracking-tight text-ink shadow-brutal-sm">
+            {name}
+          </span>
         </div>
 
-        <div className="flex flex-col items-center gap-1 p-2">
-          <h3 className="uppercase text-2xl text-center font-extrabold">{name}</h3>
+        <div className="flex flex-1 flex-col gap-2 p-4 pt-7">
           {adminView && (
-            <span className="font-bold bg-green-100 text-green-800 px-2 py-1 rounded-lg text-xs max-w-32 truncate">
+            <span className="w-fit border border-ink/30 bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/60">
               ID: {animal.id}
             </span>
           )}
-          {status != 'fallecido' && <p className="text-center">{`${gender} | ${lifeStage} `}</p>}
-        </div>
-        <div className="flex flex-col gap-1 absolute top-2 left-2">
-          {animal.litterId && (
-            <span className="bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded-lg">
-              🐾 {animal.litterName ?? 'Camada'}
-            </span>
+
+          {status !== 'fallecido' && (
+            <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
+              {gender} · {lifeStage}
+            </p>
           )}
-          {adminView && status === 'fallecido' && (
-            <span className="text-center bg-red-600 text-white text-xs px-2 py-1 rounded-lg">
-              Fallecido
-            </span>
-          )}
-          {adminView && status === 'adoptado' && (
-            <span className="text-center bg-green-600 text-white text-xs px-2 py-1 rounded-lg">
-              Adoptado
-            </span>
-          )}
-          {adminView && !isDeceased && !isAdopted && !animal.isVisible && (
-            <span className="bg-red-600 text-white text-xs px-2 py-1 rounded-lg">
-              No se esta mostrando
-            </span>
-          )}
-          {adminView && !isDeceased && !isAdopted && !animal.isAvailable && (
-            <span className="bg-red-600 text-white text-xs px-2 py-1 rounded-lg">
-              No esta disponible
-            </span>
-          )}
+
+          <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-green-forest transition-colors group-hover:text-ink">
+            Conocelo <span aria-hidden="true">→</span>
+          </span>
         </div>
       </Link>
     </article>

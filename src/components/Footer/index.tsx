@@ -3,113 +3,118 @@ import Link from 'next/link';
 import Image from 'next/image';
 
 import { navLinks } from '@/lib/navLinks';
-import { FacebookIcon, InstagramIcon, ChevronDownIcon } from '../Icons';
+import { FacebookIcon, InstagramIcon } from '../Icons';
+import SmartLink from '@/lib/SmartLink';
 
 /**
- * Website footer component with navigation, social links, and copyright information.
+ * Website footer with navigation, social links and the donation call to action.
  *
- * Renders the main footer with logo, navigation menu with dropdowns, social media links
- * (Facebook and Instagram), and copyright information. Includes responsive design
- * with different layouts for mobile and desktop.
- *
- * @returns {React.ReactElement} The rendered footer component
+ * @returns The rendered footer
  *
  * @example
- * // Basic usage
  * <Footer />
  */
 export default function Footer(): React.ReactElement {
   return (
-    <footer className="bg-caramel-deep text-white pt-8 flex flex-col gap-8">
-      <section className="  flex flex-col  items-center justify-center md:flex-row md:justify-around gap-4">
-        <div className="  flex flex-col items-center justify-center">
-          <Link href="/" aria-label="Inicio">
-            <Image
-              src="/logo300.webp"
-              alt="Logo de Por los Animales Maldonado"
-              width={256}
-              height={256}
-              className="w-64 h-64 object-contain"
-            />
+    <footer className="border-t-4 border-ink bg-ink text-paper">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_1.4fr_1fr] lg:px-8">
+        <div className="flex flex-col gap-5">
+          <Link href="/" aria-label="Inicio" className="flex items-center gap-3">
+            <span className="flex h-16 w-16 items-center justify-center border-2 border-ink bg-paper p-1.5 shadow-brutal-paper-sm">
+              <Image
+                src="/logo300.webp"
+                alt="Logo de Por los Animales Maldonado"
+                width={256}
+                height={256}
+                className="h-full w-full object-contain"
+              />
+            </span>
+            <span className="font-display text-2xl uppercase leading-none tracking-tight">
+              PLAM
+              <span className="mt-1 block font-sans text-[10px] font-semibold tracking-[0.18em] text-paper/60">
+                Por los Animales Maldonado
+              </span>
+            </span>
           </Link>
-          <section className="flex gap-4 ">
+
+          <p className="max-w-xs text-sm font-medium leading-relaxed text-paper/70">
+            Rescatamos, cuidamos y buscamos un hogar para perros y gatos en Maldonado, Uruguay.
+          </p>
+
+          <div className="flex gap-2">
             <a
               href="https://www.facebook.com/PorLosAnimalesMaldonado"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Enlace a Facebook"
+              className="flex h-10 w-10 items-center justify-center border-2 border-paper text-paper transition-colors hover:bg-paper hover:text-ink"
             >
-              <FacebookIcon
-                size={24}
-                color="currentColor"
-                title="Facebook"
-                className="w-6 h-6 text-white hover:text-gray-300"
-              />
+              <FacebookIcon size={20} color="currentColor" title="Facebook" />
             </a>
             <a
               href="https://www.instagram.com/porlosanimales_maldonado/?hl=es"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Enlace a Instagram"
+              className="flex h-10 w-10 items-center justify-center border-2 border-paper text-paper transition-colors hover:bg-paper hover:text-ink"
             >
-              <InstagramIcon
-                size={24}
-                color="currentColor"
-                title="Instagram"
-                className="w-6 h-6 text-white hover:text-gray-300"
-              />
+              <InstagramIcon size={20} color="currentColor" title="Instagram" />
             </a>
-          </section>
+          </div>
         </div>
-        <nav className="block" aria-label="Enlaces del sitio">
-          <ul className="flex flex-col text-md  justify-around w-fit">
-            {navLinks.map((link) => (
-              <li className="group relative flex flex-col items-center" key={link.id + 'footer'}>
+
+        <nav aria-label="Enlaces del sitio" className="grid grid-cols-2 gap-x-6 gap-y-5">
+          {navLinks.map((link) => (
+            <div key={`${link.id}-footer`} className="flex flex-col gap-1.5">
+              <Link
+                href={link.url}
+                aria-label={`Enlace a ${link.name}`}
+                className="font-display text-sm uppercase tracking-wide text-paper hover:text-sun"
+              >
+                {link.name}
+              </Link>
+              {link.childs?.map((child) => (
                 <Link
-                  className={`inline-flex items-center gap-1 relative text-center p-2 `}
-                  href={link.url}
-                  aria-label={`Enlace a ${link.name}`}
+                  key={`${child.id}-footer`}
+                  href={child.url}
+                  aria-label={`Enlace a ${child.name}`}
+                  className="text-[11px] font-semibold uppercase leading-snug tracking-wide text-paper/55 hover:text-sun"
                 >
-                  {link.name}
-                  {link.childs && (
-                    <ChevronDownIcon
-                      size={12}
-                      color="currentColor"
-                      title="Expandir menú"
-                      className="w-3 h-3 hidden md:block"
-                    />
-                  )}
+                  {child.name}
                 </Link>
-                {link.childs && (
-                  <ul className="absolute hidden  md:group-hover:flex flex-col left-0 -translate-x-full  z-10 bg-white text-caramel-deep">
-                    {link.childs.map((child) => (
-                      <li key={child.id + 'desktop'}>
-                        <Link
-                          className={`block text-center p-2 whitespace-nowrap `}
-                          href={child.url}
-                          aria-label={`Enlace a ${child.name}`}
-                        >
-                          {child.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          ))}
         </nav>
-      </section>
-      <div className="w-full bg-gray-800 py-4">
-        <p className="text-center text-sm text-gray-400">
+
+        <div className="flex flex-col gap-4">
+          <p className="font-display text-xl uppercase leading-none tracking-tight">
+            Porque ellos también merecen una{' '}
+            <span className="bg-sun px-1 text-ink">segunda oportunidad</span>.
+          </p>
+          <a
+            href="mailto:porlosanimalesmaldo@gmail.com"
+            className="break-all text-sm font-semibold text-paper/70 underline decoration-sun decoration-2 underline-offset-4 hover:text-sun"
+          >
+            porlosanimalesmaldo@gmail.com
+          </a>
+          <SmartLink href="/donaciones" variant="donate" className="w-fit px-4 py-2 text-xs">
+            Doná ahora
+            <span aria-hidden="true">→</span>
+          </SmartLink>
+        </div>
+      </div>
+
+      <div className="border-t-2 border-paper/20">
+        <p className="mx-auto max-w-7xl px-4 py-4 text-center text-xs text-paper/50 sm:px-6 lg:px-8">
           © 2026 Por los Animales Maldonado
-          <span className="mx-1">|</span>
+          <span className="mx-2">|</span>
           Desarrollado por{' '}
           <a
             href="https://gustavoeraso.com"
             target="_blank"
             rel="nofollow noopener noreferrer"
-            className="font-bold hover:text-amber-800"
+            className="font-bold text-paper/80 hover:text-sun"
           >
             Gustavo Eraso
           </a>

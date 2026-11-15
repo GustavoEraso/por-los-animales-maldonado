@@ -84,7 +84,7 @@ export default function ImpactoBanner(): React.ReactElement {
   return (
     <section
       ref={containerRef}
-      className=" relative impacto-banner bg-[url('/paisaje_16_9.webp')] bg-cover bg-center w-full h-auto overflow-hidden"
+      className="impacto-banner relative h-auto w-full overflow-hidden border-y-2 border-ink bg-[url('/paisaje_16_9.webp')] bg-cover bg-center"
     >
       <a
         href="https://3impacto.eco/marketplace/proyecto-plam"
@@ -93,10 +93,10 @@ export default function ImpactoBanner(): React.ReactElement {
         className="w-full h-full"
       >
         <div className="absolute top-0 left-0 right-0 bottom-0 flex flex-col justify-around pl-6">
-          <h3 className="banner_title text-3xl sm:text-5xl md:text-7xl font-bold text-white">
+          <h3 className="banner_title font-display text-3xl uppercase leading-none tracking-tight text-white sm:text-5xl md:text-7xl">
             Nos unimos!
           </h3>
-          <div className="flex  items-center justify-around sm:justify-normal pl-2 gap-8 w-full bg-white/30 rounded-l-xl  translate-x-full logo_container z-10 sm:z-0">
+          <div className="logo_container z-10 flex w-full translate-x-full items-center justify-around gap-8 border-2 border-ink bg-paper/90 pl-2 shadow-brutal sm:z-0 sm:justify-normal">
             <Image
               src="/logo300.webp"
               alt="Impacto Banner"
@@ -112,12 +112,12 @@ export default function ImpactoBanner(): React.ReactElement {
               className="logo w-24 sm:w-44 lg:w-64 h-auto object-contain translate-x-[300%]"
             />
 
-            <span className="logo sm:hidden bg-caramel-deep text-white text-sm sm:text-lg md:text-3xl lg:text-6xl w-fit  mt-1 rounded-xl opacity-0 -translate-x-full border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ">
+            <span className="logo mt-1 w-fit -translate-x-full border-2 border-ink bg-sun px-6 py-2 font-display text-sm uppercase tracking-wide text-ink opacity-0 shadow-brutal transition-all duration-300 sm:hidden">
               más info!
             </span>
           </div>
 
-          <span className="btn_info hidden sm:block  text-white text-sm sm:text-lg md:text-3xl lg:text-6xl w-fit  mt-1 rounded-full opacity-0 -translate-x-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 font-semibold shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg  ">
+          <span className="btn_info mt-1 hidden w-fit -translate-x-full border-2 border-ink bg-sun px-6 py-3 font-display text-sm uppercase tracking-wide text-ink opacity-0 shadow-brutal transition-all duration-300 sm:block md:text-base lg:text-lg">
             más info!
           </span>
 
