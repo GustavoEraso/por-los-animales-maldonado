@@ -3,28 +3,20 @@
 @config "../../tailwind.config.js";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #ffffff;
-    --foreground: #171717;
-  }
+  --background: #f4eddf;
+  --foreground: #0b0b0b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* --color-green-soft: #d4e0b5;        Verde claro suave - Fondo del logo */
-  /* --color-amber-sunset: #a7b86a;       Verde oliva - Banner inferior */
-  /* --color-caramel-deep: #d6336c;         Rojo corazón - Pañuelo y acentos emocionales */
-  /* --color-green-dark: #4e3a2e;   Marrón chocolate - Color del perrito */
-  /* --color-cream-light: #f3e6c1;       Beige claro - Cuerpo del perrito */
-  /* --color-white: #f8f7f3;             Crema - Fondos suaves y legibilidad */
-  /* --color-green-dark: #3c3c3c;         Negro suave / gris oscuro - Texto principal */
+  /* Neo-brutalist palette layered on top of the PLAM brand colors. */
+  --color-ink: #0b0b0b;
+  --color-paper: #f4eddf;
+  --color-paper-light: #fdfaf2;
+  --color-signal: #d7263d;
+  --color-sun: #ffc857;
 
   --color-green-forest: #606c38; /* Verde bosque profundo - Conexión con la naturaleza */
   --color-green-dark: #283618; /* Verde oliva oscuro - Fuerza y estabilidad */
@@ -32,7 +24,29 @@
   --color-amber-sunset: #dda15e; /* Ámbar suave - Detalles cálidos */
   --color-caramel-deep: #bc6c25; /* Caramelo intenso - Acentos energéticos */
 
+  --font-sans: var(--font-archivo), Helvetica, Arial, sans-serif;
+  --font-display: var(--font-archivo-black), Impact, Haettenschweiler, sans-serif;
+
+  --shadow-brutal-sm: 2px 2px 0 0 var(--color-ink);
+  --shadow-brutal: 4px 4px 0 0 var(--color-ink);
+  --shadow-brutal-lg: 6px 6px 0 0 var(--color-ink);
+  --shadow-brutal-paper-sm: 2px 2px 0 0 var(--color-paper);
+  --shadow-brutal-paper: 4px 4px 0 0 var(--color-paper);
+
   --animate-wiggle: wiggle 2s ease-in-out forwards;
+  --animate-rise: rise 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-marquee: marquee 32s linear infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
   @keyframes wiggle {
     0% {
@@ -48,6 +62,15 @@
       transform: translateY(0);
     }
   }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @keyframes shimmer {
@@ -59,12 +82,119 @@
   }
 }
 
+@layer base {
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-archivo), Helvetica, Arial, sans-serif;
+  }
+
+  ::selection {
+    background-color: var(--color-sun);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-signal);
+    outline-offset: 3px;
+  }
+}
+
 @layer utilities {
+  .brutal-card {
+    border: 2px solid var(--color-ink);
+    box-shadow: var(--shadow-brutal);
+  }
+
+  .brutal-card-interactive {
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .brutal-card-interactive:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-brutal-lg);
+  }
+
+  .brutal-card-interactive:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  .brutal-input {
+    width: 100%;
+    border: 2px solid var(--color-ink);
+    background-color: #ffffff;
+    color: var(--color-ink);
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  .brutal-input::placeholder {
+    color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+  }
+
+  .brutal-input:focus {
+    outline: none;
+    box-shadow: var(--shadow-brutal-sm);
+    background-color: var(--color-paper-light);
+  }
+
+  .brutal-sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 2px solid var(--color-ink);
+    background-color: var(--color-sun);
+    padding: 0.25rem 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    box-shadow: var(--shadow-brutal-sm);
+  }
+
+  .brutal-rule {
+    border-top: 3px solid var(--color-ink);
+  }
+
+  .halftone {
+    background-image: radial-gradient(var(--color-ink) 1px, transparent 1px);
+    background-size: 8px 8px;
+  }
+
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: radial-gradient(var(--color-ink) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+  }
+
+  .text-outline {
+    -webkit-text-stroke: 2px var(--color-ink);
+    color: transparent;
+  }
+
+  .text-outline-paper {
+    -webkit-text-stroke: 2px var(--color-paper);
+    color: transparent;
+  }
+
   .skeleton {
     position: relative;
     overflow: hidden;
 
-    background-image: linear-gradient(45deg, #fefae0, #dda15e);
+    background-image: linear-gradient(45deg, #f4eddf, #ffc857);
     background-size: 300% 100%;
     animation: shimmer 2s ease-in-out infinite;
   }
@@ -79,8 +209,20 @@
   display: none;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Helvetica, var(--font-roboto), sans-serif;
+/* Neo-brutalist toast shell */
+.Toastify__toast {
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  background: var(--color-paper-light);
+  box-shadow: var(--shadow-brutal);
+  padding: 0;
+}
+
+.Toastify__toast-body {
+  margin: 0;
+  padding: 0;
+}
+
+.Toastify__progress-bar {
+  background: var(--color-signal);
 }

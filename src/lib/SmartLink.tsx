@@ -1,21 +1,17 @@
 import React from 'react';
 import Link from 'next/link';
+import { BUTTON_VARIANTS, type ButtonVariant } from '@/lib/uiStyles';
 
-const variantStyles = {
-  primary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
-  secondary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-amber-sunset bg-cream-light px-8 py-2 text-lg font-semibold text-caramel-deep shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
-} as const;
-
-type SmartLinkStyleProps =
-  | { variant: keyof typeof variantStyles; className?: never }
-  | { variant?: never; className?: string };
+type SmartLinkStyleProps = {
+  /** Predefined neo-brutalist button variant. */
+  variant?: ButtonVariant;
+  /** Extra classes appended after the variant styles. */
+  className?: string;
+};
 
 /**
  * Props for the SmartLink component.
  * Extends all native anchor element attributes for full compatibility.
- * `variant` and `className` are mutually exclusive — only one can be used at a time.
  */
 type SmartLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'className'> &
   SmartLinkStyleProps & {
@@ -34,7 +30,7 @@ type SmartLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'
  * component with proper attributes for security and performance.
  *
  * Optionally accepts a `variant` prop to apply predefined button styles from the design system.
- * When `variant` is set, it takes precedence over `className`.
+ * Extra classes can be passed through `className` and are appended after the variant styles.
  *
  * Inherits all native anchor element props for full compatibility.
  *
@@ -54,12 +50,10 @@ type SmartLinkProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'
  * <SmartLink href="/nosotros" variant="primary">Ver más</SmartLink>
  *
  * @example
- * // Secondary button style
- * <SmartLink href="/nosotros" variant="secondary">Ver más</SmartLink>
- *
- * @example
- * // With custom className (ignored when variant is set)
- * <SmartLink href="/animales" className="text-xl text-center">Ver animales</SmartLink>
+ * // Primary button with a compact size
+ * <SmartLink href="/adopta" variant="primary" className="px-4 py-2 text-xs">
+ *   Adoptá
+ * </SmartLink>
  */
 export default function SmartLink({
   href,
@@ -69,7 +63,10 @@ export default function SmartLink({
   prefetch,
   ...props
 }: SmartLinkProps): React.ReactElement {
-  const resolvedClassName = variant ? variantStyles[variant] : className;
+  const resolvedClassName = [variant ? BUTTON_VARIANTS[variant] : '', className]
+    .filter(Boolean)
+    .join(' ');
+
   // Check if the URL is external
   const isExternal =
     href.startsWith('http') ||
