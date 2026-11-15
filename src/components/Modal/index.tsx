@@ -1,6 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { XCircleIcon } from '../Icons';
+import { getButtonClass } from '@/lib/uiStyles';
 
 import styles from './styles.module.css';
 
@@ -110,7 +111,7 @@ function Modal({
     <div>
       <button
         onClick={openModal}
-        className={`${buttonStyles ? buttonStyles : 'w-fit inline-flex items-center justify-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0'}`}
+        className={buttonStyles ? buttonStyles : getButtonClass('primary')}
       >
         {buttonText}
       </button>
@@ -120,12 +121,15 @@ function Modal({
           <button onClick={closeModal} className={`${styles.overlay}`}></button>
           <div className={styles.interno}>
             <section className={styles.modal_header}>
-              <button onClick={closeModal} className="bg-white rounded-full text-black">
+              <button
+                onClick={closeModal}
+                className="border-2 border-ink bg-paper p-1 text-ink transition-colors hover:bg-sun"
+              >
                 <XCircleIcon
                   size={24}
-                  color="black"
+                  color="currentColor"
                   title="Cerrar modal"
-                  className="h-6 w-6 text-black"
+                  className="h-6 w-6 text-ink"
                 />
               </button>
             </section>

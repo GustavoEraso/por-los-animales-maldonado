@@ -65,7 +65,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <ProtectedRoute requiredRole="rescatista">
       <section className=" relative flex w-full min-h-screen ">
         <section className="absolute flex flex-col h-full bg-green-forest text-white  z-20">
-          <section className=" sticky top-32 z-10">
+          <section className=" sticky top-20 z-10">
             <div
               className={` transition-all duration-300 ${!showMenu ? 'w-0' : 'w-full px-2'} overflow-hidden pt-2`}
             >

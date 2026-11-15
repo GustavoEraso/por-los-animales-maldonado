@@ -103,9 +103,9 @@ export default function ConfirmDialog({
 
   // Confirm button styles based on variant
   const confirmButtonStyles = {
-    danger: 'bg-red-600 hover:bg-red-700 focus:ring-red-500',
-    warning: 'bg-orange-600 hover:bg-orange-700 focus:ring-orange-500',
-    primary: 'bg-green-forest hover:bg-green-dark focus:ring-green-700',
+    danger: 'bg-signal text-white',
+    warning: 'bg-amber-sunset text-ink',
+    primary: 'bg-green-forest text-paper',
   };
 
   return (
@@ -113,27 +113,29 @@ export default function ConfirmDialog({
       ref={dialogRef}
       onCancel={handleCancel}
       onClick={handleBackdropClick}
-      className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 backdrop:bg-black/50 rounded-lg shadow-2xl p-0 max-w-md w-full m-0"
+      className="fixed left-1/2 top-1/2 m-0 w-full max-w-md -translate-x-1/2 -translate-y-1/2 border-2 border-ink bg-paper-light p-0 shadow-brutal-lg backdrop:bg-ink/70"
     >
-      <div className="bg-white rounded-lg">
+      <div className="bg-paper-light">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
+        <div className="border-b-2 border-ink px-6 py-4">
+          <h2 className="font-display text-xl uppercase leading-none tracking-tight text-ink">
+            {title}
+          </h2>
         </div>
 
         {/* Content */}
         <div className="px-6 py-4">
-          <p className="text-gray-700 whitespace-pre-line">{message}</p>
+          <p className="whitespace-pre-line text-sm font-medium text-ink/75">{message}</p>
           {children && <div className="mt-3">{children}</div>}
         </div>
 
         {/* Actions */}
-        <div className="px-6 py-4 border-t border-gray-200 flex gap-3 justify-end">
+        <div className="flex justify-end gap-3 border-t-2 border-ink px-6 py-4">
           {onCancel && (
             <button
               type="button"
               onClick={onCancel}
-              className="px-4 py-2 text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+              className="border-2 border-ink bg-paper px-4 py-2 text-xs font-bold uppercase tracking-wide text-ink transition-colors hover:bg-sun"
             >
               {cancelText}
             </button>
@@ -141,7 +143,7 @@ export default function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 text-white rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 ${confirmButtonStyles[variant]}`}
+            className={`border-2 border-ink px-4 py-2 font-display text-xs uppercase tracking-wide shadow-brutal-sm transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${confirmButtonStyles[variant]}`}
           >
             {confirmText}
           </button>

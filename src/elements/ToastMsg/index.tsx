@@ -9,9 +9,9 @@ interface ToastButton {
 
 const BUTTON_VARIANTS: Record<string, string> = {
   primary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-6 py-1.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
+    'w-fit inline-flex items-center justify-center gap-1 border-2 border-ink bg-green-forest px-4 py-2 text-center font-display text-xs uppercase tracking-wide text-paper shadow-brutal-sm transition-all duration-150 hover:-translate-y-0.5 hover:shadow-brutal active:translate-y-0.5 active:shadow-none',
   secondary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-amber-sunset bg-cream-light px-6 py-1.5 text-sm font-semibold text-caramel-deep shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
+    'w-fit inline-flex items-center justify-center gap-1 border-2 border-ink bg-paper px-4 py-2 text-center font-display text-xs uppercase tracking-wide text-ink shadow-brutal-sm transition-all duration-150 hover:-translate-y-0.5 hover:bg-sun hover:shadow-brutal active:translate-y-0.5 active:shadow-none',
 };
 
 /**
@@ -100,23 +100,25 @@ interface MsgProps extends Partial<ToastContentProps> {
   const type = data?.type ?? '';
   const buttons = data?.buttons;
   return (
-    <div className="msg-container flex flex-col items-center justify-center gap-2 p-4">
-      <div className="flex items-center justify-center gap-1">
+    <div className="msg-container flex flex-col items-center justify-center gap-2 border-2 border-ink bg-paper-light p-4 text-ink shadow-brutal">
+      <div className="flex items-center justify-center gap-2">
         {type === 'info' && (
-          <img src="/hueso-200.webp" alt="imagen de éxito" className="w-20 h-20 object-contain" />
+          <img src="/hueso-200.webp" alt="imagen de éxito" className="h-16 w-16 object-contain" />
         )}
         {type === 'success' && (
-          <img src="/logo300.webp" alt="imagen de éxito" className="w-20 h-20 object-contain" />
+          <img src="/logo300.webp" alt="imagen de éxito" className="h-16 w-16 object-contain" />
         )}
         {type === 'warning' && (
-          <img src="/warn.webp" alt="imagen de advertencia" className="w-20 h-20 object-contain" />
+          <img src="/warn.webp" alt="imagen de advertencia" className="h-16 w-16 object-contain" />
         )}
         {type === 'error' && (
-          <img src="/error.webp" alt="imagen de error" className="w-20 h-20 object-contain" />
+          <img src="/error.webp" alt="imagen de error" className="h-16 w-16 object-contain" />
         )}
-        <h4 className="text-3xl font-bold text-center text-balance break-keep">{title}</h4>
+        <h4 className="break-keep text-center font-display text-xl uppercase leading-tight text-ink">
+          {title}
+        </h4>
       </div>
-      <p className="animate-pulse">{text}</p>
+      <p className="text-center text-sm font-medium text-ink/70">{text}</p>
       {buttons && buttons.length > 0 && (
         <div className="flex gap-2 mt-1">
           {buttons.map((btn, i) => (

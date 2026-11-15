@@ -2,23 +2,20 @@
 import React from 'react';
 import { handleToast } from '@/lib/handleToast';
 import { logger } from '@/lib/logger';
+import { getButtonClass, type ButtonVariant } from '@/lib/uiStyles';
 
-const variantStyles = {
-  primary:
-    'w-fit inline-flex items-center justify-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
-  secondary:
-    'w-fit inline-flex items-center justify-center rounded-full border-2 border-amber-sunset bg-cream-light px-8 py-2 text-lg font-semibold text-caramel-deep shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
-} as const;
-
-type ShareButtonStyleProps =
-  | { variant: keyof typeof variantStyles; className?: never }
-  | { variant?: never; className?: string };
+type ShareButtonStyleProps = {
+  /** Predefined neo-brutalist button variant. */
+  variant?: ButtonVariant;
+  /** Extra classes appended after the variant styles. */
+  className?: string;
+};
 
 type ShareButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'className'> &
   ShareButtonStyleProps & {
     /**
      * Whether to apply bounce animation to the button
-     * @default true
+     * @default false
      */
     animate?: boolean;
     /**
@@ -43,8 +40,9 @@ type ShareButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'cla
  * Falls back to a toast notification if the browser doesn't support the Web Share API.
  *
  * @param {ShareButtonProps} props - Component props (extends all standard button HTML attributes)
- * @param {boolean} [props.animate=true] - Whether to apply bounce animation to the button
- * @param {string} [props.className] - Additional CSS classes to apply to the button
+ * @param {boolean} [props.animate=false] - Whether to apply bounce animation to the button
+ * @param {keyof typeof BUTTON_VARIANTS} [props.variant='primary'] - Neo-brutalist button variant
+ * @param {string} [props.className] - Extra classes appended after the variant styles
  * @param {string} [props.urlToShare] - Custom URL to share (defaults to current page URL)
  * @param {string} [props.shareTitle] - Custom title for the shared content (defaults to 'Por Los Animales Maldonado')
  * @param {string} [props.shareText] - Custom text/description for the shared content (defaults to 'ayudanos a ayudar 🐾')
@@ -52,7 +50,7 @@ type ShareButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'cla
  *
  * @example
  * ```tsx
- * // Basic share button with animation (shares current page)
+ * // Basic share button (shares the current page)
  * <ShareButton />
  *
  * // Share a specific URL with custom title and text
@@ -62,19 +60,16 @@ type ShareButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'cla
  *   shareText="Una hermosa perrita busca hogar 🐶"
  * />
  *
- * // Share button without animation
- * <ShareButton animate={false} />
+ * // Accent variant with a bounce animation
+ * <ShareButton variant="accent" animate />
  *
- * // Custom className with specific content
+ * // Extra classes for layout only
  * <ShareButton
- *   className="my-custom-class"
+ *   className="px-4 py-2 text-xs"
  *   urlToShare="https://example.com/adoption/dog-123"
  *   shareTitle="Conoce a Max"
  *   shareText="Un cachorro adorable esperando por ti"
  * />
- *
- * // Override default styles completely
- * <ShareButton className="bg-blue-500 text-white px-6 py-3" animate={false} />
  *
  * // With additional button props
  * <ShareButton disabled={isLoading} aria-label="Compartir página" />
@@ -95,7 +90,7 @@ type ShareButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'cla
  * The shared content includes the page title, description, and current URL.
  */
 export default function ShareButton({
-  animate = true,
+  animate = false,
   className,
   variant,
   onClick,
@@ -105,8 +100,14 @@ export default function ShareButton({
   shareText,
   ...props
 }: ShareButtonProps): React.ReactElement {
-  const defaultClassName = `${animate ? 'animate-bounce' : ''} w-fit text-2xl text-center rounded-full px-4 py-2 transition duration-300 ease-in-out text-white bg-caramel-deep hover:bg-amber-sunset uppercase`;
-  const resolvedClassName = variant ? variantStyles[variant] : className || defaultClassName;
+  const variantClassName = variant
+    ? getButtonClass(variant)
+    : className
+      ? ''
+      : getButtonClass('primary');
+  const resolvedClassName = [animate ? 'animate-bounce' : '', variantClassName, className]
+    .filter(Boolean)
+    .join(' ');
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (navigator.share) {
@@ -117,7 +118,12 @@ export default function ShareButton({
           url: urlToShare || window.location.href,
         })
         .catch((error) => {
-          logger({ level: 'error', code: 'WEB_SHARE_ERROR', message: 'Error sharing:', data: error });
+          logger({
+            level: 'error',
+            code: 'WEB_SHARE_ERROR',
+            message: 'Error sharing:',
+            data: error,
+          });
           handleToast({
             type: 'error',
             title: 'Error al compartir',

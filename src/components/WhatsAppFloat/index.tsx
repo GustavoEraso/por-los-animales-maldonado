@@ -86,16 +86,15 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
         onClick={() => {
           openWhatsApp(contacts[0]);
         }}
-        className={`bg-gradient-to-b from-green-300 to-green-600 hover:bg-green-600 text-white rounded-full p-4 shadow-lg transform transition-all duration-300 hover:scale-110 animate-pulse ${className}`}
+        className={`relative border-2 border-ink bg-green-forest p-4 text-paper shadow-brutal transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-lg ${className}`}
         aria-label="Abrir WhatsApp"
       >
         <WhatsAppIcon size={24} color="currentColor" title="WhatsApp" />
         {contacts?.length > 0 && (
-          <span className="absolute -top-2 -right-2 bg-gradient-to-b from-red-300 to-red-600 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-bold">
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center border-2 border-ink bg-signal text-xs font-bold text-white">
             {contacts.length}
           </span>
         )}
-        <div className="absolute inset-0 bg-green-400 rounded-full animate-ping opacity-20"></div>
       </button>
     </div>
   );
@@ -105,16 +104,15 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
     <div className="fixed bottom-6 right-6 z-50">
       <button
         onClick={() => setCurrentView('chatList')}
-        className={`relative bg-gradient-to-b from-green-300 to-green-600 hover:bg-green-600 text-white rounded-full p-4 shadow-lg transform transition-all duration-300 hover:scale-110 animate-pulse ${className}`}
+        className={`relative border-2 border-ink bg-green-forest p-4 text-paper shadow-brutal transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-lg ${className}`}
         aria-label="Abrir WhatsApp"
       >
         <WhatsAppIcon size={24} color="currentColor" title="WhatsApp" />
         {contacts?.length > 0 && (
-          <span className="absolute -top-2 -right-2 bg-gradient-to-b from-red-300 to-red-600 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-bold">
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center border-2 border-ink bg-signal text-xs font-bold text-white">
             {contacts.length}
           </span>
         )}
-        <div className="absolute inset-0 bg-green-400 rounded-full animate-ping opacity-20"></div>
       </button>
     </div>
   );
@@ -122,16 +120,16 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
   // Renders the contact list modal
   const renderChatList = () => (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 bg-opacity-50"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/70 p-4"
       onClick={() => setCurrentView('closed')}
     >
-      <div className="bg-white w-full max-w-md h-96 rounded-lg shadow-2xl overflow-hidden">
+      <div className="flex h-96 w-full max-w-md flex-col overflow-hidden border-2 border-ink bg-paper-light shadow-brutal-lg">
         {/* Header */}
-        <div className="bg-green-600 text-white p-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">WhatsApp</h2>
+        <div className="flex items-center justify-between border-b-2 border-ink bg-ink p-4 text-paper">
+          <h2 className="font-display text-lg uppercase tracking-wide">WhatsApp</h2>
           <button
             onClick={() => setCurrentView('closed')}
-            className="hover:bg-green-700 rounded-full p-1 transition-colors"
+            className="border-2 border-paper p-1 transition-colors hover:bg-paper hover:text-ink"
             aria-label="Cerrar"
           >
             <XIcon size={20} color="currentColor" title="Cerrar" />
@@ -141,14 +139,14 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
         {/* Contact List */}
         <div className="flex-1 overflow-y-auto">
           {contacts?.length === 0 || !contacts ? (
-            <div className="flex flex-col items-center justify-center h-full text-gray-500">
+            <div className="flex h-full flex-col items-center justify-center text-ink/50">
               <WhatsAppIcon
                 size={48}
                 color="currentColor"
                 title="Sin contactos"
                 className="mb-4 opacity-50"
               />
-              <p>No hay contactos disponibles</p>
+              <p className="text-sm font-bold uppercase tracking-wide">No hay contactos disponibles</p>
             </div>
           ) : (
             contacts.map((contact, index) => (
@@ -157,24 +155,28 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
                 onClick={() => {
                   openWhatsApp(contact);
                 }}
-                className="flex items-center p-4 hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors"
+                className="flex cursor-pointer items-center border-b-2 border-ink/15 p-4 transition-colors hover:bg-sun"
               >
                 {/* Avatar */}
-                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold mr-3">
+                <div className="mr-3 flex h-12 w-12 items-center justify-center border-2 border-ink bg-green-forest font-display text-lg text-paper">
                   {getInitials(contact.name)}
                 </div>
 
                 {/* Contact Info */}
                 <div className="flex-1">
-                  <h3 className="font-medium text-gray-900">{contact.name}</h3>
-                  <p className="text-sm text-gray-500">
+                  <h3 className="text-sm font-bold uppercase tracking-wide text-ink">
+                    {contact.name}
+                  </h3>
+                  <p className="text-sm text-ink/60">
                     {formatPhone(contact.phone, contact.countryCode)}
                   </p>
-                  <p className="text-xs text-gray-400 mt-1">Click para abrir chat</p>
+                  <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-ink/40">
+                    Click para abrir chat
+                  </p>
                 </div>
 
                 {/* WhatsApp Icon */}
-                <div className="p-2 text-green-600">
+                <div className="border-2 border-ink bg-paper p-2 text-green-forest">
                   <PhoneIcon size={16} color="currentColor" title="Teléfono" />
                 </div>
               </div>
