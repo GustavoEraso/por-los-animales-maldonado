@@ -42,7 +42,7 @@ interface IconCardProps {
  */
 export default function IconCard({ icon, title, description }: IconCardProps): React.ReactElement {
   return (
-    <div className="flex w-full flex-col items-center gap-4 border-2 border-ink bg-paper-light p-6 text-center shadow-brutal">
+    <div className="flex w-full flex-col items-center gap-4 rounded-2xl border-2 border-ink/10 bg-paper-light p-6 text-center shadow-sticker">
       <img src={icon} alt={title} className="mb-2 h-28 w-28 object-contain" />
       <h3 className="font-display text-xl uppercase leading-tight text-ink">{title}</h3>
       <p className="mt-1 text-sm font-medium leading-relaxed text-ink/70">{description}</p>

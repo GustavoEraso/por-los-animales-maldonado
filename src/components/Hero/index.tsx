@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import ShareButton from '@/elements/ShareButton';
 import { ShareIcon } from '@/components/Icons';
 import { getButtonClass } from '@/lib/uiStyles';
+import StickerText from '@/components/ui/StickerText';
 
 /**
  * Props for the Hero component.
@@ -74,10 +75,15 @@ export default function Hero({
   const imageSrc = imgURL ?? '/heroImg.webp';
   const imageAlt = imgAlt ?? 'Hero image';
   const displayTitle = title ?? pathName;
-  const shareTargetName = displayTitle ?? 'este perfil';
+  // CSS text-transform does not reach the pseudo-element stroke layers, so the
+  // sticker text receives the already-formatted title.
+  const formattedTitle = displayTitle
+    ? displayTitle.charAt(0).toUpperCase() + displayTitle.slice(1)
+    : '';
+  const shareTargetName = formattedTitle || 'este perfil';
 
   return (
-    <section className="relative h-[60svh] min-h-[420px] w-full overflow-hidden border-b-2 border-ink bg-ink">
+    <section className="relative h-[60svh] min-h-[420px] w-full overflow-hidden rounded-b-[2.5rem] border-b-4 border-paper-light bg-ink">
       <Image
         src={imageSrc}
         alt={imageAlt}
@@ -89,14 +95,17 @@ export default function Hero({
       <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
 
       <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 border-2 border-ink bg-paper p-5 shadow-brutal sm:p-6 lg:p-8">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
           <div className="flex flex-wrap items-end gap-4">
             <div className="min-w-0">
-              <h1 className="break-words font-display text-4xl uppercase leading-[0.88] tracking-tight text-ink sm:text-6xl lg:text-7xl">
-                {displayTitle}
-              </h1>
+              <StickerText
+                as="h1"
+                text={formattedTitle}
+                tone="yellow"
+                className="-rotate-1 mt-1 mb-2 font-display text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl"
+              />
               {subtitle && (
-                <p className="mt-1 text-sm font-semibold uppercase tracking-wide text-ink/50 sm:text-base">
+                <p className="photo-caption mt-1 text-sm font-extrabold uppercase tracking-wide text-paper-light sm:text-base">
                   antes: {subtitle}
                 </p>
               )}
@@ -104,7 +113,7 @@ export default function Hero({
             {enableShare && (
               <ShareButton
                 animate={false}
-                className={`${getButtonClass('accent', 'mb-1 px-3 py-2')}`}
+                className={`${getButtonClass('accent', 'mb-1 px-4 py-2.5')}`}
                 shareTitle={`Conoce a ${shareTargetName}`}
                 shareText={`Ayudanos a que ${shareTargetName} encuentre una familia.`}
                 urlToShare={shareUrl}

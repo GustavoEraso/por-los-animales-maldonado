@@ -8,6 +8,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../Icons';
 import { BannerType } from '@/types';
 import SmartLink from '@/lib/SmartLink';
 import { logger } from '@/lib/logger';
+import StickerText from '@/components/ui/StickerText';
 
 const INITIAL_ITEMS: BannerType[] = [
   {
@@ -283,7 +284,7 @@ export default function HeroCarrousel({
   return (
     <div
       ref={carrouselRef}
-      className="relative w-full overflow-hidden border-b-2 border-ink bg-ink"
+      className="relative w-full overflow-hidden rounded-b-[2.5rem] border-b-4 border-paper-light bg-paper"
     >
       <div className="relative aspect-[4/5] w-full sm:aspect-[16/9] lg:aspect-[21/9]">
         {items.map((item, index) => (
@@ -303,33 +304,30 @@ export default function HeroCarrousel({
               className="object-cover"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent sm:bg-gradient-to-r sm:from-ink/60 sm:via-ink/10 sm:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent sm:bg-gradient-to-r sm:from-ink/55 sm:via-ink/10 sm:to-transparent" />
 
             {(item.showTitle || item.showDescription || item.showButton) && (
-              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-4 p-4 sm:inset-y-0 sm:left-0 sm:right-auto sm:w-[58%] sm:justify-center sm:p-8 lg:w-[48%] lg:p-12">
+              <div className="absolute inset-x-0 bottom-0 z-10 flex flex-col items-start gap-4 p-4 sm:inset-y-0 sm:left-0 sm:right-auto sm:w-[62%] sm:justify-center sm:p-8 lg:w-[52%] lg:p-12">
                 <div
-                  className={`flex w-full flex-col items-start gap-4 border-2 border-ink bg-paper-light p-5 shadow-brutal sm:p-6 lg:p-8 ${
+                  className={`flex w-full flex-col items-start gap-5 ${
                     currentIndex === index ? 'animate-rise' : ''
                   }`}
                 >
-                  <span className="border-2 border-ink bg-sun px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink">
+                  <span className="self-end rounded-full border-2 border-paper-light bg-sun px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink shadow-sticker-sm sm:self-start">
                     {String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
                   </span>
 
-                  {item.showTitle &&
-                    item.title &&
-                    (currentIndex === index ? (
-                      <h1 className="break-words font-display text-4xl uppercase leading-[0.85] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                        {item.title}
-                      </h1>
-                    ) : (
-                      <h2 className="break-words font-display text-4xl uppercase leading-[0.85] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-                        {item.title}
-                      </h2>
-                    ))}
+                  {item.showTitle && item.title && (
+                    <StickerText
+                      as={currentIndex === index ? 'h1' : 'h2'}
+                      text={item.title}
+                      tone="yellow"
+                      className="-rotate-1 break-words mt-1 mb-3 font-display text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+                    />
+                  )}
 
                   {item.showDescription && item.description && (
-                    <p className="max-w-prose text-sm font-medium leading-relaxed text-ink/75 sm:text-base">
+                    <p className="photo-caption max-w-prose text-sm font-semibold leading-relaxed text-paper-light sm:text-base">
                       {item.description}
                     </p>
                   )}
@@ -338,7 +336,7 @@ export default function HeroCarrousel({
                     <SmartLink
                       href={item?.buttonUrl || '#'}
                       variant="primary"
-                      className="px-4 py-2 text-xs sm:px-6 sm:py-3 sm:text-sm"
+                      className="px-4 py-2.5 text-sm sm:px-6 sm:py-3"
                     >
                       {item.buttonText || 'más información'}
                       <span aria-hidden="true">→</span>
@@ -358,8 +356,8 @@ export default function HeroCarrousel({
             key={`indicator-${item.image.imgId}-${index}`}
             type="button"
             onClick={() => setCurrentIndex(index)}
-            className={`h-3 w-8 border-2 border-ink transition-colors ${
-              currentIndex === index ? 'bg-sun' : 'bg-paper hover:bg-paper/70'
+            className={`h-3 w-8 rounded-full border-2 border-paper-light transition-colors ${
+              currentIndex === index ? 'bg-sun' : 'bg-paper/70 hover:bg-paper'
             }`}
             aria-current={currentIndex === index}
             aria-label={`Ir al slide ${index + 1}`}
@@ -371,7 +369,7 @@ export default function HeroCarrousel({
       <button
         onClick={() => handleImg('prev')}
         type="button"
-        className="absolute left-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-ink bg-paper text-ink shadow-brutal transition-transform hover:-translate-x-0.5 hover:-translate-y-[calc(50%+2px)] hover:bg-sun sm:left-4 sm:h-12 sm:w-12"
+        className="absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper-light bg-paper-light text-ink shadow-sticker transition-transform hover:-translate-y-[calc(50%+2px)] hover:bg-sun sm:left-4 sm:h-12 sm:w-12"
         aria-label="Slide anterior"
       >
         <ChevronLeftIcon size={18} className="h-4 w-4 sm:h-5 sm:w-5" title="Anterior" />
@@ -379,7 +377,7 @@ export default function HeroCarrousel({
       <button
         onClick={() => handleImg('next')}
         type="button"
-        className="absolute right-3 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border-2 border-ink bg-paper text-ink shadow-brutal transition-transform hover:-translate-y-[calc(50%+2px)] hover:translate-x-0.5 hover:bg-sun sm:right-4 sm:h-12 sm:w-12"
+        className="absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border-2 border-paper-light bg-paper-light text-ink shadow-sticker transition-transform hover:-translate-y-[calc(50%+2px)] hover:translate-x-0.5 hover:bg-sun sm:right-4 sm:h-12 sm:w-12"
         aria-label="Slide siguiente"
       >
         <ChevronRightIcon size={18} className="h-4 w-4 sm:h-5 sm:w-5" title="Siguiente" />

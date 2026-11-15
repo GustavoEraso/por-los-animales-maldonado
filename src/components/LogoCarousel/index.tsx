@@ -97,7 +97,7 @@ export default function LogoCarousel({
           {logos.map((logo, index) => (
             <li
               key={`${logo.src}-${index}`}
-              className="shrink-0 border-2 border-ink bg-paper-light px-4 py-3 shadow-brutal-sm"
+              className="shrink-0 rounded-2xl border-2 border-ink/10 bg-paper-light px-4 py-3 shadow-sticker-sm"
             >
               {logo.href ? (
                 <SmartLink href={logo.href} aria-label={logo.alt ?? `Logo ${index}`}>
@@ -129,7 +129,7 @@ export default function LogoCarousel({
       {repeatedLogos.map((logo, index) => (
         <li
           key={`${groupKey}-${logo.src}-${index}`}
-          className="ml-4 shrink-0 border-2 border-ink bg-paper-light px-4 py-3 shadow-brutal-sm"
+          className="ml-4 shrink-0 rounded-2xl border-2 border-ink/10 bg-paper-light px-4 py-3 shadow-sticker-sm"
         >
           {logo.href ? (
             <SmartLink href={logo.href} aria-label={logo.alt ?? `Logo ${index}`}>

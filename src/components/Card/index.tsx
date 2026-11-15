@@ -3,12 +3,41 @@ import { ViewTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Animal } from '@/types';
+import { HeartIcon, PetsIcon } from '@/components/Icons';
+import StickerText from '@/components/ui/StickerText';
+
+const STICKER_TILT_CLASSES = [
+  '-rotate-2',
+  '-rotate-1',
+  'rotate-0',
+  'rotate-1',
+  'rotate-2',
+] as const;
+
+/**
+ * Returns a stable, random-looking tilt for a sticker card.
+ *
+ * Using the animal id as a seed keeps the server and client markup identical,
+ * so the cards look hand-placed without causing hydration mismatches.
+ *
+ * @param seed - Stable value used to pick the tilt
+ * @returns A Tailwind rotation class
+ */
+function getStickerTilt(seed: string): (typeof STICKER_TILT_CLASSES)[number] {
+  let hash = 0;
+
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) | 0;
+  }
+
+  return STICKER_TILT_CLASSES[Math.abs(hash) % STICKER_TILT_CLASSES.length];
+}
 
 /**
  * Animal card for the public adoption grid.
  *
  * Renders a framed photo with a sticker-style name, basic info and a link to
- * the animal detail page. Includes hover lift and view transitions.
+ * the animal detail page. Includes a playful hover lift and view transitions.
  *
  * @param props.animal - Animal data
  * @param props.href - Optional custom link target
@@ -35,76 +64,105 @@ export default function Card({
 
   const isDeceased = status.toLowerCase() === 'fallecido';
   const isAdopted = status === 'adoptado';
+  const isFemale = gender.toLowerCase() === 'hembra';
+  const stickerTilt = adminView ? '' : getStickerTilt(id || name || 'animal');
+  const nameStickerTilt = adminView ? '' : getStickerTilt(`${id || name || 'animal'}-name`);
 
   return (
-    <article className="group relative flex h-full flex-col border-2 border-ink bg-paper-light shadow-brutal transition-all duration-150 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-brutal-lg">
-      <Link
-        href={href || `/adopta/${id}`}
-        prefetch={false}
-        className="flex h-full flex-col"
-      >
-        <div className="relative border-b-2 border-ink">
-          <div className={`aspect-square overflow-hidden bg-paper ${isDeceased ? 'grayscale' : ''}`}>
+    <article
+      className={`group relative flex h-full flex-col overflow-hidden rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker transition-all duration-200 hover:-translate-y-1.5 hover:rotate-[-0.4deg] hover:shadow-sticker-lg ${stickerTilt}`}
+    >
+      <Link href={href || `/adopta/${id}`} prefetch={false} className="flex h-full flex-col">
+        <div className="relative">
+          <div
+            className={`aspect-square overflow-hidden bg-paper ${isDeceased ? 'grayscale' : ''}`}
+          >
             <ViewTransition name={`animal-${id}`}>
               <Image
                 src={img.imgUrl}
                 alt={img.imgAlt}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
                 width={600}
                 height={600}
               />
             </ViewTransition>
           </div>
 
+          <span className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border-2 border-paper-light bg-sun text-ink shadow-sticker-sm">
+            <HeartIcon size={18} color="currentColor" title="Corazón" />
+          </span>
+
           {(animal.litterId || adminView) && (
             <div className="absolute left-2 top-2 z-10 flex flex-col items-start gap-1.5">
               {animal.litterId && (
-                <span className="border-2 border-ink bg-sun px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink shadow-brutal-sm">
-                  🐾 {animal.litterName ?? 'Camada'}
+                <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink/10 bg-sun px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink shadow-sticker-sm">
+                  <PetsIcon size={12} color="currentColor" title="Huella" />
+                  {animal.litterName ?? 'Camada'}
                 </span>
               )}
               {adminView && isDeceased && (
-                <span className="border-2 border-ink bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper shadow-brutal-sm">
+                <span className="rounded-full border-2 border-paper-light bg-ink px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-paper-light">
                   Fallecido
                 </span>
               )}
               {adminView && isAdopted && (
-                <span className="border-2 border-ink bg-green-forest px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-paper shadow-brutal-sm">
+                <span className="rounded-full border-2 border-paper-light bg-green-forest px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-paper-light">
                   Adoptado
                 </span>
               )}
               {adminView && !isDeceased && !isAdopted && !animal.isVisible && (
-                <span className="border-2 border-ink bg-signal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-brutal-sm">
+                <span className="rounded-full border-2 border-paper-light bg-signal px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
                   No se está mostrando
                 </span>
               )}
               {adminView && !isDeceased && !isAdopted && !animal.isAvailable && (
-                <span className="border-2 border-ink bg-signal px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-brutal-sm">
+                <span className="rounded-full border-2 border-paper-light bg-signal px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
                   No está disponible
                 </span>
               )}
             </div>
           )}
 
-          <span className="absolute -bottom-4 left-3 z-10 inline-block max-w-[85%] -rotate-1 truncate border-2 border-ink bg-paper-light px-3 py-1 font-display text-lg uppercase leading-none tracking-tight text-ink shadow-brutal-sm">
-            {name}
+          <span
+            className={`absolute bottom-3 left-3 z-10 inline-flex max-w-[90%] items-center gap-2 transition-transform duration-200 group-hover:rotate-0 ${
+              adminView
+                ? 'rounded-full border-2 border-ink/30 bg-paper-light px-3.5 py-1.5 shadow-sticker-sm ring-4 ring-paper-light'
+                : ''
+            } ${nameStickerTilt}`}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-ink/10 bg-paper-light text-ink shadow-sticker-sm">
+              <PetsIcon size={20} color="currentColor" title="Huella" />
+            </span>
+            {adminView ? (
+              <span className="truncate font-display text-lg font-extrabold leading-none text-ink">
+                {name}
+              </span>
+            ) : (
+              <StickerText
+                as="span"
+                text={name}
+                tone={isFemale ? 'pink' : 'yellow'}
+                size="sm"
+                className="whitespace-nowrap font-display text-4xl font-extrabold leading-none"
+              />
+            )}
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col gap-2 p-4 pt-7">
+        <div className="flex flex-1 flex-col gap-2 bg-paper-light p-4">
           {adminView && (
-            <span className="w-fit border border-ink/30 bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/60">
+            <span className="w-fit rounded-full bg-paper px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink/60">
               ID: {animal.id}
             </span>
           )}
 
           {status !== 'fallecido' && (
-            <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">
               {gender} · {lifeStage}
             </p>
           )}
 
-          <span className="mt-auto inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-green-forest transition-colors group-hover:text-ink">
+          <span className="mt-auto inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide text-green-forest transition-colors group-hover:text-ink">
             Conocelo <span aria-hidden="true">→</span>
           </span>
         </div>

@@ -159,13 +159,13 @@ export default function RevealSection({
   return (
     <section
       ref={root}
-      className="grain w-full border-b-2 border-ink bg-green-forest px-4 py-16 text-paper sm:px-6 lg:px-8"
+      className="grain w-full border-b-2 border-ink/10 bg-green-forest px-4 py-16 text-paper-light sm:px-6 lg:px-8"
     >
       <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         {/* Image container */}
         <div className="relative order-2 lg:order-1">
-          <div className="border-2 border-ink bg-paper-light p-2 shadow-brutal-paper">
-            <div className="aspect-square overflow-hidden border-2 border-ink bg-cream-light">
+          <div className="rotate-1 rounded-sticker-lg border-4 border-paper-light bg-paper-light p-2 shadow-sticker">
+            <div className="aspect-square overflow-hidden rounded-sticker bg-cream-light">
               <img src={imgSrc} alt={imgAlt} className="img h-full w-full object-cover" />
             </div>
           </div>
@@ -173,22 +173,19 @@ export default function RevealSection({
 
         {/* Text content and optional button */}
         <div className="order-1 flex flex-col gap-5 lg:order-2">
-          <span className="w-fit border-2 border-ink bg-sun px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-ink shadow-brutal-sm">
+          <span className="w-fit rounded-full border-2 border-paper-light bg-sun px-4 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink shadow-sticker-sm">
             Involucrate
           </span>
-          <h3 className="title font-display text-4xl uppercase leading-[0.9] tracking-tight sm:text-5xl">
+          <h3 className="title font-display text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl">
             {title}
           </h3>
 
-          <p className="text max-w-prose text-base font-medium leading-relaxed text-paper/80">
+          <p className="text max-w-prose text-base font-semibold leading-relaxed text-paper-light/80">
             {text}
           </p>
 
           {linkHref && linkText && (
-            <Link
-              href={linkHref}
-              className={`btn w-fit ${getButtonClass('accent')}`}
-            >
+            <Link href={linkHref} className={`btn w-fit ${getButtonClass('accent')}`}>
               {linkText}
               <span aria-hidden="true">→</span>
             </Link>
