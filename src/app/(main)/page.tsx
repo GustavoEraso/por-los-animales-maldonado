@@ -9,9 +9,17 @@ import JsonLd from '@/components/JsonLd';
 import Marquee from '@/components/ui/Marquee';
 import SectionHeading from '@/components/ui/SectionHeading';
 import Sticker from '@/components/ui/Sticker';
+import StickerText from '@/components/ui/StickerText';
 import ActionPanel from '@/components/ui/ActionPanel';
 import SmartLink from '@/lib/SmartLink';
-import { FacebookIcon, InstagramIcon } from '@/components/Icons';
+import {
+  FacebookIcon,
+  HeartIcon,
+  InstagramIcon,
+  PetsIcon,
+  StarIcon,
+  UserIcon,
+} from '@/components/Icons';
 import { getSponsorsData, getCarouselsForPlace } from '@/lib/data/sponsors';
 import { getBannersData } from '@/lib/data/banners';
 import { getAnimalsData } from '@/lib/data/animals';
@@ -139,7 +147,170 @@ export default async function Home() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
       <JsonLd data={ORGANIZATION_JSON_LD} />
+
+      {/* Sticker hero */}
+      <section className="relative overflow-hidden bg-paper px-4 pb-8 pt-10 sm:px-6 lg:px-8">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="relative flex flex-col items-start gap-5">
+            <div className="relative flex flex-col items-start gap-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="flex h-16 w-16 rotate-3 items-center justify-center overflow-hidden rounded-full border-2 border-ink/10 bg-paper-light p-1 shadow-sticker-sm">
+                  <Image
+                    src="/logo300.webp"
+                    alt="Logo de Por los Animales Maldonado"
+                    width={200}
+                    height={200}
+                    className="h-full w-full object-contain"
+                  />
+                </span>
+                <StickerText
+                  as="span"
+                  text="PLAM"
+                  tone="yellow"
+                  className="-rotate-2 my-1 font-display text-7xl font-extrabold leading-[0.85] tracking-tight sm:text-8xl"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex rotate-1 items-center gap-2 rounded-full bg-green-forest px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-paper-light shadow-sticker-sm">
+                  <PetsIcon size={16} color="currentColor" title="Huella" />
+                  Por los Animales Maldonado
+                </span>
+                <span className="rotate-3 rounded-full border-2 border-paper-light bg-signal px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-sticker-sm">
+                  Desde 2012
+                </span>
+              </div>
+            </div>
+
+            <p className="handwritten -rotate-1 max-w-lg text-3xl leading-tight text-ink/80 sm:text-4xl">
+              Rescatamos. Cuidamos. <span className="brush-underline">Buscamos un hogar</span>.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <SmartLink href="/adopta" variant="primary">
+                Quiero adoptar
+                <span aria-hidden="true">→</span>
+              </SmartLink>
+              <SmartLink href="/donaciones" variant="donate">
+                Doná ahora
+                <span aria-hidden="true">→</span>
+              </SmartLink>
+            </div>
+          </div>
+
+          <div className="grid gap-3">
+            <SmartLink
+              href="/adopta"
+              className="flex -rotate-1 items-center gap-4 rounded-sticker border-4 border-paper-light bg-paper-light p-4 shadow-sticker transition-transform hover:-translate-y-0.5 hover:rotate-[-0.3deg] hover:shadow-sticker-lg"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sun text-ink">
+                <PetsIcon size={26} color="currentColor" title="Adoptá" />
+              </span>
+              <span>
+                <span className="block font-display text-xl font-extrabold leading-none text-ink">
+                  Adoptá
+                </span>
+                <span className="mt-1 block text-xs font-bold uppercase tracking-wide text-ink/55">
+                  Dale una segunda oportunidad
+                </span>
+              </span>
+              <span className="ml-auto text-xl text-ink/40" aria-hidden="true">
+                →
+              </span>
+            </SmartLink>
+
+            <SmartLink
+              href="/donaciones"
+              className="flex rotate-1 items-center gap-4 rounded-sticker border-4 border-paper-light bg-paper-light p-4 shadow-sticker transition-transform hover:-translate-y-0.5 hover:rotate-[-0.3deg] hover:shadow-sticker-lg"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-pink text-ink">
+                <HeartIcon size={26} color="currentColor" title="Colaborá" />
+              </span>
+              <span>
+                <span className="block font-display text-xl font-extrabold leading-none text-ink">
+                  Colaborá
+                </span>
+                <span className="mt-1 block text-xs font-bold uppercase tracking-wide text-ink/55">
+                  Tu ayuda hace la diferencia
+                </span>
+              </span>
+              <span className="ml-auto text-xl text-ink/40" aria-hidden="true">
+                →
+              </span>
+            </SmartLink>
+
+            <SmartLink
+              href="/involucrate"
+              className="flex -rotate-1 items-center gap-4 rounded-sticker border-4 border-paper-light bg-paper-light p-4 shadow-sticker transition-transform hover:-translate-y-0.5 hover:rotate-[-0.3deg] hover:shadow-sticker-lg"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-forest text-paper-light">
+                <StarIcon size={26} color="currentColor" title="Rescatá" />
+              </span>
+              <span>
+                <span className="block font-display text-xl font-extrabold leading-none text-ink">
+                  Rescatá
+                </span>
+                <span className="mt-1 block text-xs font-bold uppercase tracking-wide text-ink/55">
+                  Sumate al rescate
+                </span>
+              </span>
+              <span className="ml-auto text-xl text-ink/40" aria-hidden="true">
+                →
+              </span>
+            </SmartLink>
+          </div>
+        </div>
+      </section>
+
       <HeroCarrousel items={banners} replaceDefault />
+
+      {/* Quick links strip */}
+      <section className="border-y-2 border-ink/10 bg-paper-light">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-2 divide-x-2 divide-ink/10 sm:grid-cols-4">
+          <SmartLink
+            href="/adopta"
+            className="flex flex-col items-center gap-1 px-4 py-5 text-center hover:bg-sun/40"
+          >
+            <PetsIcon size={28} color="currentColor" title="Animales en adopción" />
+            <span className="font-display text-sm font-extrabold text-ink">
+              Animales en adopción
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
+              Encontrá a tu compañero
+            </span>
+          </SmartLink>
+          <SmartLink
+            href="/donaciones"
+            className="flex flex-col items-center gap-1 px-4 py-5 text-center hover:bg-sun/40"
+          >
+            <HeartIcon size={28} color="currentColor" title="Ayudanos" />
+            <span className="font-display text-sm font-extrabold text-ink">Ayudanos</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
+              Con donaciones o voluntariado
+            </span>
+          </SmartLink>
+          <SmartLink
+            href="https://www.instagram.com/porlosanimales_maldonado/?hl=es"
+            className="flex flex-col items-center gap-1 px-4 py-5 text-center hover:bg-sun/40"
+          >
+            <InstagramIcon size={28} color="currentColor" title="Seguinos" />
+            <span className="font-display text-sm font-extrabold text-ink">Seguinos</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
+              En redes
+            </span>
+          </SmartLink>
+          <SmartLink
+            href="/nosotros"
+            className="flex flex-col items-center gap-1 px-4 py-5 text-center hover:bg-sun/40"
+          >
+            <UserIcon size={28} color="currentColor" title="Junto podemos más" />
+            <span className="font-display text-sm font-extrabold text-ink">Junto podemos más</span>
+            <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
+              Conocé nuestra historia
+            </span>
+          </SmartLink>
+        </div>
+      </section>
+
       <Marquee
         items={['Rescatamos', 'Cuidamos', 'Buscamos un hogar', 'Adoptá', 'Colaborá']}
         tone="sun"
@@ -147,11 +318,11 @@ export default async function Home() {
 
       <main className="flex w-full flex-col">
         {/* Quiénes somos */}
-        <section className="grain border-b-2 border-ink bg-paper px-4 py-16 sm:px-6 lg:px-8">
+        <section className="grain border-b-2 border-ink/10 bg-paper px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto grid w-full max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div className="relative">
-              <div className="border-2 border-ink bg-paper-light p-2 shadow-brutal">
-                <div className="aspect-square overflow-hidden border-2 border-ink">
+              <div className="rotate-1 rounded-sticker-lg border-4 border-paper-light bg-paper-light p-2 shadow-sticker">
+                <div className="aspect-square overflow-hidden rounded-sticker">
                   <Image
                     src="/madre-con-cachorros.webp"
                     alt="Madre con sus cachorros rescatados"
@@ -187,12 +358,12 @@ export default async function Home() {
         </section>
 
         {/* Animales en adopción */}
-        <section className="border-b-2 border-ink bg-paper-light px-4 py-16 sm:px-6 lg:px-8">
+        <section className="paper-section border-b-2 border-ink/10 px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-6xl">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <SectionHeading
                 eyebrow="Adopción"
-                title="Animales en adopción"
+                title="Nuestros rescatados"
                 description="Conocé a quienes están esperando una familia. Cada adopción cambia dos vidas."
               />
               <SmartLink href="/adopta" variant="secondary">
@@ -208,11 +379,11 @@ export default async function Home() {
                 ))}
               </div>
             ) : (
-              <div className="mt-10 border-2 border-ink bg-paper p-8 shadow-brutal">
-                <p className="font-display text-2xl uppercase leading-tight">
+              <div className="mt-10 rounded-sticker-lg border-4 border-paper-light bg-paper p-8 shadow-sticker">
+                <p className="font-display text-2xl font-extrabold leading-tight">
                   No hay animales publicados en este momento.
                 </p>
-                <p className="mt-2 text-sm font-medium text-ink/70">
+                <p className="mt-2 text-sm font-semibold text-ink/70">
                   Escribinos para conocer los casos que están en tránsito o volvé a revisar pronto.
                 </p>
                 <SmartLink
@@ -225,11 +396,19 @@ export default async function Home() {
                 </SmartLink>
               </div>
             )}
+
+            <div className="mt-10 flex -rotate-1 flex-col items-start gap-4 rounded-sticker-lg border-4 border-paper-light bg-sun p-6 shadow-sticker sm:flex-row sm:items-center sm:justify-between sm:p-8">
+              <p className="handwritten max-w-3xl text-3xl leading-tight text-ink sm:text-4xl">
+                Porque ellos también merecen una{' '}
+                <span className="brush-underline">segunda oportunidad</span>
+              </p>
+              <HeartIcon size={44} color="currentColor" title="Corazón" />
+            </div>
           </div>
         </section>
 
         {/* Ayuda + números */}
-        <section className="border-b-2 border-ink bg-paper px-4 py-16 sm:px-6 lg:px-8">
+        <section className="border-b-2 border-ink/10 bg-paper px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto grid w-full max-w-6xl gap-6 lg:grid-cols-[1.2fr_0.8fr]">
             <ActionPanel
               eyebrow="Sumate"
@@ -237,23 +416,28 @@ export default async function Home() {
               text="Tu aporte nos permite rescatar, curar y encontrar hogares. También podés colaborar con traslados, tránsitos o difundiendo los casos."
               ctaLabel="Colaborá"
               ctaHref="/donaciones"
-              tone="ink"
+              tone="green"
             />
 
-            <div className="border-2 border-ink bg-sun p-6 shadow-brutal sm:p-8">
+            <div className="rotate-1 rounded-sticker-lg border-4 border-paper-light bg-sun p-6 shadow-sticker sm:p-8">
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <p className="font-display text-2xl uppercase leading-none tracking-tight">
-                  Nuestras acciones
-                </p>
-                <span className="border-2 border-ink bg-paper px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink shadow-brutal-sm">
+                <StickerText
+                  as="p"
+                  text="Nuestras acciones"
+                  tone="green"
+                  className="-rotate-1 my-1 font-display text-3xl font-extrabold leading-[1.1] tracking-tight"
+                />
+                <span className="rounded-full border-2 border-ink/10 bg-paper-light px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink shadow-sticker-sm">
                   Desde 2012
                 </span>
               </div>
-              <ul className="mt-6 divide-y-2 divide-ink border-y-2 border-ink">
+              <ul className="mt-6 divide-y-2 divide-ink/10 border-y-2 border-ink/10">
                 {stats.map((stat) => (
                   <li key={stat.label} className="flex items-baseline justify-between gap-4 py-4">
-                    <span className="font-display text-4xl leading-none">{stat.value}</span>
-                    <span className="max-w-[9rem] text-right text-[11px] font-bold uppercase leading-tight tracking-wide text-ink/70">
+                    <span className="font-display text-4xl font-extrabold leading-none">
+                      {stat.value}
+                    </span>
+                    <span className="max-w-[9rem] text-right text-[11px] font-extrabold uppercase leading-tight tracking-wide text-ink/60">
                       {stat.label}
                     </span>
                   </li>
@@ -312,13 +496,12 @@ export default async function Home() {
         )}
 
         {/* Redes */}
-        <section className="bg-ink px-4 py-16 text-paper sm:px-6 lg:px-8">
+        <section className="paper-section border-b-2 border-ink/10 px-4 py-16 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-6xl">
             <SectionHeading
               eyebrow="Comunidad"
               title="Seguinos en nuestras redes"
               description="Publicamos rescates, adopciones y formas de ayudar. También podés escribirnos directamente."
-              tone="dark"
             />
 
             <div className="mt-8 flex flex-wrap gap-3">
@@ -340,13 +523,13 @@ export default async function Home() {
               </SmartLink>
             </div>
 
-            <div className="mt-10 border-t-2 border-paper/20 pt-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-paper/50">
+            <div className="mt-10 border-t-2 border-ink/10 pt-6">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-ink/50">
                 Nuestro correo electrónico
               </p>
               <a
                 href="mailto:porlosanimalesmaldo@gmail.com"
-                className="mt-2 inline-block break-all font-display text-2xl uppercase leading-none tracking-tight text-paper underline decoration-sun decoration-4 underline-offset-8 hover:text-sun sm:text-3xl"
+                className="mt-2 inline-block break-all font-display text-2xl font-extrabold leading-none tracking-tight text-ink underline decoration-sun decoration-4 underline-offset-8 hover:text-green-forest sm:text-3xl"
               >
                 porlosanimalesmaldo@gmail.com
               </a>
