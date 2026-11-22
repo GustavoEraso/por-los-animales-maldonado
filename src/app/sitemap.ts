@@ -13,6 +13,7 @@ interface SitemapRoute {
 const PUBLIC_ROUTES: SitemapRoute[] = [
   { path: '/', changeFrequency: 'daily', priority: 1 },
   { path: '/adopta', changeFrequency: 'daily', priority: 0.9 },
+  { path: '/adopta/adoptados', changeFrequency: 'daily', priority: 0.8 },
   { path: '/donaciones', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/donaciones/paypalsuscripciones', changeFrequency: 'monthly', priority: 0.5 },
   { path: '/involucrate', changeFrequency: 'monthly', priority: 0.7 },

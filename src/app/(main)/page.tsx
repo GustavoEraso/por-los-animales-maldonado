@@ -11,6 +11,8 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import Sticker from '@/components/ui/Sticker';
 import StickerText from '@/components/ui/StickerText';
 import ActionPanel from '@/components/ui/ActionPanel';
+import AdoptionCarousel from '@/components/AdoptionCarousel';
+import { getRecentAdoptions } from '@/lib/adoptions/entries';
 import SmartLink from '@/lib/SmartLink';
 import {
   FacebookIcon,
@@ -143,6 +145,8 @@ export default async function Home() {
       label: 'Buscando hogar',
     },
   ];
+
+  const recentAdoptions = analytics ? getRecentAdoptions(analytics.monthly, 24) : [];
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
@@ -449,6 +453,28 @@ export default async function Home() {
             </div>
           </div>
         </section>
+
+        {recentAdoptions.length > 0 && (
+          <section className="paper-section border-b-2 border-ink/10 py-16">
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <SectionHeading
+                  eyebrow="Finales felices"
+                  title="Adopciones recientes"
+                  description="Animales que encontraron su familia. Conocé sus historias."
+                />
+                <SmartLink href="/adopta/adoptados" variant="secondary">
+                  Ver todos
+                  <span aria-hidden="true">→</span>
+                </SmartLink>
+              </div>
+            </div>
+
+            <div className="mt-8 pl-4 sm:pl-6 lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))]">
+              <AdoptionCarousel adoptions={recentAdoptions} viewAllHref="/adopta/adoptados" />
+            </div>
+          </section>
+        )}
 
         <RevealSection
           imgSrc="/perro-amarillo-feliz.webp"

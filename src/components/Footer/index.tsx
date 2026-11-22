@@ -6,6 +6,12 @@ import { navLinks } from '@/lib/navLinks';
 import { FacebookIcon, InstagramIcon, PetsIcon } from '../Icons';
 import SmartLink from '@/lib/SmartLink';
 
+const FOOTER_ADOPTED_LINK = {
+  id: 'LINKSADOPTADOS',
+  name: 'ADOPTADOS',
+  url: '/adopta/adoptados',
+};
+
 /**
  * Website footer with navigation, social links and the donation call to action.
  *
@@ -64,27 +70,32 @@ export default function Footer(): React.ReactElement {
         </div>
 
         <nav aria-label="Enlaces del sitio" className="grid grid-cols-2 gap-x-6 gap-y-5">
-          {navLinks.map((link) => (
-            <div key={`${link.id}-footer`} className="flex flex-col gap-1.5">
-              <Link
-                href={link.url}
-                aria-label={`Enlace a ${link.name}`}
-                className="font-display text-base font-extrabold text-paper-light hover:text-sun"
-              >
-                {link.name}
-              </Link>
-              {link.childs?.map((child) => (
+          {navLinks.map((link) => {
+            const footerChildren =
+              link.url === '/adopta' ? [...(link.childs ?? []), FOOTER_ADOPTED_LINK] : link.childs;
+
+            return (
+              <div key={`${link.id}-footer`} className="flex flex-col gap-1.5">
                 <Link
-                  key={`${child.id}-footer`}
-                  href={child.url}
-                  aria-label={`Enlace a ${child.name}`}
-                  className="text-[11px] font-bold uppercase leading-snug tracking-wide text-paper-light/50 hover:text-sun"
+                  href={link.url}
+                  aria-label={`Enlace a ${link.name}`}
+                  className="font-display text-base font-extrabold text-paper-light hover:text-sun"
                 >
-                  {child.name}
+                  {link.name}
                 </Link>
-              ))}
-            </div>
-          ))}
+                {footerChildren?.map((child) => (
+                  <Link
+                    key={`${child.id}-footer`}
+                    href={child.url}
+                    aria-label={`Enlace a ${child.name}`}
+                    className="text-[11px] font-bold uppercase leading-snug tracking-wide text-paper-light/50 hover:text-sun"
+                  >
+                    {child.name}
+                  </Link>
+                ))}
+              </div>
+            );
+          })}
         </nav>
 
         <div className="flex flex-col gap-4">
