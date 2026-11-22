@@ -159,7 +159,7 @@ export default function AdoptionCarousel({
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 pr-4 sm:pr-6 lg:pr-8">
+      <div className="mt-4 flex items-center justify-between gap-3 pl-4 pr-4 sm:pl-6 sm:pr-6 lg:pl-8 lg:pr-8">
         <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
           Deslizá para ver más historias
         </p>

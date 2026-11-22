@@ -470,7 +470,7 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="mt-8 pl-4 sm:pl-6 lg:pl-[max(2rem,calc((100vw-72rem)/2+2rem))]">
+            <div className="mt-8">
               <AdoptionCarousel adoptions={recentAdoptions} viewAllHref="/adopta/adoptados" />
             </div>
           </section>
