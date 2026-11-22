@@ -9,6 +9,7 @@ import type {
   AnimalTransactionType,
   DashboardAnalyticsData,
   LeanTransaction,
+  MonthlyAdoption,
   MonthlyAggregate,
 } from '@/types';
 
@@ -47,7 +48,7 @@ function toLeanTransaction(tx: AnimalTransactionType, transactionId: string): Le
  * @param timestamp - Unix timestamp in milliseconds
  * @returns String in format "YYYY-MM" (e.g. "2026-03")
  */
-function getMonthKey(timestamp: number): string {
+export function getMonthKey(timestamp: number): string {
   const d = new Date(timestamp);
   const year = d.getFullYear();
   const month = String(d.getMonth() + 1).padStart(2, '0');
@@ -124,6 +125,40 @@ async function updateDashboardAnalytics(transactions: AnimalTransactionType[]): 
         if (!existing.adoptedAnimalIds.includes(transaction.id)) {
           existing.adoptedAnimalIds = [...existing.adoptedAnimalIds, transaction.id];
         }
+
+        const adoptions = existing.adoptions ?? [];
+        const adoptionIndex = adoptions.findIndex((entry) => entry.animalId === transaction.id);
+        const previousAdoption = adoptionIndex >= 0 ? adoptions[adoptionIndex] : undefined;
+
+        const adoptionEntry: MonthlyAdoption = {
+          animalId: transaction.id,
+          name: transaction.name || previousAdoption?.name || 'Animal adoptado',
+          date: transaction.date || previousAdoption?.date || 0,
+        };
+
+        const adoptionTransactionId = transactionId || previousAdoption?.transactionId;
+        const adoptionImage = transaction.img ?? previousAdoption?.img;
+        const adoptionSpecies = transaction.species ?? previousAdoption?.species;
+        const adoptionGender = transaction.gender ?? previousAdoption?.gender;
+        const adoptionLifeStage = transaction.lifeStage ?? previousAdoption?.lifeStage;
+        const adoptionSize = transaction.size ?? previousAdoption?.size;
+        const adoptionIsExternal = transaction.isExternal ?? previousAdoption?.isExternal;
+
+        if (adoptionTransactionId) adoptionEntry.transactionId = adoptionTransactionId;
+        if (adoptionImage) adoptionEntry.img = adoptionImage;
+        if (adoptionSpecies) adoptionEntry.species = adoptionSpecies;
+        if (adoptionGender) adoptionEntry.gender = adoptionGender;
+        if (adoptionLifeStage) adoptionEntry.lifeStage = adoptionLifeStage;
+        if (adoptionSize) adoptionEntry.size = adoptionSize;
+        if (adoptionIsExternal) adoptionEntry.isExternal = true;
+
+        if (adoptionIndex >= 0) {
+          adoptions[adoptionIndex] = adoptionEntry;
+        } else {
+          adoptions.push(adoptionEntry);
+        }
+
+        existing.adoptions = adoptions;
       }
 
       if (!existing.animalIdsWithTx.includes(transaction.id)) {

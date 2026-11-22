@@ -242,6 +242,27 @@ export interface LeanTransaction {
 }
 
 /**
+ * Enriched adoption entry stored inside a monthly aggregate.
+ *
+ * `adoptedAnimalIds` remains the compact list used for counters and filters.
+ * This entry keeps the fields needed to render adoption cards or a monthly grid
+ * without extra Firestore reads.
+ */
+export interface MonthlyAdoption {
+  animalId: string;
+  transactionId?: string;
+  name: string;
+  img?: Img;
+  /** Exact adoption timestamp when known; 0 for legacy entries without a matching transaction. */
+  date: number;
+  species?: Animal['species'];
+  gender?: Animal['gender'];
+  lifeStage?: Animal['lifeStage'];
+  size?: Animal['size'];
+  isExternal?: boolean;
+}
+
+/**
  * Monthly aggregated data for dashboard charts.
  * Pre-computed on each transaction write to avoid costly read-time queries.
  */
@@ -251,6 +272,8 @@ export interface MonthlyAggregate {
   adoptedAnimalIds: string[];
   animalIdsWithTx: string[];
   byUser: Record<string, number>;
+  /** Enriched adoption cards for this month. */
+  adoptions?: MonthlyAdoption[];
 }
 
 /**
