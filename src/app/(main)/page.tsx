@@ -489,34 +489,34 @@ export default async function Home() {
 
         {/* Sponsors */}
         {carousels.length > 0 && (
-          <section className="border-b-2 border-ink bg-paper px-4 py-14 sm:px-6 lg:px-8">
-            <div className="mx-auto w-full max-w-6xl">
+          <section className="border-b-2 border-ink bg-paper py-14">
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
               <SectionHeading
                 eyebrow="Gracias"
                 title="Nos acompañan"
                 description="Empresas y personas que hacen posible nuestro trabajo."
               />
-              <div className="mt-8 flex flex-col gap-6">
-                {carousels.map((carousel) => {
-                  const logos = carousel.sponsorIds
-                    .map((id) => sponsorMap.get(id))
-                    .filter((sponsor): sponsor is SponsorType => sponsor !== undefined)
-                    .map((sponsor) => ({
-                      src: sponsor.image.imgUrl,
-                      alt: sponsor.image.imgAlt,
-                      href: sponsor.href,
-                    }));
+            </div>
+            <div className="mt-8 flex flex-col gap-6">
+              {carousels.map((carousel) => {
+                const logos = carousel.sponsorIds
+                  .map((id) => sponsorMap.get(id))
+                  .filter((sponsor): sponsor is SponsorType => sponsor !== undefined)
+                  .map((sponsor) => ({
+                    src: sponsor.image.imgUrl,
+                    alt: sponsor.image.imgAlt,
+                    href: sponsor.href,
+                  }));
 
-                  return logos.length > 0 ? (
-                    <LogoCarousel
-                      key={carousel.id}
-                      speed={carousel.speed}
-                      reverse={carousel.direction === 'reverse'}
-                      logos={logos}
-                    />
-                  ) : null;
-                })}
-              </div>
+                return logos.length > 0 ? (
+                  <LogoCarousel
+                    key={carousel.id}
+                    speed={carousel.speed}
+                    reverse={carousel.direction === 'reverse'}
+                    logos={logos}
+                  />
+                ) : null;
+              })}
             </div>
           </section>
         )}
