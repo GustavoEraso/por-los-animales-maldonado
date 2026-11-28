@@ -1,24 +1,27 @@
-// app/dashboard/layout.tsx
 'use client';
-import Link from 'next/link';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { type ComponentType, useEffect, useState } from 'react';
 import {
+  CalendarIcon,
+  CheckIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
   EyeIcon,
+  FormIcon,
+  GridViewIcon,
   HomeIcon,
   ImageIcon,
-  FormIcon,
-  SponsorIcon,
+  MenuIcon,
   PetsIcon,
+  RefreshIcon,
+  SponsorIcon,
   UserIcon,
   WhatsAppIcon,
-  RefreshIcon,
+  XIcon,
   FollowUpIcon,
-  CheckIcon,
-  CalendarIcon,
-  GridViewIcon,
 } from '@/components/Icons';
 import { useAuth } from '@/contexts/AuthContext';
 import Loader from '@/components/Loader';
@@ -27,253 +30,458 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import { revalidateCache } from '@/lib/revalidateCache';
 import { handlePromiseToast } from '@/lib/handleToast';
 
+type AdminNavIcon = ComponentType<{
+  size?: number;
+  className?: string;
+  title?: string;
+  color?: string;
+}>;
+
+interface AdminNavItem {
+  label: string;
+  href: string;
+  icon: AdminNavIcon;
+  requiredRole: 'rescatista' | 'admin' | 'superadmin';
+  exact?: boolean;
+}
+
+interface AdminSidebarContentProps {
+  compact: boolean;
+  pathname: string;
+  userEmail: string | null | undefined;
+  isRevalidating: boolean;
+  onRevalidate: () => void;
+  onNavigate?: () => void;
+}
+
+const NAV_ITEMS: AdminNavItem[] = [
+  {
+    label: 'Inicio',
+    href: '/plam-admin',
+    icon: HomeIcon,
+    requiredRole: 'rescatista',
+    exact: true,
+  },
+  {
+    label: 'Animales',
+    href: '/plam-admin/animales',
+    icon: PetsIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Casos externos',
+    href: '/plam-admin/casos-externos',
+    icon: CalendarIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Seguimientos',
+    href: '/plam-admin/seguimientos',
+    icon: FollowUpIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Usuarios',
+    href: '/plam-admin/usuarios',
+    icon: UserIcon,
+    requiredRole: 'admin',
+  },
+  {
+    label: 'Contactos',
+    href: '/plam-admin/contactos',
+    icon: WhatsAppIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Formularios',
+    href: '/plam-admin/formularios',
+    icon: FormIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Postulantes',
+    href: '/plam-admin/postulantes',
+    icon: GridViewIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Banners',
+    href: '/plam-admin/banners',
+    icon: ImageIcon,
+    requiredRole: 'admin',
+  },
+  {
+    label: 'Sponsors',
+    href: '/plam-admin/sponsors',
+    icon: SponsorIcon,
+    requiredRole: 'admin',
+  },
+  {
+    label: 'Auditoría',
+    href: '/plam-admin/logs',
+    icon: EyeIcon,
+    requiredRole: 'superadmin',
+  },
+];
+
 /**
- * Dashboard layout component with role-based access control.
- * Only allows access to users with admin or superadmin roles.
+ * Returns whether a navigation item is active for the current pathname.
+ *
+ * @param pathname - Current route
+ * @param item - Navigation item
+ * @returns True when the item should be highlighted
+ */
+function isNavItemActive(pathname: string, item: AdminNavItem): boolean {
+  if (item.exact) return pathname === item.href;
+  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+}
+
+/**
+ * Renders one navigation pill for the admin sidebar.
+ *
+ * @param props.item - Navigation item
+ * @param props.compact - Hides labels on the desktop sidebar
+ * @param props.active - Whether the item is the current route
+ * @param props.onNavigate - Optional callback fired after navigating
+ * @returns The navigation link
+ */
+function AdminNavLink({
+  item,
+  compact,
+  active,
+  onNavigate,
+}: {
+  item: AdminNavItem;
+  compact: boolean;
+  active: boolean;
+  onNavigate?: () => void;
+}): React.ReactElement {
+  const Icon = item.icon;
+
+  return (
+    <Link
+      href={item.href}
+      prefetch={false}
+      onClick={onNavigate}
+      title={compact ? item.label : undefined}
+      aria-current={active ? 'page' : undefined}
+      className={`group flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-extrabold transition-all duration-200 ${
+        active
+          ? 'bg-sun text-ink shadow-sticker-sm'
+          : 'text-paper-light/80 hover:bg-paper-light/10 hover:text-paper-light'
+      } ${compact ? 'lg:justify-center lg:px-2' : ''}`}
+    >
+      <Icon
+        size={22}
+        className="h-[22px] w-[22px] shrink-0 transition-transform duration-200 group-hover:scale-110"
+      />
+      {!compact && <span className="truncate">{item.label}</span>}
+    </Link>
+  );
+}
+
+/**
+ * Sidebar navigation shared by the desktop rail and the mobile drawer.
+ *
+ * @param props - Current route, compact mode and actions
+ * @returns The sidebar content
+ */
+function AdminSidebarContent({
+  compact,
+  pathname,
+  userEmail,
+  isRevalidating,
+  onRevalidate,
+  onNavigate,
+}: AdminSidebarContentProps): React.ReactElement {
+  const canConfirmMatches = (process.env.NEXT_PUBLIC_SEGUIMIENTO_ADMIN_EMAILS || '')
+    .split(',')
+    .filter(Boolean)
+    .includes(userEmail || '');
+
+  return (
+    <>
+      <Link
+        href="/plam-admin"
+        prefetch={false}
+        onClick={onNavigate}
+        className={`mb-4 flex items-center gap-3 rounded-2xl border-2 border-paper-light/15 bg-paper-light/10 p-2 transition-colors hover:bg-paper-light/15 ${
+          compact ? 'justify-center' : ''
+        }`}
+        aria-label="Ir al inicio del panel"
+      >
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-paper-light/30 bg-paper-light p-0.5">
+          <Image
+            src="/logo300.webp"
+            alt="Logo de Por los Animales Maldonado"
+            width={40}
+            height={40}
+            className="h-full w-full object-contain"
+          />
+        </span>
+        {!compact && (
+          <span className="flex min-w-0 flex-col leading-none">
+            <span className="font-display text-lg font-extrabold tracking-tight">PLAM</span>
+            <span className="mt-0.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-paper-light/60">
+              Administración
+            </span>
+          </span>
+        )}
+      </Link>
+
+      <nav aria-label="Navegación del panel" className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1">
+          {NAV_ITEMS.map((item) => {
+            const active = isNavItemActive(pathname, item);
+
+            return (
+              <RoleGuard key={item.href} requiredRole={item.requiredRole}>
+                <li>
+                  <AdminNavLink
+                    item={item}
+                    compact={compact}
+                    active={active}
+                    onNavigate={onNavigate}
+                  />
+                </li>
+              </RoleGuard>
+            );
+          })}
+
+          {canConfirmMatches && (
+            <RoleGuard requiredRole="rescatista">
+              <li>
+                <AdminNavLink
+                  item={{
+                    label: 'Confirmar',
+                    href: '/plam-admin/seguimientos/confirmar',
+                    icon: CheckIcon,
+                    requiredRole: 'rescatista',
+                  }}
+                  compact={compact}
+                  active={isNavItemActive(pathname, {
+                    label: 'Confirmar',
+                    href: '/plam-admin/seguimientos/confirmar',
+                    icon: CheckIcon,
+                    requiredRole: 'rescatista',
+                  })}
+                  onNavigate={onNavigate}
+                />
+              </li>
+            </RoleGuard>
+          )}
+        </ul>
+      </nav>
+
+      <div className="mt-auto flex flex-col gap-2 pt-4">
+        <RoleGuard requiredRole="admin">
+          <button
+            type="button"
+            onClick={onRevalidate}
+            disabled={isRevalidating}
+            title="Forzar actualización de todos los datos cacheados"
+            className={`flex min-h-11 items-center gap-3 rounded-2xl border-2 border-paper-light/15 bg-paper-light/5 px-3 py-2.5 text-sm font-extrabold text-paper-light/80 transition-all duration-200 hover:bg-paper-light/10 hover:text-paper-light disabled:cursor-wait disabled:opacity-60 ${
+              compact ? 'justify-center px-2' : ''
+            }`}
+          >
+            <RefreshIcon
+              size={20}
+              title="Revalidar caché"
+              className={`h-5 w-5 shrink-0 ${isRevalidating ? 'animate-spin' : ''}`}
+            />
+            {!compact && <span>{isRevalidating ? 'Revalidando…' : 'Revalidar caché'}</span>}
+          </button>
+        </RoleGuard>
+
+        <Link
+          href="/"
+          prefetch={false}
+          onClick={onNavigate}
+          className={`flex min-h-11 items-center gap-3 rounded-2xl border-2 border-paper-light/15 bg-paper-light/5 px-3 py-2.5 text-sm font-extrabold text-paper-light/80 transition-all duration-200 hover:bg-paper-light/10 hover:text-paper-light ${
+            compact ? 'justify-center px-2' : ''
+          }`}
+        >
+          <HomeIcon size={20} title="Ver sitio" className="h-5 w-5 shrink-0" />
+          {!compact && <span>Ver sitio</span>}
+        </Link>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Dashboard layout with authentication, role guards and responsive navigation.
+ *
+ * Desktop uses a collapsible sticker sidebar. Mobile uses a sticky top bar and a
+ * full-height drawer. The content area keeps the cream paper background and the
+ * admin pages own their internal spacing.
  */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { firebaseUser, currentUser, isLoadingAuth } = useAuth();
-  const [showMenu, setShowMenu] = useState<boolean>(true);
+  const pathname = usePathname();
+  const { firebaseUser, isLoadingAuth } = useAuth();
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+  const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
 
   useEffect(() => {
-    // Wait for auth to load before checking permissions
     if (isLoadingAuth) return;
 
-    // Redirect if not authenticated
     if (!firebaseUser) {
       router.replace('/login');
-      return;
     }
-  }, [firebaseUser, currentUser, isLoadingAuth, router]);
+  }, [firebaseUser, isLoadingAuth, router]);
 
-  // Show loading state while checking authentication
+  useEffect(() => {
+    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [pathname]);
+
+  const handleRevalidate = async (): Promise<void> => {
+    setIsRevalidating(true);
+
+    try {
+      await handlePromiseToast(revalidateCache('revalidate-all'), {
+        messages: {
+          pending: {
+            title: 'Invalidando caché...',
+            text: 'Por favor espera mientras se actualiza el caché',
+          },
+          success: {
+            title: 'Caché invalidado',
+            text: 'El caché fue invalidado exitosamente',
+          },
+          error: {
+            title: 'Error',
+            text: 'No se pudo invalidar el caché',
+          },
+        },
+      });
+    } finally {
+      setIsRevalidating(false);
+    }
+  };
+
   if (isLoadingAuth) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex min-h-screen items-center justify-center bg-paper">
         <Loader />
       </div>
     );
   }
 
-  // Don't render admin content if not authorized
-  if (!firebaseUser) {
-    return null;
-  }
+  if (!firebaseUser) return null;
 
   return (
     <ProtectedRoute requiredRole="rescatista">
-      <section className=" relative flex w-full min-h-screen ">
-        <section className="absolute flex flex-col h-full bg-green-forest text-white  z-20">
-          <section className=" sticky top-20 z-10">
-            <div
-              className={` transition-all duration-300 ${!showMenu ? 'w-0' : 'w-full px-2'} overflow-hidden pt-2`}
-            >
-              <Link
-                className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 text-xl  hover:bg-paper hover:text-green-dark "
-                href={'/plam-admin/'}
-                prefetch={false}
-              >
-                <span className="hidden md:block">MENU</span>
-                <HomeIcon size={32} className="w-8 h-8 mb-2" title="Inicio" />
-              </Link>
-              <ul className="flex flex-col gap-1">
-                <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/animales'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Animales</span>
-                      <PetsIcon size={32} className="w-8 h-8 mb-2" title="Animales" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/casos-externos'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Casos externos</span>
-                      <CalendarIcon size={32} className="w-8 h-8 mb-2" title="Casos externos" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/seguimientos'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Seguimientos</span>
-                      <FollowUpIcon size={32} className="w-8 h-8 mb-2" title="Seguimientos" />
-                    </Link>
-                  </li>
-                  {(process.env.NEXT_PUBLIC_SEGUIMIENTO_ADMIN_EMAILS || '')
-                    .split(',')
-                    .filter(Boolean)
-                    .includes(firebaseUser?.email || '') && (
-                    <li className="rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                      <Link
-                        className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1"
-                        href={'/plam-admin/seguimientos/confirmar'}
-                        prefetch={false}
-                      >
-                        <span className="hidden md:block">Confirmar</span>
-                        <CheckIcon size={32} className="w-8 h-8 mb-2" title="Confirmar Matches" />
-                      </Link>
-                    </li>
-                  )}
-                </RoleGuard>
-
-                <RoleGuard requiredRole="admin">
-                  <li className="rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/usuarios'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Usuarios</span>
-                      <UserIcon size={32} className="w-8 h-8 mb-2" title="Usuarios" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/contactos'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Contactos</span>
-                      <WhatsAppIcon size={28} className="w-8 h-8 mb-2" title="Contactos" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/formularios'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Formularios</span>
-                      <FormIcon size={28} className="w-8 h-8 mb-2" title="Formularios" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/postulantes'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Postulantes</span>
-                      <GridViewIcon size={28} className="w-8 h-8 mb-2" title="Postulantes" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="admin">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/banners'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">banners</span>
-                      <ImageIcon size={32} className="w-8 h-8 mb-2" title="banners" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="admin">
-                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
-                      href={'/plam-admin/sponsors'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Sponsors</span>
-                      <SponsorIcon size={32} className="w-8 h-8 mb-2" title="Sponsors" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="superadmin">
-                  <li className="rounded-2xl flex hover:bg-paper hover:text-green-dark">
-                    <Link
-                      className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1"
-                      href={'/plam-admin/logs'}
-                      prefetch={false}
-                    >
-                      <span className="hidden md:block">Auditoría</span>
-                      <EyeIcon size={32} className="w-8 h-8 mb-2" title="Auditoría" />
-                    </Link>
-                  </li>
-                </RoleGuard>
-
-                <RoleGuard requiredRole="admin">
-                  <li className="rounded-2xl flex hover:bg-red-500 hover:text-white">
-                    <button
-                      className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1"
-                      onClick={async () => {
-                        await handlePromiseToast(revalidateCache('revalidate-all'), {
-                          messages: {
-                            pending: {
-                              title: 'Invalidando caché...',
-                              text: 'Por favor espera mientras se actualiza el caché',
-                            },
-                            success: {
-                              title: 'Caché invalidado',
-                              text: 'El caché fue invalidado exitosamente',
-                            },
-                            error: {
-                              title: 'Error',
-                              text: 'No se pudo invalidar el caché',
-                            },
-                          },
-                        });
-                      }}
-                      title="Forzar actualización de todos los datos cacheados"
-                    >
-                      <span className="hidden md:block">Revalidar</span>
-                      <RefreshIcon size={32} className="w-8 h-8 mb-2" title="Revalidar caché" />
-                    </button>
-                  </li>
-                </RoleGuard>
-              </ul>
-            </div>
-            <button
-              className="absolute -right-5 top-1/2 -z-10  bg-green-forest  rounded-r-3xl h-20 "
-              onClick={() => setShowMenu(!showMenu)}
-            >
-              <ChevronRightIcon
-                size={24}
-                className="w-6 h-6 transition-all duration-500"
-                title="Toggle menu"
-                style={{
-                  transform: showMenu ? 'rotateY(-180deg)' : 'rotateY(0deg)',
-                  perspective: '1000px',
-                }}
+      <div className="admin-app min-h-screen bg-paper">
+        <div className="sticky top-20 z-40 flex items-center justify-between border-b-2 border-ink/10 bg-paper-light px-4 py-3 shadow-sticker-sm lg:hidden">
+          <Link
+            href="/plam-admin"
+            prefetch={false}
+            className="flex items-center gap-2"
+            aria-label="Ir al inicio del panel"
+          >
+            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-ink/10 bg-paper p-0.5">
+              <Image
+                src="/logo300.webp"
+                alt="Logo de Por los Animales Maldonado"
+                width={36}
+                height={36}
+                className="h-full w-full object-contain"
               />
+            </span>
+            <span className="font-display text-lg font-extrabold leading-none text-ink">
+              PLAM Admin
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="admin-icon-button"
+            aria-label="Abrir menú del panel"
+            aria-expanded={isMobileMenuOpen}
+          >
+            <MenuIcon size={20} title="Abrir menú" />
+          </button>
+        </div>
+
+        <div className="lg:flex lg:items-start">
+          <aside
+            className={`sticky top-20 ml-3 mt-3 hidden h-[calc(100vh-6.5rem)] shrink-0 flex-col overflow-y-auto rounded-sticker-lg border-4 border-paper-light bg-green-forest p-3 text-paper-light shadow-sticker-lg transition-[width] duration-300 lg:flex ${
+              isSidebarOpen ? 'w-64' : 'w-20'
+            }`}
+          >
+            <AdminSidebarContent
+              compact={!isSidebarOpen}
+              pathname={pathname}
+              userEmail={firebaseUser.email}
+              isRevalidating={isRevalidating}
+              onRevalidate={handleRevalidate}
+            />
+
+            <button
+              type="button"
+              onClick={() => setIsSidebarOpen((isOpen) => !isOpen)}
+              className="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-2xl border-2 border-paper-light/15 bg-paper-light/5 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-paper-light/70 transition-colors hover:bg-paper-light/10 hover:text-paper-light"
+              aria-label={isSidebarOpen ? 'Colapsar menú' : 'Expandir menú'}
+            >
+              {isSidebarOpen ? (
+                <>
+                  <ChevronLeftIcon size={16} title="Colapsar" />
+                  <span>Colapsar</span>
+                </>
+              ) : (
+                <ChevronRightIcon size={16} title="Expandir" />
+              )}
             </button>
-          </section>
-        </section>
-        <section className="flex justify-center w-full overflow-x-clip bg-paper">
-          {children}
-        </section>
-      </section>
+          </aside>
+
+          <main className="min-w-0 flex-1">{children}</main>
+        </div>
+
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-[70] lg:hidden">
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="absolute inset-0 bg-ink/60"
+              aria-label="Cerrar menú del panel"
+            />
+
+            <aside className="relative flex h-full w-[min(18rem,85vw)] flex-col overflow-y-auto border-r-4 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker-lg">
+              <div className="mb-4 flex items-center justify-between gap-3">
+                <span className="font-display text-xl font-extrabold leading-none">PLAM Admin</span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-paper-light/20 bg-paper-light/10 text-paper-light transition-colors hover:bg-paper-light/20"
+                  aria-label="Cerrar menú"
+                >
+                  <XIcon size={20} title="Cerrar menú" />
+                </button>
+              </div>
+
+              <AdminSidebarContent
+                compact={false}
+                pathname={pathname}
+                userEmail={firebaseUser.email}
+                isRevalidating={isRevalidating}
+                onRevalidate={handleRevalidate}
+                onNavigate={() => setIsMobileMenuOpen(false)}
+              />
+            </aside>
+          </div>
+        )}
+      </div>
     </ProtectedRoute>
   );
 }

@@ -111,6 +111,15 @@
     font-family: var(--font-nunito), 'Nunito', system-ui, sans-serif;
   }
 
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-baloo), 'Baloo 2', 'Trebuchet MS', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
   ::selection {
     background-color: var(--color-sun);
     color: var(--color-ink);
@@ -352,4 +361,249 @@
 
 .Toastify__progress-bar {
   background: var(--color-sun);
+}
+
+/* Admin primitives: same cartoon sticker language with denser spacing. */
+@layer components {
+  .admin-app {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .admin-page {
+    width: 100%;
+    padding: 1.5rem 1rem 6rem;
+  }
+
+  @media (min-width: 640px) {
+    .admin-page {
+      padding: 2rem 1.5rem 6rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .admin-page {
+      padding: 2rem 2.5rem 6rem;
+    }
+  }
+
+  .admin-page-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .admin-page-header {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .admin-eyebrow {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    border: 2px solid var(--color-ink);
+    border-radius: 9999px;
+    background-color: var(--color-sun);
+    padding: 0.15rem 0.75rem;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  .admin-title {
+    font-family: var(--font-baloo), 'Baloo 2', 'Trebuchet MS', sans-serif;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .admin-subtitle {
+    max-width: 42rem;
+    margin-top: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.55;
+    color: rgb(36 31 25 / 0.7);
+  }
+
+  .admin-panel {
+    border: 4px solid var(--color-paper-light);
+    border-radius: var(--radius-sticker);
+    background-color: var(--color-paper-light);
+    box-shadow: var(--shadow-sticker);
+  }
+
+  .admin-panel-soft {
+    border: 2px solid rgb(36 31 25 / 0.1);
+    border-radius: var(--radius-sticker);
+    background-color: var(--color-paper-light);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  .admin-card {
+    border: 2px solid rgb(36 31 25 / 0.1);
+    border-radius: 1.25rem;
+    background-color: var(--color-paper-light);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  .admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 2px solid rgb(36 31 25 / 0.1);
+    border-radius: var(--radius-sticker);
+    background-color: var(--color-paper-light);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 0.875rem;
+    color: rgb(36 31 25 / 0.8);
+  }
+
+  .admin-table thead {
+    background-color: var(--color-paper);
+    color: rgb(36 31 25 / 0.6);
+  }
+
+  .admin-table th {
+    padding: 0.75rem 1rem;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .admin-table td {
+    padding: 0.75rem 1rem;
+    border-top: 2px solid rgb(36 31 25 / 0.05);
+    vertical-align: middle;
+  }
+
+  .admin-table tbody tr {
+    transition: background-color 150ms ease;
+  }
+
+  .admin-table tbody tr:hover {
+    background-color: rgb(246 239 216 / 0.55);
+  }
+
+  .admin-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(36 31 25 / 0.6);
+  }
+
+  .admin-help {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: rgb(36 31 25 / 0.5);
+  }
+
+  .admin-error {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--color-signal);
+  }
+
+  .admin-checkbox {
+    height: 1rem;
+    width: 1rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.35rem;
+    accent-color: var(--color-green-forest);
+  }
+
+  .admin-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px dashed rgb(36 31 25 / 0.15);
+    border-radius: var(--radius-sticker);
+    background-color: var(--color-paper-light);
+    padding: 2rem 1.25rem;
+    text-align: center;
+    color: rgb(36 31 25 / 0.65);
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  .admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border: 2px solid rgb(36 31 25 / 0.1);
+    border-radius: 1.25rem;
+    background-color: var(--color-paper-light);
+    padding: 0.5rem;
+    box-shadow: var(--shadow-sticker-sm);
+  }
+
+  .admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 2px solid rgb(36 31 25 / 0.1);
+    border-radius: 9999px;
+    padding: 0.15rem 0.55rem;
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .admin-divider {
+    border-top: 2px solid rgb(36 31 25 / 0.1);
+  }
+
+  .admin-icon-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgb(36 31 25 / 0.1);
+    border-radius: 9999px;
+    background-color: var(--color-paper-light);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-sticker-sm);
+    transition:
+      transform 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .admin-icon-button:hover {
+    transform: translateY(-1px);
+    background-color: var(--color-sun);
+    box-shadow: var(--shadow-sticker);
+  }
 }

@@ -133,7 +133,7 @@ export default function Chart({
   title,
   width,
   height,
-  colors = ['#606c38', '#283618', '#dda15e', '#bc6c25', '#fefae0', '#8dd1e1'],
+  colors = ['#3f7d2e', '#28551f', '#ffd21e', '#e23a2e', '#f6efd8', '#ff9eb5'],
   animationDuration = 2,
   showLegend,
 }: ChartProps) {
