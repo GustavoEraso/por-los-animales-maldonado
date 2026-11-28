@@ -543,18 +543,16 @@ export default function AnimalPrivateInfoSection({
     <>
       <section className="w-full flex flex-col gap-1 max-w-7xl shrink-0 p-4">
         {caseManager && caseManager.length > 0 && (
-          <div className="bg-sun p-3 rounded-lg flex items-center justify-between">
-            <p className="text-xl font-semibold text-green-dark">
+          <div className="bg-sun p-3 rounded-2xl flex items-center justify-between">
+            <p className="text-xl font-semibold text-ink">
               Responsable del caso:{' '}
               <span className="font-normal">{getManagerNames(normalizeManager(caseManager))}</span>
               {hasCustomManager(normalizeManager(caseManager)) && (
-                <span className="text-xs text-amber-700 ml-2">
-                  Conviene seleccionar de la lista
-                </span>
+                <span className="text-xs text-ink/80 ml-2">Conviene seleccionar de la lista</span>
               )}
             </p>
             <button
-              className="bg-green-dark text-white px-2 py-1 rounded text-sm hover:bg-green-700 transition flex items-center gap-1"
+              className="bg-green-dark text-paper-light px-2 py-1 rounded-2xl text-sm hover:bg-green-dark transition flex items-center gap-1"
               title="Cambiar responsable del caso"
               onClick={() => {
                 setSelectedCaseManagers([...normalizeManager(caseManager)]);
@@ -567,18 +565,18 @@ export default function AnimalPrivateInfoSection({
             </button>
           </div>
         )}
-        <div className="bg-sun p-3 rounded-lg flex items-center justify-between">
-          <p className="text-xl font-semibold text-green-dark">
+        <div className="bg-sun p-3 rounded-2xl flex items-center justify-between">
+          <p className="text-xl font-semibold text-ink">
             Responsable del seguimiento:{' '}
             <span className="font-normal">
               {getManagerNames(normalizeManager(privateInfo.followUpManager))}
             </span>
             {hasCustomManager(normalizeManager(privateInfo.followUpManager)) && (
-              <span className="text-xs text-amber-700 ml-2">Conviene seleccionar de la lista</span>
+              <span className="text-xs text-ink/80 ml-2">Conviene seleccionar de la lista</span>
             )}
           </p>
           <button
-            className="bg-green-dark text-white px-2 py-1 rounded text-sm hover:bg-green-700 transition flex items-center gap-1"
+            className="bg-green-dark text-paper-light px-2 py-1 rounded-2xl text-sm hover:bg-green-dark transition flex items-center gap-1"
             title="Cambiar responsable del seguimiento"
             onClick={() => {
               setSelectedFollowUpManagers([...normalizeManager(privateInfo.followUpManager)]);
@@ -590,33 +588,33 @@ export default function AnimalPrivateInfoSection({
           </button>
         </div>
         {rescueReason && (
-          <div className="bg-paper p-3 rounded-lg">
-            <p className="text-xl font-semibold text-green-dark">
+          <div className="bg-paper p-3 rounded-2xl">
+            <p className="text-xl font-semibold text-ink">
               Motivo del caso:{' '}
               <span className="font-normal">{getRescueReasonLabel(rescueReason)}</span>
             </p>
           </div>
         )}
         {privateInfo.totalCost !== undefined && privateInfo.totalCost > 0 && (
-          <p className="text-2xl font-semibold text-green-dark">
+          <p className="text-2xl font-semibold text-ink">
             Costo total acumulado:{' '}
-            <span className="font-semibold text-red-500">${privateInfo.totalCost}</span>
+            <span className="font-semibold text-signal">${privateInfo.totalCost}</span>
           </p>
         )}
         {(medicalConditions ||
           (vaccinations && vaccinations.length > 0) ||
           privateInfo.totalCost) && (
-          <div className="bg-paper p-3 rounded-lg flex flex-col gap-2">
-            <h3 className="text-xl font-bold text-green-dark">Información Médica:</h3>
+          <div className="bg-paper p-3 rounded-2xl flex flex-col gap-2">
+            <h3 className="text-xl font-bold text-ink">Información Médica:</h3>
             {medicalConditions && (
-              <p className="text-lg font-semibold text-green-dark">
+              <p className="text-lg font-semibold text-ink">
                 Patologías: <span className="font-normal">{medicalConditions}</span>
               </p>
             )}
             {vaccinations && vaccinations.length > 0 && (
               <div>
-                <p className="text-lg font-semibold text-green-dark">Vacunas:</p>
-                <ul className="list-disc pl-6 text-green-dark">
+                <p className="text-lg font-semibold text-ink">Vacunas:</p>
+                <ul className="list-disc pl-6 text-ink">
                   {vaccinations.map((vaccination, index) => (
                     <li key={`${vaccination.vaccine}-${index}`} className="font-normal">
                       {vaccination.vaccine} -{' '}
@@ -630,13 +628,13 @@ export default function AnimalPrivateInfoSection({
             )}
           </div>
         )}
-        <ul className="list-none p bg-paper flex flex-col gap-2 px-2 rounded-lg">
+        <ul className="list-none p bg-paper flex flex-col gap-2 px-2 rounded-2xl">
           {privateInfo.adoptionFormId && (
             <li key="adoption-form" className="text-xl font-semibold">
               Formulario de adopción:{' '}
               <Link
                 href={`/plam-admin/formularios/${privateInfo.adoptionFormId}`}
-                className="text-green-600 hover:text-green-800 underline font-normal"
+                className="text-green-forest hover:text-ink underline font-normal"
               >
                 {privateInfo.adoptionFormName ?? 'Ver formulario'} →
               </Link>
@@ -647,7 +645,7 @@ export default function AnimalPrivateInfoSection({
             <span className="font-normal">{displayedContactName}</span>
           </li>
           {showAdopterContacts && (
-            <li className="text-sm text-gray-500">Contactos del adoptante (desde su ficha).</li>
+            <li className="text-sm text-ink/60">Contactos del adoptante (desde su ficha).</li>
           )}
           {displayedContacts &&
             displayedContacts.length > 0 &&
@@ -656,7 +654,7 @@ export default function AnimalPrivateInfoSection({
                 {contact.label ? (
                   <>
                     {contact.label}{' '}
-                    <span className="text-sm text-gray-500 font-normal lowercase">
+                    <span className="text-sm text-ink/60 font-normal lowercase">
                       ({contact.type})
                     </span>
                   </>
@@ -670,7 +668,7 @@ export default function AnimalPrivateInfoSection({
             <li>
               <Link
                 href={`/plam-admin/postulantes/${privateInfo.currentAdopterApplicantId}`}
-                className="text-green-600 hover:text-green-800 underline font-normal"
+                className="text-green-forest hover:text-ink underline font-normal"
               >
                 Ver ficha del adoptante →
               </Link>
@@ -706,14 +704,14 @@ export default function AnimalPrivateInfoSection({
                           ref={(el) => {
                             noteRefs.current[index] = el;
                           }}
-                          className="font-normal field-sizing-content resize-none w-full bg-white p-2 rounded mb-2 pr-20"
+                          className="font-normal field-sizing-content resize-none w-full bg-paper-light p-2 rounded-2xl mb-2 pr-20"
                           value={note}
                           disabled={!isEditing}
                           onChange={(e) => handleNoteChange(index, e.target.value)}
                         />
                         <div className="absolute top-2 right-2 flex gap-2">
                           <button
-                            className="bg-green-dark text-white px-2 py-1 rounded text-sm"
+                            className="bg-green-dark text-paper-light px-2 py-1 rounded-2xl text-sm"
                             onClick={(e) => {
                               e.preventDefault();
                               handleNoteEditToggle(index, isEditing);
@@ -724,7 +722,7 @@ export default function AnimalPrivateInfoSection({
                             {isEditing ? 'Guardar' : <EditIcon />}
                           </button>
                           <button
-                            className="bg-red-500 text-white px-2 py-1 rounded text-sm"
+                            className="bg-signal text-paper-light px-2 py-1 rounded-2xl text-sm"
                             onClick={(e) => {
                               e.preventDefault();
                               setConfirmDeleteIndex(index);
@@ -742,7 +740,7 @@ export default function AnimalPrivateInfoSection({
           </li>
           <li className="flex justify-center items-center p-4">
             <Modal
-              buttonStyles="bg-green-dark text-white text-xl px-4 py-2 rounded hover:bg-green-700 transition duration-300"
+              buttonStyles="bg-green-dark text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300"
               buttonText={
                 <div className="flex flex-row gap-2 justify-center items-center">
                   <PlusIcon size={20} />
@@ -753,12 +751,10 @@ export default function AnimalPrivateInfoSection({
               setIsOpen={setAddNoteModalOpen}
             >
               <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-4 gap-4 text-center ">
-                <h2 className="font-extrabold text-4xl sm:text-5xl  text-green-dark">
-                  Agregar nota
-                </h2>
+                <h2 className="font-extrabold text-4xl sm:text-5xl  text-ink">Agregar nota</h2>
 
                 <textarea
-                  className="w-4/5 h-40 p-2 border-2 border-green-dark bg-white rounded-lg  field-sizing-content"
+                  className="w-4/5 h-40 p-2 border-2 border-green-dark bg-paper-light rounded-2xl  field-sizing-content"
                   placeholder="Escribe la nota aquí..."
                   value={newNote}
                   onChange={(e) => {
@@ -766,7 +762,7 @@ export default function AnimalPrivateInfoSection({
                   }}
                 />
                 <button
-                  className="bg-green-dark text-white text-xl px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-green-dark text-paper-light text-xl px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={!newNote.trim()}
                   onClick={(e) => {
                     e.preventDefault();
@@ -789,7 +785,7 @@ export default function AnimalPrivateInfoSection({
         setIsOpen={setEditCaseManagerOpen}
       >
         <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-6 gap-4 text-left">
-          <h2 className="font-extrabold text-3xl text-green-dark text-center">
+          <h2 className="font-extrabold text-3xl text-ink text-center">
             Cambiar responsable del caso
           </h2>
           <div className="w-full max-w-md space-y-4">
@@ -797,23 +793,23 @@ export default function AnimalPrivateInfoSection({
               <button
                 type="button"
                 onClick={() => setCaseManagerOpen(!caseManagerOpen)}
-                className="w-full p-2 border-2 border-green-dark bg-white rounded-lg text-left flex items-center justify-between"
+                className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-left flex items-center justify-between"
               >
                 <span className="text-sm">
                   {selectedCaseManagers.length > 0
                     ? `${selectedCaseManagers.length} seleccionado${selectedCaseManagers.length > 1 ? 's' : ''}`
                     : 'Seleccionar responsables'}
                 </span>
-                <span className="text-xs text-gray-400">{caseManagerOpen ? '▲' : '▼'}</span>
+                <span className="text-xs text-ink/50">{caseManagerOpen ? '▲' : '▼'}</span>
               </button>
               {caseManagerOpen && (
-                <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-white rounded-lg shadow-lg max-h-56 overflow-y-auto">
+                <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-56 overflow-y-auto">
                   {filteredUsers.map((user) => {
                     const isSelected = selectedCaseManagers.includes(user.id);
                     return (
                       <label
                         key={user.id}
-                        className="flex items-center gap-3 px-4 py-3.5 hover:bg-green-50 cursor-pointer border-b border-gray-100"
+                        className="flex items-center gap-3 px-4 py-3.5 hover:bg-green-forest/10 cursor-pointer border-b-2 border-ink/5"
                       >
                         <input
                           type="checkbox"
@@ -821,22 +817,22 @@ export default function AnimalPrivateInfoSection({
                           onChange={() =>
                             toggleManager(user.id, selectedCaseManagers, setSelectedCaseManagers)
                           }
-                          className="accent-green-700 w-4 h-4"
+                          className="accent-green-forest w-4 h-4"
                         />
                         <div className="flex-1 min-w-0">
-                          <span className="block text-base font-medium text-gray-900 truncate">
+                          <span className="block text-base font-medium text-ink truncate">
                             {user.name}
                           </span>
-                          <span className="block text-sm text-gray-500 truncate">{user.id}</span>
+                          <span className="block text-sm text-ink/60 truncate">{user.id}</span>
                         </div>
                       </label>
                     );
                   })}
-                  <div className="border-t border-gray-200 px-3 py-2">
+                  <div className="border-t-2 border-ink/10 px-3 py-2">
                     <div className="flex gap-1">
                       <input
                         type="text"
-                        className="flex-1 p-1 border border-gray-300 rounded text-xs"
+                        className="flex-1 p-1 border-2 border-ink/15 rounded-2xl text-xs"
                         placeholder="Agregar otro..."
                         value={otherManagerInput}
                         onChange={(e) => setOtherManagerInput(e.target.value)}
@@ -850,7 +846,7 @@ export default function AnimalPrivateInfoSection({
                       />
                       <button
                         type="button"
-                        className="bg-green-dark text-white text-xs px-2 py-1 rounded hover:bg-green-700"
+                        className="bg-green-dark text-paper-light text-xs px-2 py-1 rounded-2xl hover:bg-green-dark"
                         onClick={() => {
                           if (otherManagerInput.trim()) {
                             setSelectedCaseManagers((prev) => [...prev, otherManagerInput.trim()]);
@@ -861,7 +857,7 @@ export default function AnimalPrivateInfoSection({
                         +
                       </button>
                     </div>
-                    <p className="text-xs text-amber-700 mt-1">Conviene seleccionar de la lista.</p>
+                    <p className="text-xs text-ink/80 mt-1">Conviene seleccionar de la lista.</p>
                   </div>
                 </div>
               )}
@@ -871,10 +867,8 @@ export default function AnimalPrivateInfoSection({
                 {selectedCaseManagers.map((email) => (
                   <span
                     key={email}
-                    className={`inline-flex items-center justify-between gap-1 text-sm px-3 py-1.5 rounded-lg ${
-                      email.includes('@')
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-amber-100 text-amber-800'
+                    className={`inline-flex items-center justify-between gap-1 text-sm px-3 py-1.5 rounded-2xl ${
+                      email.includes('@') ? 'bg-green-forest/15 text-ink' : 'bg-sun/25 text-ink'
                     }`}
                   >
                     <span>
@@ -888,7 +882,7 @@ export default function AnimalPrivateInfoSection({
                       onClick={() =>
                         setSelectedCaseManagers((prev) => prev.filter((e) => e !== email))
                       }
-                      className="text-green-600 hover:text-red-600 font-bold text-lg leading-none"
+                      className="text-green-forest hover:text-signal font-bold text-lg leading-none"
                     >
                       ×
                     </button>
@@ -898,13 +892,13 @@ export default function AnimalPrivateInfoSection({
             )}
             <div className="flex gap-2">
               <button
-                className="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
+                className="flex-1 bg-ink/15 text-ink/80 px-4 py-2 rounded-2xl hover:bg-ink/25 transition"
                 onClick={() => setEditCaseManagerOpen(false)}
               >
                 Cancelar
               </button>
               <button
-                className="flex-1 bg-green-dark text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+                className="flex-1 bg-green-dark text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition"
                 onClick={handleSaveCaseManager}
               >
                 Guardar
@@ -922,7 +916,7 @@ export default function AnimalPrivateInfoSection({
         setIsOpen={setEditFollowUpManagerOpen}
       >
         <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-6 gap-4 text-left">
-          <h2 className="font-extrabold text-3xl text-green-dark text-center">
+          <h2 className="font-extrabold text-3xl text-ink text-center">
             Cambiar responsable del seguimiento
           </h2>
           <div className="w-full max-w-md space-y-4">
@@ -930,23 +924,23 @@ export default function AnimalPrivateInfoSection({
               <button
                 type="button"
                 onClick={() => setFollowUpManagerOpen(!followUpManagerOpen)}
-                className="w-full p-2 border-2 border-green-dark bg-white rounded-lg text-left flex items-center justify-between"
+                className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-left flex items-center justify-between"
               >
                 <span className="text-sm">
                   {selectedFollowUpManagers.length > 0
                     ? `${selectedFollowUpManagers.length} seleccionado${selectedFollowUpManagers.length > 1 ? 's' : ''}`
                     : 'Sin asignar'}
                 </span>
-                <span className="text-xs text-gray-400">{followUpManagerOpen ? '▲' : '▼'}</span>
+                <span className="text-xs text-ink/50">{followUpManagerOpen ? '▲' : '▼'}</span>
               </button>
               {followUpManagerOpen && (
-                <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-white rounded-lg shadow-lg max-h-56 overflow-y-auto">
+                <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-56 overflow-y-auto">
                   {filteredUsers.map((user) => {
                     const isSelected = selectedFollowUpManagers.includes(user.id);
                     return (
                       <label
                         key={user.id}
-                        className="flex items-center gap-3 px-4 py-3.5 hover:bg-green-50 cursor-pointer border-b border-gray-100"
+                        className="flex items-center gap-3 px-4 py-3.5 hover:bg-green-forest/10 cursor-pointer border-b-2 border-ink/5"
                       >
                         <input
                           type="checkbox"
@@ -958,13 +952,13 @@ export default function AnimalPrivateInfoSection({
                               setSelectedFollowUpManagers
                             )
                           }
-                          className="accent-green-700"
+                          className="accent-green-forest"
                         />
                         <div className="flex-1 min-w-0">
-                          <span className="block text-base font-medium text-gray-900 truncate">
+                          <span className="block text-base font-medium text-ink truncate">
                             {user.name}
                           </span>
-                          <span className="block text-sm text-gray-500 truncate">{user.id}</span>
+                          <span className="block text-sm text-ink/60 truncate">{user.id}</span>
                         </div>
                       </label>
                     );
@@ -977,7 +971,7 @@ export default function AnimalPrivateInfoSection({
                 {selectedFollowUpManagers.map((email) => (
                   <span
                     key={email}
-                    className="inline-flex items-center justify-between gap-1 bg-green-100 text-green-800 text-sm px-3 py-1.5 rounded-lg"
+                    className="inline-flex items-center justify-between gap-1 bg-green-forest/15 text-ink text-sm px-3 py-1.5 rounded-2xl"
                   >
                     {getUserName(email)}
                     <button
@@ -985,7 +979,7 @@ export default function AnimalPrivateInfoSection({
                       onClick={() =>
                         setSelectedFollowUpManagers((prev) => prev.filter((e) => e !== email))
                       }
-                      className="text-green-600 hover:text-red-600 font-bold text-lg leading-none"
+                      className="text-green-forest hover:text-signal font-bold text-lg leading-none"
                     >
                       ×
                     </button>
@@ -995,13 +989,13 @@ export default function AnimalPrivateInfoSection({
             )}
             <div className="flex gap-2">
               <button
-                className="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 transition"
+                className="flex-1 bg-ink/15 text-ink/80 px-4 py-2 rounded-2xl hover:bg-ink/25 transition"
                 onClick={() => setEditFollowUpManagerOpen(false)}
               >
                 Cancelar
               </button>
               <button
-                className="flex-1 bg-green-dark text-white px-4 py-2 rounded-lg hover:bg-green-700 transition"
+                className="flex-1 bg-green-dark text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition"
                 onClick={handleSaveFollowUpManager}
               >
                 Guardar

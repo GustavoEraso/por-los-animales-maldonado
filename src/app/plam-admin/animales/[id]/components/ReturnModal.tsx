@@ -556,7 +556,7 @@ export default function ReturnModal({
 
   return (
     <Modal
-      buttonStyles="bg-amber-600 text-white text-3xl px-4 py-2 rounded hover:bg-amber-700 transition duration-300"
+      buttonStyles="bg-sun text-ink text-3xl px-4 py-2 rounded-2xl hover:bg-sun/80 transition duration-300"
       buttonText={
         <div className="flex flex-row gap-2 justify-center items-center">
           <HeartIcon size={24} />
@@ -574,36 +574,36 @@ export default function ReturnModal({
               <button
                 type="button"
                 onClick={() => setViewMode('main')}
-                className="text-green-dark hover:text-green-700 transition-colors shrink-0"
+                className="text-ink hover:text-ink transition-colors shrink-0"
               >
                 ← Volver
               </button>
-              <h2 className="font-extrabold text-3xl sm:text-4xl text-green-dark">
+              <h2 className="font-extrabold text-3xl sm:text-4xl text-ink">
                 Buscar formulario aprobado
               </h2>
             </div>
 
             <div className="w-full max-w-2xl space-y-4">
               {/* Date range filter */}
-              <div className="border-2 border-green-dark rounded-lg p-4 bg-white">
-                <label className="block text-green-dark font-semibold mb-2">Rango de fechas</label>
+              <div className="border-2 border-green-dark rounded-2xl p-4 bg-paper-light">
+                <label className="admin-label mb-2">Rango de fechas</label>
                 <div className="flex gap-3 items-center flex-wrap">
                   <div className="flex items-center gap-2">
-                    <label className="text-sm text-gray-600">Desde:</label>
+                    <label className="text-sm text-ink/70">Desde:</label>
                     <input
                       type="date"
                       value={otherFormsDateFrom}
                       onChange={(e) => setOtherFormsDateFrom(e.target.value)}
-                      className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="px-2 py-1.5 text-sm border-2 border-ink/15 rounded-2xl bg-paper-light focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent"
                     />
                   </div>
                   <div className="flex items-center gap-2">
-                    <label className="text-sm text-gray-600">Hasta:</label>
+                    <label className="text-sm text-ink/70">Hasta:</label>
                     <input
                       type="date"
                       value={otherFormsDateTo}
                       onChange={(e) => setOtherFormsDateTo(e.target.value)}
-                      className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                      className="px-2 py-1.5 text-sm border-2 border-ink/15 rounded-2xl bg-paper-light focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent"
                     />
                   </div>
                   <button
@@ -612,7 +612,7 @@ export default function ReturnModal({
                       setOtherFormsDateFrom(daysAgoISO(3));
                       setOtherFormsDateTo(todayISO());
                     }}
-                    className="px-3 py-1.5 text-sm font-medium text-green-800 bg-green-50 border border-green-300 rounded-lg hover:bg-green-100 transition-colors"
+                    className="px-3 py-1.5 text-sm font-medium text-ink bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl hover:bg-green-forest/15 transition-colors"
                   >
                     Últimos 3 días
                   </button>
@@ -621,9 +621,9 @@ export default function ReturnModal({
 
               {/* Form list */}
               {otherFormsLoading ? (
-                <p className="text-sm text-gray-400 text-center py-4">Cargando formularios...</p>
+                <p className="text-sm text-ink/50 text-center py-4">Cargando formularios...</p>
               ) : otherForms.length === 0 ? (
-                <p className="text-sm text-gray-400 text-center py-4">
+                <p className="text-sm text-ink/50 text-center py-4">
                   No hay formularios aprobados en este rango
                 </p>
               ) : (
@@ -631,24 +631,22 @@ export default function ReturnModal({
                   {otherForms.map((form) => (
                     <div
                       key={form.id}
-                      className="flex items-stretch bg-white border border-gray-200 rounded-lg hover:border-green-300 transition-colors overflow-hidden"
+                      className="flex items-stretch bg-paper-light border-2 border-ink/10 rounded-2xl hover:border-green-forest transition-colors overflow-hidden"
                     >
                       <button
                         type="button"
                         onClick={() => selectForm(form)}
-                        className="text-left px-4 py-3 flex-1 hover:bg-green-50 transition-colors"
+                        className="text-left px-4 py-3 flex-1 hover:bg-green-forest/10 transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <p className="font-medium text-gray-900 truncate">
-                            {form.fullName ?? '—'}
-                          </p>
+                          <p className="font-medium text-ink truncate">{form.fullName ?? '—'}</p>
                           {form.evaluation?.score !== undefined && (
-                            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-green-100 text-green-800 shrink-0">
+                            <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-green-forest/15 text-ink shrink-0">
                               Score {form.evaluation.score}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 mt-0.5">
+                        <p className="text-xs text-ink/60 mt-0.5">
                           {form.approvedAnimalName
                             ? `Aprobado para: ${form.approvedAnimalName}`
                             : 'Solo aprobado'}{' '}
@@ -665,7 +663,7 @@ export default function ReturnModal({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="flex items-center justify-center px-3 text-xs font-medium text-green-600 hover:text-green-800 hover:bg-green-50 border-l border-gray-200 shrink-0 transition-colors"
+                        className="flex items-center justify-center px-3 text-xs font-medium text-green-forest hover:text-ink hover:bg-green-forest/10 border-l-2 border-ink/10 shrink-0 transition-colors"
                         title="Ver formulario en otra pestaña"
                       >
                         Ver
@@ -679,18 +677,16 @@ export default function ReturnModal({
         ) : (
           <>
             {/* ── Main return form view ── */}
-            <h2 className="font-extrabold text-4xl sm:text-5xl text-green-dark text-center">
+            <h2 className="font-extrabold text-4xl sm:text-5xl text-ink text-center">
               Registrar Retorno
             </h2>
 
             <div className="w-full max-w-2xl space-y-4">
               {/* New Status */}
               <div>
-                <label className="block text-green-dark font-semibold mb-2">
-                  Nueva Situación *
-                </label>
+                <label className="admin-label mb-2">Nueva Situación *</label>
                 <select
-                  className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+                  className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                   value={adoptionData.newStatus}
                   onChange={(e) => {
                     setAdoptionData((prev) => ({
@@ -709,57 +705,53 @@ export default function ReturnModal({
 
               {/* Form selector — only for re-adoption */}
               {adoptionData.newStatus === 'adoptado' && (
-                <div className="border-2 border-green-dark rounded-lg p-4 bg-white">
-                  <label className="block text-green-dark font-semibold mb-2">
-                    Formulario de adopción
-                  </label>
+                <div className="border-2 border-green-dark rounded-2xl p-4 bg-paper-light">
+                  <label className="admin-label mb-2">Formulario de adopción</label>
 
                   {adoptionData.selectedFormId && (
-                    <div className="mb-3 flex items-center gap-2 text-sm bg-green-50 border border-green-200 rounded-lg px-3 py-2">
-                      <span className="text-green-700 font-medium">✓</span>
-                      <span className="text-green-800 truncate flex-1">
+                    <div className="mb-3 flex items-center gap-2 text-sm bg-green-forest/10 border-2 border-green-forest/20 rounded-2xl px-3 py-2">
+                      <span className="text-green-forest font-medium">✓</span>
+                      <span className="text-ink truncate flex-1">
                         {adoptionData.selectedFormName}
                       </span>
                       <Link
                         href={`/plam-admin/formularios/${adoptionData.selectedFormId}`}
-                        className="text-green-600 hover:text-green-800 underline shrink-0"
+                        className="text-green-forest hover:text-ink underline shrink-0"
                       >
                         Ver
                       </Link>
                       <button
                         onClick={clearFormSelection}
-                        className="text-red-600 hover:text-red-800 underline text-xs shrink-0"
+                        className="text-signal hover:text-signal underline text-xs shrink-0"
                       >
                         Quitar
                       </button>
                     </div>
                   )}
 
-                  <p className="text-xs text-gray-500 mb-1">Aprobados para {animal.name}:</p>
+                  <p className="text-xs text-ink/60 mb-1">Aprobados para {animal.name}:</p>
                   {formsLoading ? (
-                    <p className="text-xs text-gray-400 py-1">Cargando...</p>
+                    <p className="text-xs text-ink/50 py-1">Cargando...</p>
                   ) : formsForAnimal.length === 0 ? (
-                    <p className="text-xs text-gray-400 py-1">Sin formularios</p>
+                    <p className="text-xs text-ink/50 py-1">Sin formularios</p>
                   ) : (
                     <div className="flex flex-col gap-1 max-h-32 overflow-y-auto mb-2">
                       {formsForAnimal.map((form) => (
                         <div
                           key={form.id}
-                          className={`flex items-stretch rounded-lg overflow-hidden ${
+                          className={`flex items-stretch rounded-2xl overflow-hidden ${
                             adoptionData.selectedFormId === form.id
-                              ? 'bg-green-100 border border-green-300'
-                              : 'bg-gray-50 border border-gray-200'
+                              ? 'bg-green-forest/15 border-2 border-green-forest/30'
+                              : 'bg-paper border-2 border-ink/10'
                           }`}
                         >
                           <button
                             type="button"
                             onClick={() => selectForm(form)}
-                            className="text-left px-3 py-2 text-sm flex-1 hover:bg-green-50 transition-colors"
+                            className="text-left px-3 py-2 text-sm flex-1 hover:bg-green-forest/10 transition-colors"
                           >
-                            <p className="font-medium text-gray-900 truncate">
-                              {form.fullName ?? '—'}
-                            </p>
-                            <p className="text-xs text-gray-500">
+                            <p className="font-medium text-ink truncate">{form.fullName ?? '—'}</p>
+                            <p className="text-xs text-ink/60">
                               {new Date(form.createdAt).toLocaleDateString('es-UY', {
                                 day: '2-digit',
                                 month: 'long',
@@ -772,7 +764,7 @@ export default function ReturnModal({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="flex items-center justify-center px-2.5 text-xs font-medium text-green-600 hover:text-green-800 hover:bg-green-100 border-l border-gray-200 shrink-0 transition-colors"
+                            className="flex items-center justify-center px-2.5 text-xs font-medium text-green-forest hover:text-ink hover:bg-green-forest/15 border-l-2 border-ink/10 shrink-0 transition-colors"
                             title="Ver formulario en otra pestaña"
                           >
                             Ver
@@ -786,7 +778,7 @@ export default function ReturnModal({
                   <button
                     type="button"
                     onClick={() => setViewMode('search')}
-                    className="text-xs text-green-600 hover:text-green-800 underline"
+                    className="text-xs text-green-forest hover:text-ink underline"
                   >
                     Ver otros formularios aprobados...
                   </button>
@@ -795,14 +787,14 @@ export default function ReturnModal({
 
               {/* Contact Name */}
               <div>
-                <label className="block text-green-dark font-semibold mb-2">
+                <label className="admin-label mb-2">
                   {adoptionData.newStatus === 'adoptado'
                     ? 'Nombre del Nuevo Adoptante *'
                     : 'Nombre del Transitorio *'}
                 </label>
                 <input
                   type="text"
-                  className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+                  className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                   placeholder="Nombre completo"
                   value={adoptionData.contactName}
                   onChange={(e) =>
@@ -813,7 +805,7 @@ export default function ReturnModal({
 
               {/* Contacts */}
               <div>
-                <label className="block text-green-dark font-semibold mb-2">Contactos *</label>
+                <label className="admin-label mb-2">Contactos *</label>
                 <datalist id="contact-label-suggestions">
                   <option value="Familiar" />
                   <option value="Pareja" />
@@ -826,7 +818,7 @@ export default function ReturnModal({
                 {adoptionData.contacts.map((contact, index) => (
                   <div key={index} className="flex flex-wrap gap-2 mb-2">
                     <select
-                      className="p-2 border-2 border-green-dark bg-white rounded-lg"
+                      className="p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                       value={contact.type}
                       onChange={(e) => {
                         const newContacts = [...adoptionData.contacts];
@@ -840,7 +832,7 @@ export default function ReturnModal({
                     </select>
                     <input
                       type="text"
-                      className="p-2 border-2 border-green-dark bg-white rounded-lg w-28"
+                      className="p-2 border-2 border-green-dark bg-paper-light rounded-2xl w-28"
                       placeholder="Etiqueta"
                       list="contact-label-suggestions"
                       value={contact.label || ''}
@@ -852,7 +844,7 @@ export default function ReturnModal({
                     />
                     <input
                       type="text"
-                      className="flex-1 min-w-[120px] p-2 border-2 border-green-dark bg-white rounded-lg"
+                      className="flex-1 min-w-[120px] p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                       placeholder="Valor del contacto"
                       value={contact.value}
                       onChange={(e) => {
@@ -863,7 +855,7 @@ export default function ReturnModal({
                     />
                     {adoptionData.contacts.length > 1 && (
                       <button
-                        className="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600"
+                        className="bg-signal text-paper-light px-3 py-2 rounded-2xl hover:bg-signal/90"
                         onClick={() => {
                           const newContacts = adoptionData.contacts.filter((_, i) => i !== index);
                           setAdoptionData((prev) => ({ ...prev, contacts: newContacts }));
@@ -874,12 +866,12 @@ export default function ReturnModal({
                     )}
                   </div>
                 ))}
-                <p className="text-xs text-gray-500 mt-1 mb-2">
+                <p className="text-xs text-ink/60 mt-1 mb-2">
                   Las etiquetas son opcionales. Sirven para identificar de quién es cada contacto
                   (ej: familiar, pareja).
                 </p>
                 <button
-                  className="bg-green-dark text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300 mt-2"
+                  className="bg-green-dark text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300 mt-2"
                   onClick={() => {
                     setAdoptionData((prev) => ({
                       ...prev,
@@ -897,11 +889,9 @@ export default function ReturnModal({
               {/* Follow-up date — only when re-adopting (newStatus === 'adoptado') */}
               {adoptionData.newStatus === 'adoptado' && (
                 <>
-                  <div className="border-2 border-green-dark rounded-lg p-4 bg-white">
-                    <label className="block text-green-dark font-semibold mb-2">
-                      Primera fecha de seguimiento
-                    </label>
-                    <p className="text-xs text-gray-500 mb-2">
+                  <div className="border-2 border-green-dark rounded-2xl p-4 bg-paper-light">
+                    <label className="admin-label mb-2">Primera fecha de seguimiento</label>
+                    <p className="text-xs text-ink/60 mb-2">
                       Programa la primera fecha de contacto con el nuevo adoptante
                     </p>
 
@@ -913,10 +903,10 @@ export default function ReturnModal({
                           onClick={() =>
                             setAdoptionData((prev) => ({ ...prev, nextFollowUpDays: preset.days }))
                           }
-                          className={`text-xs px-2 py-1 rounded transition-colors ${
+                          className={`text-xs px-2 py-1 rounded-2xl transition-colors ${
                             adoptionData.nextFollowUpDays === preset.days
-                              ? 'bg-green-700 text-white'
-                              : 'bg-green-dark text-white hover:bg-green-700'
+                              ? 'bg-green-dark text-paper-light'
+                              : 'bg-green-dark text-paper-light hover:bg-green-dark'
                           }`}
                         >
                           {preset.label}
@@ -927,7 +917,7 @@ export default function ReturnModal({
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
-                        className="w-24 p-2 border border-gray-300 rounded-lg text-sm"
+                        className="w-24 p-2 border-2 border-ink/15 rounded-2xl text-sm"
                         min={1}
                         max={365}
                         value={adoptionData.nextFollowUpDays}
@@ -940,10 +930,10 @@ export default function ReturnModal({
                           }
                         }}
                       />
-                      <span className="text-green-dark text-sm">días</span>
+                      <span className="text-ink text-sm">días</span>
                     </div>
 
-                    <p className="text-xs text-green-700 mt-2 font-medium">
+                    <p className="text-xs text-green-forest mt-2 font-medium">
                       Fecha programada:{' '}
                       {new Date(
                         Date.now() + adoptionData.nextFollowUpDays * 24 * 60 * 60 * 1000
@@ -957,17 +947,15 @@ export default function ReturnModal({
 
                   {/* Follow-up manager */}
                   <div className="mt-3">
-                    <label className="block text-green-dark font-semibold mb-2">
-                      Responsable del seguimiento
-                    </label>
+                    <label className="admin-label mb-2">Responsable del seguimiento</label>
                     {usersLoading ? (
-                      <p className="text-xs text-gray-400 py-1">Cargando...</p>
+                      <p className="text-xs text-ink/50 py-1">Cargando...</p>
                     ) : (
                       <div className="relative">
                         <button
                           type="button"
                           onClick={() => setUsersOpen(!usersOpen)}
-                          className="w-full p-2 border-2 border-green-dark bg-white rounded-lg text-left flex items-center justify-between"
+                          className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-left flex items-center justify-between"
                         >
                           <span>
                             {adoptionData.followUpManager
@@ -975,19 +963,17 @@ export default function ReturnModal({
                                 adoptionData.followUpManager)
                               : 'Sin asignar'}
                           </span>
-                          <span className="text-xs text-gray-400 ml-2">
-                            {usersOpen ? '▲' : '▼'}
-                          </span>
+                          <span className="text-xs text-ink/50 ml-2">{usersOpen ? '▲' : '▼'}</span>
                         </button>
                         {usersOpen && (
-                          <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-white rounded-lg shadow-lg max-h-48 overflow-y-auto">
+                          <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-48 overflow-y-auto">
                             <button
                               type="button"
                               onClick={() => {
                                 setAdoptionData((prev) => ({ ...prev, followUpManager: '' }));
                                 setUsersOpen(false);
                               }}
-                              className="w-full text-left px-3 py-2 text-sm text-gray-500 hover:bg-green-50"
+                              className="w-full text-left px-3 py-2 text-sm text-ink/60 hover:bg-green-forest/10"
                             >
                               Sin asignar
                             </button>
@@ -1004,14 +990,16 @@ export default function ReturnModal({
                                     }));
                                     setUsersOpen(false);
                                   }}
-                                  className={`w-full text-left px-3 py-2 hover:bg-green-50 ${
-                                    adoptionData.followUpManager === user.id ? 'bg-green-100' : ''
+                                  className={`w-full text-left px-3 py-2 hover:bg-green-forest/10 ${
+                                    adoptionData.followUpManager === user.id
+                                      ? 'bg-green-forest/15'
+                                      : ''
                                   }`}
                                 >
-                                  <span className="block text-sm font-medium text-gray-900">
+                                  <span className="block text-sm font-medium text-ink">
                                     {user.name}
                                   </span>
-                                  <span className="block text-xs text-gray-500">{user.id}</span>
+                                  <span className="block text-xs text-ink/60">{user.id}</span>
                                 </button>
                               ))}
                           </div>
@@ -1024,11 +1012,9 @@ export default function ReturnModal({
 
               {/* Note */}
               <div>
-                <label className="block text-green-dark font-semibold mb-2">
-                  Nota de Retorno *
-                </label>
+                <label className="admin-label mb-2">Nota de Retorno *</label>
                 <textarea
-                  className="w-full h-32 p-2 border-2 border-green-dark bg-white rounded-lg field-sizing-content"
+                  className="w-full h-32 p-2 border-2 border-green-dark bg-paper-light rounded-2xl field-sizing-content"
                   placeholder="Escribe información sobre el retorno..."
                   value={adoptionData.note}
                   onChange={(e) => setAdoptionData((prev) => ({ ...prev, note: e.target.value }))}
@@ -1036,7 +1022,7 @@ export default function ReturnModal({
               </div>
 
               <button
-                className="w-full bg-green-dark text-white text-xl px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-green-dark text-paper-light text-xl px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={
                   !adoptionData.contactName.trim() ||
                   !adoptionData.note.trim() ||

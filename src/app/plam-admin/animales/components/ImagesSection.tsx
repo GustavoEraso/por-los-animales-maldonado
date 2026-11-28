@@ -145,7 +145,7 @@ export default function ImagesSection({
                     e.preventDefault();
                     handleImageDelete(img.imgId);
                   }}
-                  className="bg-white rounded-full w-8 h-8 absolute top-1 right-1 shadow z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
+                  className="bg-paper-light rounded-full w-8 h-8 absolute top-1 right-1 shadow z-10 flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
                 >
                   <XIcon size="sm" />
                 </button>
@@ -156,7 +156,7 @@ export default function ImagesSection({
                         e.preventDefault();
                         handleMoveUp(index, e.detail !== 0);
                       }}
-                      className="bg-white rounded-full w-8 h-8 shadow flex items-center justify-center"
+                      className="bg-paper-light rounded-full w-8 h-8 shadow flex items-center justify-center"
                     >
                       <CaretUpIcon size="md" />
                     </button>
@@ -167,7 +167,7 @@ export default function ImagesSection({
                         e.preventDefault();
                         handleMoveDown(index, e.detail !== 0);
                       }}
-                      className="bg-white rounded-full w-8 h-8 shadow flex items-center justify-center"
+                      className="bg-paper-light rounded-full w-8 h-8 shadow flex items-center justify-center"
                     >
                       <CaretDownIcon size="md" />
                     </button>
@@ -182,7 +182,7 @@ export default function ImagesSection({
                     className={`absolute top-1 left-1 rounded-full w-8 h-8 shadow z-10 flex items-center justify-center transition-opacity ${
                       isBanner
                         ? 'bg-sun opacity-100'
-                        : 'bg-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+                        : 'bg-paper-light opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
                     }`}
                   >
                     <StarIcon size="sm" color={isBanner ? 'white' : undefined} />
@@ -190,7 +190,7 @@ export default function ImagesSection({
                 )}
                 {brokenImages.has(img.imgId) ? (
                   <div
-                    className={`w-40 h-40 flex items-center justify-center bg-gray-100 text-gray-400 text-xs text-center px-2 rounded mb-2 ${
+                    className={`w-40 h-40 flex items-center justify-center bg-paper text-ink/50 text-xs text-center px-2 rounded-2xl mb-2 ${
                       isBanner ? 'ring-4 ring-sun' : ''
                     }`}
                   >
@@ -201,19 +201,21 @@ export default function ImagesSection({
                     src={img.imgUrl}
                     alt={img.imgAlt}
                     onError={() => handleImageError(img.imgId)}
-                    className={`w-40 h-40 object-cover rounded mb-2 pointer-events-none ${
+                    className={`w-40 h-40 object-cover rounded-2xl mb-2 pointer-events-none ${
                       isBanner ? 'ring-4 ring-sun' : ''
                     }`}
                     draggable={false}
                   />
                 )}
-                {/* <span className="text-sm text-gray-500">{img.imgId}</span> */}
+                {/* <span className="text-sm text-ink/60">{img.imgId}</span> */}
               </div>
             );
           })}
       </section>
       {formErrors.images && (
-        <div className="bg-red-500 text-white text-sm rounded px-2">{imagesErrorMessage}</div>
+        <div className="bg-signal text-paper-light text-sm rounded-2xl px-2">
+          {imagesErrorMessage}
+        </div>
       )}
       {images.length < 5 && (
         <>

@@ -44,16 +44,16 @@ const STATUS_LABELS: Record<GoogleFormStatus, string> = {
 };
 
 const STATUS_COLORS: Record<GoogleFormStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  reviewing: 'bg-blue-100 text-blue-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
+  pending: 'bg-sun/25 text-ink',
+  reviewing: 'bg-sun/25 text-ink',
+  approved: 'bg-green-forest/15 text-ink',
+  rejected: 'bg-signal/15 text-signal',
 };
 
 const SCORE_COLOR = (score: number): string => {
-  if (score >= 80) return 'bg-green-100 text-green-800';
-  if (score >= 60) return 'bg-amber-100 text-amber-800';
-  return 'bg-red-100 text-red-800';
+  if (score >= 80) return 'bg-green-forest/15 text-ink';
+  if (score >= 60) return 'bg-sun/25 text-ink';
+  return 'bg-signal/15 text-signal';
 };
 
 const RECOMMENDATION_LABELS: Record<string, string> = {
@@ -63,9 +63,9 @@ const RECOMMENDATION_LABELS: Record<string, string> = {
 };
 
 const RECOMMENDATION_COLORS: Record<string, string> = {
-  high: 'text-green-700 bg-green-50 border border-green-200',
-  medium: 'text-amber-700 bg-amber-50 border border-amber-200',
-  low: 'text-red-700 bg-red-50 border border-red-200',
+  high: 'text-green-forest bg-green-forest/10 border-2 border-green-forest/20',
+  medium: 'text-ink/80 bg-sun/15 border-2 border-sun',
+  low: 'text-signal bg-signal/10 border-2 border-signal/20',
 };
 
 const resolvedStatus = (entry: GoogleFormEntry): GoogleFormStatus => entry.status ?? 'pending';
@@ -372,9 +372,9 @@ export default function FormulariosPageContent({
 
   return (
     <ProtectedRoute requiredRole="rescatista">
-      <div className="flex flex-col gap-4 p-4 w-full min-h-screen bg-gradient-to-tr from-paper to-sun">
+      <div className="admin-page paper-section flex min-h-screen w-full flex-col gap-6">
         {/* Header */}
-        <h1 className="text-2xl font-bold text-green-dark">Formularios de adopción</h1>
+        <h1 className="admin-title">Formularios de adopción</h1>
 
         {/* Metrics */}
         <div ref={cardsRef} className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -383,7 +383,7 @@ export default function FormulariosPageContent({
             subtitle="Formularios recibidos"
             value={totalForms}
             bgColor="bg-green-dark"
-            textColor="text-white"
+            textColor="text-paper-light"
             subtitleColor="text-paper"
           />
           <MetricCard
@@ -391,15 +391,15 @@ export default function FormulariosPageContent({
             subtitle="Sin revisar"
             value={pendingCount}
             bgColor="bg-sun"
-            textColor="text-green-dark"
-            subtitleColor="text-green-dark"
+            textColor="text-ink"
+            subtitleColor="text-ink"
           />
           <MetricCard
             label="Score > 80"
             subtitle="Alta compatibilidad"
             value={highScoreCount}
             bgColor="bg-green-forest"
-            textColor="text-white"
+            textColor="text-paper-light"
             subtitleColor="text-paper"
           />
           <MetricCard
@@ -407,8 +407,8 @@ export default function FormulariosPageContent({
             subtitle="Formularios de hoy"
             value={todayCount}
             bgColor="bg-paper"
-            textColor="text-green-dark"
-            subtitleColor="text-green-dark"
+            textColor="text-ink"
+            subtitleColor="text-ink"
           />
         </div>
 
@@ -420,8 +420,8 @@ export default function FormulariosPageContent({
               onClick={() => handleTabClick(tab.value)}
               className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
                 activeTab === tab.value
-                  ? 'bg-green-forest text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-green-forest text-paper-light'
+                  : 'bg-paper text-ink/70 hover:bg-ink/10'
               }`}
             >
               {tab.label}
@@ -432,21 +432,21 @@ export default function FormulariosPageContent({
         {/* Date range picker */}
         <div className="flex gap-3 items-center flex-wrap">
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600 font-medium">Desde:</label>
+            <label className="text-sm text-ink/70 font-medium">Desde:</label>
             <input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="px-2 py-1.5 text-sm border-2 border-ink/15 rounded-2xl bg-paper-light focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent"
             />
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-sm text-gray-600 font-medium">Hasta:</label>
+            <label className="text-sm text-ink/70 font-medium">Hasta:</label>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="px-2 py-1.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="px-2 py-1.5 text-sm border-2 border-ink/15 rounded-2xl bg-paper-light focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent"
             />
           </div>
           <button
@@ -454,7 +454,7 @@ export default function FormulariosPageContent({
               setDateFrom(defaultDateFrom());
               setDateTo(defaultDateTo());
             }}
-            className="px-3 py-1.5 text-sm font-medium text-green-800 bg-green-50 border border-green-300 rounded-lg hover:bg-green-100 transition-colors"
+            className="px-3 py-1.5 text-sm font-medium text-ink bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl hover:bg-green-forest/15 transition-colors"
           >
             Últimos 7 días
           </button>
@@ -471,10 +471,10 @@ export default function FormulariosPageContent({
         {/* Desktop: split panel */}
         <div className="hidden md:grid md:grid-cols-[280px_1fr] gap-4 flex-1">
           {/* List column */}
-          <div className="border border-gray-200 rounded-xl overflow-hidden flex flex-col bg-paper">
-            <div className="overflow-y-auto flex-1 divide-y divide-gray-100">
+          <div className="border-2 border-ink/10 rounded-sticker overflow-hidden flex flex-col bg-paper">
+            <div className="overflow-y-auto flex-1 divide-y divide-ink/5">
               {filteredForms.length === 0 && (
-                <p className="p-4 text-sm text-gray-400 text-center">Sin resultados</p>
+                <p className="p-4 text-sm text-ink/50 text-center">Sin resultados</p>
               )}
               {filteredForms.map((form) => {
                 const score = form.evaluation?.score;
@@ -493,20 +493,18 @@ export default function FormulariosPageContent({
                       });
                     }}
                     className={`w-full text-left px-3 py-3 transition-colors ${
-                      isActive ? 'bg-sun/20 border-l-4 border-green-forest' : 'hover:bg-gray-50'
+                      isActive ? 'bg-sun/20 border-l-4 border-green-forest' : 'hover:bg-paper'
                     }`}
                   >
-                    <p className="font-medium text-gray-900 truncate text-sm">
-                      {form.fullName ?? '—'}
-                    </p>
+                    <p className="font-medium text-ink truncate text-sm">{form.fullName ?? '—'}</p>
                     {unreadFormIds.has(form.id) && (
-                      <p className="flex items-center gap-1.5 text-xs text-green-700 font-medium mt-0.5">
-                        <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                      <p className="flex items-center gap-1.5 text-xs text-green-forest font-medium mt-0.5">
+                        <span className="inline-block w-2 h-2 rounded-full bg-green-forest animate-pulse" />
                         Mensajes sin leer
                       </p>
                     )}
-                    <p className="text-xs text-gray-500 truncate">{form.selectedPet ?? '—'}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-ink/60 truncate">{form.selectedPet ?? '—'}</p>
+                    <p className="text-xs text-ink/50 mt-0.5">
                       {new Date(form.createdAt).toLocaleDateString('es-UY', {
                         day: '2-digit',
                         month: 'long',
@@ -514,7 +512,7 @@ export default function FormulariosPageContent({
                       })}
                     </p>
                     {status === 'approved' && form.approvedAnimalName && (
-                      <p className="text-xs text-green-700 truncate mt-0.5">
+                      <p className="text-xs text-green-forest truncate mt-0.5">
                         ✓ Aprobado para: {form.approvedAnimalName}
                       </p>
                     )}
@@ -526,7 +524,7 @@ export default function FormulariosPageContent({
                           Score {score}
                         </span>
                       ) : (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 font-medium">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-sun/25 text-ink font-medium">
                           Sin evaluación
                         </span>
                       )}
@@ -543,9 +541,9 @@ export default function FormulariosPageContent({
           </div>
 
           {/* Detail panel */}
-          <div className="border border-gray-200 bg-paper rounded-xl p-5 overflow-y-auto">
+          <div className="border-2 border-ink/10 bg-paper rounded-sticker p-5 overflow-y-auto">
             {!selected ? (
-              <p className="text-gray-400 text-sm text-center mt-12">
+              <p className="text-ink/50 text-sm text-center mt-12">
                 Seleccioná un formulario para ver el detalle
               </p>
             ) : (
@@ -564,7 +562,7 @@ export default function FormulariosPageContent({
         {/* Mobile: card grid */}
         <div className="md:hidden grid grid-cols-2 gap-3">
           {filteredForms.length === 0 && (
-            <p className="col-span-2 text-center text-sm text-gray-400">Sin resultados</p>
+            <p className="col-span-2 text-center text-sm text-ink/50">Sin resultados</p>
           )}
           {filteredForms.map((form) => {
             const score = form.evaluation?.score;
@@ -574,19 +572,19 @@ export default function FormulariosPageContent({
               <Link
                 key={form.id}
                 href={`/plam-admin/formularios/${form.id}`}
-                className="border border-gray-200 bg-paper rounded-xl p-3 flex flex-col gap-1 hover:border-green-forest transition-colors active:bg-green-50"
+                className="border-2 border-ink/10 bg-paper rounded-sticker p-3 flex flex-col gap-1 hover:border-green-forest transition-colors active:bg-green-forest/10"
               >
-                <p className="font-semibold text-gray-900 text-sm leading-tight truncate">
+                <p className="font-semibold text-ink text-sm leading-tight truncate">
                   {form.fullName ?? '—'}
                 </p>
                 {unreadFormIds.has(form.id) && (
-                  <p className="flex items-center gap-1.5 text-xs text-green-700 font-medium">
-                    <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <p className="flex items-center gap-1.5 text-xs text-green-forest font-medium">
+                    <span className="inline-block w-2 h-2 rounded-full bg-green-forest animate-pulse" />
                     Mensajes sin leer
                   </p>
                 )}
-                <p className="text-xs text-gray-500 truncate">{form.selectedPet ?? '—'}</p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-ink/60 truncate">{form.selectedPet ?? '—'}</p>
+                <p className="text-xs text-ink/50 mt-0.5">
                   {new Date(form.createdAt).toLocaleDateString('es-UY', {
                     day: '2-digit',
                     month: 'long',
@@ -594,7 +592,7 @@ export default function FormulariosPageContent({
                   })}
                 </p>
                 {status === 'approved' && form.approvedAnimalName && (
-                  <p className="text-xs text-green-700 truncate">✓ {form.approvedAnimalName}</p>
+                  <p className="text-xs text-green-forest truncate">✓ {form.approvedAnimalName}</p>
                 )}
                 {score !== undefined ? (
                   <span
@@ -603,7 +601,7 @@ export default function FormulariosPageContent({
                     Score {score}
                   </span>
                 ) : (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 font-medium self-start">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-sun/25 text-ink font-medium self-start">
                     Sin evaluación
                   </span>
                 )}
@@ -647,7 +645,7 @@ function MetricCard({
   subtitleColor,
 }: MetricCardProps) {
   return (
-    <div className={`${bgColor} rounded-3xl p-6 pb-2 shadow-lg`}>
+    <div className={`${bgColor} rounded-sticker-lg p-6 pb-2 shadow-sticker-lg`}>
       <h3 className={`text-lg ${textColor} mb-2`}>{label}</h3>
       <p className={`text-7xl ${textColor}`}>{value}</p>
       <p className={`text-sm ${subtitleColor} mt-1 mb-2`}>{subtitle}</p>
@@ -786,7 +784,7 @@ const DetailPanel = memo(function DetailPanel({
         <div className="flex flex-col gap-4">
           <button
             onClick={() => setShowApplicant(false)}
-            className="self-start flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-50 border border-green-300 rounded-lg hover:bg-green-100 transition-colors"
+            className="self-start flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl hover:bg-green-forest/15 transition-colors"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -811,7 +809,7 @@ const DetailPanel = memo(function DetailPanel({
           {/* Name + date */}
           <div>
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-xl font-bold text-gray-900">{form.fullName ?? '—'}</h2>
+              <h2 className="text-xl font-bold text-ink">{form.fullName ?? '—'}</h2>
               <div className="flex gap-2 shrink-0">
                 <ApplicantProfileButton
                   applicantId={form.applicantId}
@@ -823,7 +821,7 @@ const DetailPanel = memo(function DetailPanel({
                 <button
                   onClick={handleDownloadPdf}
                   disabled={downloadingPdf}
-                  className="shrink-0 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-50 border border-green-300 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="shrink-0 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl hover:bg-green-forest/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                   title="Descargar formulario como PDF"
                 >
                   {downloadingPdf ? (
@@ -872,10 +870,10 @@ const DetailPanel = memo(function DetailPanel({
               </div>
             </div>
             {form.selectedPet && (
-              <p className="text-sm text-gray-500 mt-0.5">Mascota: {form.selectedPet}</p>
+              <p className="text-sm text-ink/60 mt-0.5">Mascota: {form.selectedPet}</p>
             )}
             {form.createdAt && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-ink/50 mt-0.5">
                 {new Date(form.createdAt).toLocaleDateString('es-UY', {
                   day: '2-digit',
                   month: 'long',
@@ -888,7 +886,7 @@ const DetailPanel = memo(function DetailPanel({
             <div>
               <span
                 className={`inline-block text-xs px-2 py-0.5 rounded-full font-medium ${
-                  version === 'v2' ? 'bg-green-forest text-white' : 'bg-gray-200 text-gray-600'
+                  version === 'v2' ? 'bg-green-forest text-paper-light' : 'bg-ink/10 text-ink/70'
                 }`}
               >
                 {version === 'v2' ? 'Formulario nuevo' : 'Formulario anterior'}
@@ -898,20 +896,20 @@ const DetailPanel = memo(function DetailPanel({
             {/* Responsible ownership alert */}
             {alertStyles && ownershipAlert.category !== 'none' && (
               <div
-                className={`border rounded-xl p-3 flex items-start gap-3 ${alertStyles.container}`}
+                className={`border-2 rounded-sticker p-3 flex items-start gap-3 ${alertStyles.container}`}
                 role="alert"
               >
                 <span
                   className={`inline-block w-3 h-3 rounded-full shrink-0 mt-1.5 ${
                     ownershipAlert.category === 'red'
-                      ? 'bg-red-600'
+                      ? 'bg-signal'
                       : ownershipAlert.category === 'amber'
-                        ? 'bg-amber-500'
-                        : 'bg-yellow-500'
+                        ? 'bg-sun'
+                        : 'bg-sun'
                   }`}
                   aria-hidden="true"
                 />
-                <p className="text-sm text-gray-800 leading-relaxed">{ownershipAlert.message}</p>
+                <p className="text-sm text-ink leading-relaxed">{ownershipAlert.message}</p>
               </div>
             )}
           </div>
@@ -921,15 +919,15 @@ const DetailPanel = memo(function DetailPanel({
 
           {/* Evaluation */}
           {form.evaluationState === 'skipped_blacklist' ? (
-            <div className="border border-red-200 bg-red-50 rounded-xl p-4 flex items-start gap-3">
+            <div className="border-2 border-signal/20 bg-signal/10 rounded-sticker p-4 flex items-start gap-3">
               <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
                 🚫
               </span>
               <div className="flex flex-col gap-1 flex-1">
-                <p className="text-sm font-semibold text-red-800">
+                <p className="text-sm font-semibold text-signal">
                   Evaluación omitida por lista negra
                 </p>
-                <p className="text-xs text-red-700 leading-relaxed">
+                <p className="text-xs text-signal leading-relaxed">
                   La ficha asociada está en lista negra, por lo que este formulario debe ser
                   revisado únicamente por personal autorizado.
                 </p>
@@ -938,7 +936,7 @@ const DetailPanel = memo(function DetailPanel({
                     type="button"
                     onClick={() => setShowBlacklistEvalConfirm(true)}
                     disabled={isRetrying}
-                    className="self-start mt-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="self-start mt-1 px-3 py-1.5 text-xs font-semibold rounded-2xl bg-signal text-paper-light hover:bg-signal/80 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isRetrying ? 'Evaluando...' : 'Evaluar de todos modos'}
                   </button>
@@ -946,26 +944,26 @@ const DetailPanel = memo(function DetailPanel({
               </div>
             </div>
           ) : form.evaluationState === 'skipped_error' ? (
-            <div className="border border-amber-200 bg-amber-50 rounded-xl p-4 flex items-start gap-3">
+            <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex items-start gap-3">
               <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
                 ⚠
               </span>
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-semibold text-amber-800">Evaluación omitida</p>
-                <p className="text-xs text-amber-700 leading-relaxed">
+                <p className="text-sm font-semibold text-ink">Evaluación omitida</p>
+                <p className="text-xs text-ink/80 leading-relaxed">
                   No se pudo verificar la identidad del postulante, por lo que la evaluación
                   automática quedó en pausa por seguridad.
                 </p>
               </div>
             </div>
           ) : form.evaluationState === 'running' ? (
-            <div className="border border-blue-200 bg-blue-50 rounded-xl p-4 flex items-start gap-3">
+            <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex items-start gap-3">
               <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
                 ⏳
               </span>
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-semibold text-blue-800">Evaluación en progreso</p>
-                <p className="text-xs text-blue-700 leading-relaxed">
+                <p className="text-sm font-semibold text-ink">Evaluación en progreso</p>
+                <p className="text-xs text-green-dark leading-relaxed">
                   sof-IA está analizando este formulario. Los resultados aparecerán automáticamente.
                 </p>
               </div>
@@ -986,13 +984,13 @@ const DetailPanel = memo(function DetailPanel({
                 const ev = evaluation as NonNullable<typeof evaluation>;
                 return (
                   <>
-                    <h2 className="font-semibold text-gray-800">
+                    <h2 className="font-semibold text-ink">
                       Evaluación de{' '}
                       <span className="text-paper bg-signal rounded-2xl px-2 py-1">sof-IA</span>
                     </h2>
                     <div className="flex items-center gap-3 flex-wrap">
                       <div
-                        className={`text-3xl font-black px-4 py-2 rounded-xl ${SCORE_COLOR(ev.score)}`}
+                        className={`text-3xl font-black px-4 py-2 rounded-sticker ${SCORE_COLOR(ev.score)}`}
                       >
                         {ev.score}
                       </div>
@@ -1005,17 +1003,17 @@ const DetailPanel = memo(function DetailPanel({
 
                     {/* Summary */}
                     {ev.summary && (
-                      <p className="text-sm text-gray-600 leading-relaxed">{ev.summary}</p>
+                      <p className="text-sm text-ink/70 leading-relaxed">{ev.summary}</p>
                     )}
 
                     {/* Strengths */}
                     {ev.strengths.length > 0 && (
                       <div>
-                        <p className="text-sm font-semibold text-gray-700 mb-1">Fortalezas</p>
+                        <p className="text-sm font-semibold text-ink/80 mb-1">Fortalezas</p>
                         <ul className="flex flex-col gap-1">
                           {ev.strengths.map((s, i) => (
-                            <li key={i} className="flex gap-2 text-sm text-gray-700">
-                              <span className="text-green-600 mt-0.5 shrink-0">•</span>
+                            <li key={i} className="flex gap-2 text-sm text-ink/80">
+                              <span className="text-green-forest mt-0.5 shrink-0">•</span>
                               {s}
                             </li>
                           ))}
@@ -1026,11 +1024,11 @@ const DetailPanel = memo(function DetailPanel({
                     {/* Concerns */}
                     {ev.concerns.length > 0 && (
                       <div>
-                        <p className="text-sm font-semibold text-gray-700 mb-1">Riesgos</p>
+                        <p className="text-sm font-semibold text-ink/80 mb-1">Riesgos</p>
                         <ul className="flex flex-col gap-1">
                           {ev.concerns.map((c, i) => (
-                            <li key={i} className="flex gap-2 text-sm text-gray-700">
-                              <span className="text-red-500 mt-0.5 shrink-0">•</span>
+                            <li key={i} className="flex gap-2 text-sm text-ink/80">
+                              <span className="text-signal mt-0.5 shrink-0">•</span>
                               {c}
                             </li>
                           ))}
@@ -1041,12 +1039,12 @@ const DetailPanel = memo(function DetailPanel({
                     {/* Missing info */}
                     {ev.missingInformation.length > 0 && (
                       <div>
-                        <p className="text-sm font-semibold text-gray-700 mb-1">
+                        <p className="text-sm font-semibold text-ink/80 mb-1">
                           Información faltante
                         </p>
                         <ul className="flex flex-col gap-1">
                           {ev.missingInformation.map((m, i) => (
-                            <li key={i} className="flex gap-2 text-sm text-gray-500">
+                            <li key={i} className="flex gap-2 text-sm text-ink/60">
                               <span className="mt-0.5 shrink-0">•</span>
                               {m}
                             </li>
@@ -1062,7 +1060,7 @@ const DetailPanel = memo(function DetailPanel({
 
           {/* Status selector */}
           <div>
-            <p className="text-sm font-semibold text-gray-700 mb-2">Estado</p>
+            <p className="text-sm font-semibold text-ink/80 mb-2">Estado</p>
             <div className="flex gap-2 flex-wrap">
               {(Object.keys(STATUS_LABELS) as GoogleFormStatus[]).map((s) => {
                 const isActive = status === s;
@@ -1074,10 +1072,10 @@ const DetailPanel = memo(function DetailPanel({
                       key={s}
                       disabled={updatingStatus}
                       onClick={handleApprovedClick}
-                      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
+                      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border-2 ${
                         isActive
                           ? `${STATUS_COLORS[s]} border-transparent`
-                          : 'border-gray-200 text-gray-500 hover:border-gray-400 bg-white'
+                          : 'border-ink/10 text-ink/60 hover:border-ink/25 bg-paper-light'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
                       {STATUS_LABELS[s]}
@@ -1099,10 +1097,10 @@ const DetailPanel = memo(function DetailPanel({
                         onStatusChange(s);
                       }
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border-2 ${
                       isActive
                         ? `${STATUS_COLORS[s]} border-transparent`
-                        : 'border-gray-200 text-gray-500 hover:border-gray-400 bg-white'
+                        : 'border-ink/10 text-ink/60 hover:border-ink/25 bg-paper-light'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
                     {STATUS_LABELS[s]}
@@ -1113,10 +1111,10 @@ const DetailPanel = memo(function DetailPanel({
 
             {/* Reject reason input */}
             {showRejectInput && (
-              <div className="mt-3 border border-red-200 bg-red-50 rounded-xl p-3 flex flex-col gap-2">
-                <p className="text-xs font-semibold text-red-800">Motivo del rechazo (opcional)</p>
+              <div className="mt-3 border-2 border-signal/20 bg-signal/10 rounded-sticker p-3 flex flex-col gap-2">
+                <p className="text-xs font-semibold text-signal">Motivo del rechazo (opcional)</p>
                 <textarea
-                  className="w-full h-20 p-2 border border-red-300 rounded-lg text-sm bg-white field-sizing-content"
+                  className="w-full h-20 p-2 border-2 border-signal/30 rounded-2xl text-sm bg-paper-light field-sizing-content"
                   placeholder="Escribe el motivo del rechazo..."
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
@@ -1128,7 +1126,7 @@ const DetailPanel = memo(function DetailPanel({
                       setShowRejectInput(false);
                     }}
                     disabled={updatingStatus}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-2xl text-xs font-medium bg-signal text-paper-light hover:bg-signal/80 transition-colors disabled:opacity-50"
                   >
                     Confirmar rechazo
                   </button>
@@ -1137,7 +1135,7 @@ const DetailPanel = memo(function DetailPanel({
                       setShowRejectInput(false);
                       setRejectReason(form.decisionReason ?? '');
                     }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors"
+                    className="px-3 py-1.5 rounded-2xl text-xs font-medium text-ink/60 hover:text-ink transition-colors"
                   >
                     Cancelar
                   </button>
@@ -1147,11 +1145,11 @@ const DetailPanel = memo(function DetailPanel({
 
             {/* Existing decision reason */}
             {!showRejectInput && form.decisionReason && (
-              <div className="mt-3 border border-gray-200 bg-gray-50 rounded-xl p-3">
-                <p className="text-xs font-semibold text-gray-600 mb-1">Motivo de decisión</p>
-                <p className="text-sm text-gray-800">{form.decisionReason}</p>
+              <div className="mt-3 border-2 border-ink/10 bg-paper rounded-sticker p-3">
+                <p className="text-xs font-semibold text-ink/70 mb-1">Motivo de decisión</p>
+                <p className="text-sm text-ink">{form.decisionReason}</p>
                 {form.decisionBy && (
-                  <p className="text-xs text-gray-500 mt-1">
+                  <p className="text-xs text-ink/60 mt-1">
                     Registrado por {form.decisionBy}
                     {form.decisionAt &&
                       ` el ${new Date(form.decisionAt).toLocaleDateString('es-UY')}`}
@@ -1162,20 +1160,20 @@ const DetailPanel = memo(function DetailPanel({
 
             {/* Approval sub-options */}
             {showApprovalOptions && (
-              <div className="mt-3 border border-green-200 bg-green-50 rounded-xl p-3 flex flex-col gap-2">
-                <p className="text-xs font-semibold text-green-800">¿Cómo querés aprobarlo?</p>
+              <div className="mt-3 border-2 border-green-forest/20 bg-green-forest/10 rounded-sticker p-3 flex flex-col gap-2">
+                <p className="text-xs font-semibold text-ink">¿Cómo querés aprobarlo?</p>
                 <div className="flex gap-2 flex-wrap">
                   <button
                     onClick={handleSoloApproved}
                     disabled={updatingStatus}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-green-300 text-green-800 hover:bg-green-100 transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-2xl text-xs font-medium bg-paper-light border-2 border-green-forest/30 text-ink hover:bg-green-forest/15 transition-colors disabled:opacity-50"
                   >
                     Solo aprobado
                   </button>
                   <button
                     onClick={() => setShowAnimalPicker(true)}
                     disabled={updatingStatus}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-green-300 text-green-800 hover:bg-green-100 transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-2xl text-xs font-medium bg-paper-light border-2 border-green-forest/30 text-ink hover:bg-green-forest/15 transition-colors disabled:opacity-50"
                   >
                     Aprobado para...
                   </button>
@@ -1184,7 +1182,7 @@ const DetailPanel = memo(function DetailPanel({
                       setShowApprovalOptions(false);
                       setShowAnimalPicker(false);
                     }}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors"
+                    className="px-3 py-1.5 rounded-2xl text-xs font-medium text-ink/60 hover:text-ink transition-colors"
                   >
                     Cancelar
                   </button>
@@ -1194,19 +1192,19 @@ const DetailPanel = memo(function DetailPanel({
 
             {/* Animal picker */}
             {showAnimalPicker && (
-              <div className="mt-3 border border-green-200 bg-white rounded-xl p-3 flex flex-col gap-2">
-                <p className="text-xs font-semibold text-gray-700">Seleccionar animal</p>
+              <div className="mt-3 border-2 border-green-forest/20 bg-paper-light rounded-sticker p-3 flex flex-col gap-2">
+                <p className="text-xs font-semibold text-ink/80">Seleccionar animal</p>
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Buscar animal..."
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                  className="w-full px-3 py-2 text-sm border-2 border-ink/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent"
                   autoFocus
                 />
                 <div className="max-h-48 overflow-y-auto flex flex-col gap-1">
                   {filteredAnimals.length === 0 ? (
-                    <p className="text-xs text-gray-400 text-center py-2">
+                    <p className="text-xs text-ink/50 text-center py-2">
                       {searchTerm ? 'Sin resultados' : 'No hay animales disponibles'}
                     </p>
                   ) : (
@@ -1215,7 +1213,7 @@ const DetailPanel = memo(function DetailPanel({
                         key={animal.id}
                         onClick={() => handleApprovedForAnimal(animal)}
                         disabled={updatingStatus}
-                        className="flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-3 py-2 text-sm text-left rounded-2xl hover:bg-green-forest/10 transition-colors disabled:opacity-50"
                       >
                         {animal.images?.[0]?.imgUrl ? (
                           <img
@@ -1224,13 +1222,13 @@ const DetailPanel = memo(function DetailPanel({
                             className="w-8 h-8 rounded-full object-cover shrink-0"
                           />
                         ) : (
-                          <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs text-gray-500 shrink-0">
+                          <span className="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-xs text-ink/60 shrink-0">
                             {animal.name.charAt(0).toUpperCase()}
                           </span>
                         )}
                         <div className="min-w-0">
-                          <p className="font-medium text-gray-900 truncate">{animal.name}</p>
-                          <p className="text-xs text-gray-500 truncate">
+                          <p className="font-medium text-ink truncate">{animal.name}</p>
+                          <p className="text-xs text-ink/60 truncate">
                             {animal.species} · {animal.size} · {animal.status}
                           </p>
                         </div>
@@ -1243,13 +1241,13 @@ const DetailPanel = memo(function DetailPanel({
 
             {/* Assigned animal info */}
             {status === 'approved' && form.approvedAnimalName && !showApprovalOptions && (
-              <div className="mt-2 flex items-center gap-2 text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+              <div className="mt-2 flex items-center gap-2 text-sm text-ink bg-green-forest/10 border-2 border-green-forest/20 rounded-2xl px-3 py-2">
                 <span className="font-medium">✓ Aprobado para:</span>
                 <span className="font-semibold">{form.approvedAnimalName}</span>
                 <button
                   onClick={handleRemoveAnimal}
                   disabled={updatingStatus}
-                  className="ml-auto text-xs text-red-600 hover:text-red-800 underline disabled:opacity-50"
+                  className="ml-auto text-xs text-signal hover:text-signal underline disabled:opacity-50"
                 >
                   Quitar
                 </button>
@@ -1262,9 +1260,9 @@ const DetailPanel = memo(function DetailPanel({
 
           {/* Raw answers */}
           <div className="flex flex-col gap-3">
-            <h2 className="font-semibold text-gray-800">Respuestas completas</h2>
+            <h2 className="font-semibold text-ink">Respuestas completas</h2>
             {rawAnswers.length === 0 ? (
-              <p className="text-sm text-gray-400 italic">Sin respuestas disponibles.</p>
+              <p className="text-sm text-ink/50 italic">Sin respuestas disponibles.</p>
             ) : (
               <div className="flex flex-col gap-3">
                 {fieldDefinitions.map(({ field, label }) => {
@@ -1275,12 +1273,12 @@ const DetailPanel = memo(function DetailPanel({
                   return (
                     <div
                       key={field}
-                      className="border border-gray-200 rounded-xl p-4 bg-gray-50 shadow"
+                      className="border-2 border-ink/10 rounded-sticker p-4 bg-paper shadow"
                     >
-                      <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                      <p className="text-xs font-semibold text-ink/60 uppercase tracking-wide mb-1">
                         {label}
                       </p>
-                      <p className="text-sm text-gray-800 leading-relaxed">
+                      <p className="text-sm text-ink leading-relaxed">
                         {value.trim() || 'Sin respuesta'}
                       </p>
                     </div>
@@ -1307,13 +1305,13 @@ const DetailPanel = memo(function DetailPanel({
           >
             <label
               htmlFor="blacklist-override-reason-desktop"
-              className="block text-xs font-semibold text-gray-600 mb-1"
+              className="block text-xs font-semibold text-ink/70 mb-1"
             >
               Motivo (opcional)
             </label>
             <textarea
               id="blacklist-override-reason-desktop"
-              className="w-full h-20 p-2 border border-gray-300 rounded-lg text-sm field-sizing-content"
+              className="w-full h-20 p-2 border-2 border-ink/15 rounded-2xl text-sm field-sizing-content"
               placeholder="Ej.: salió de la lista negra, revisión especial..."
               value={blacklistOverrideReason}
               onChange={(e) => setBlacklistOverrideReason(e.target.value)}

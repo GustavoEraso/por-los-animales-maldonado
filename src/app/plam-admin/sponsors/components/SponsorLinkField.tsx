@@ -70,11 +70,11 @@ export default function SponsorLinkField({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-sm font-semibold text-gray-700">{label}</span>
+        <span className="text-sm font-semibold text-ink/80">{label}</span>
         <div
           role="group"
           aria-label={`Tipo de link para ${label}`}
-          className="flex rounded-lg overflow-hidden border border-gray-200"
+          className="flex rounded-2xl overflow-hidden border-2 border-ink/10"
         >
           <button
             type="button"
@@ -82,8 +82,8 @@ export default function SponsorLinkField({
             onClick={() => handleTypeChange('url')}
             className={`px-3 py-1.5 text-xs font-medium transition-colors ${
               type === 'url'
-                ? 'bg-green-forest text-white'
-                : 'bg-white text-gray-500 hover:bg-gray-100'
+                ? 'bg-green-forest text-paper-light'
+                : 'bg-paper-light text-ink/60 hover:bg-paper'
             }`}
           >
             URL
@@ -94,8 +94,8 @@ export default function SponsorLinkField({
             onClick={() => handleTypeChange('whatsapp')}
             className={`px-3 py-1.5 text-xs font-medium transition-colors ${
               type === 'whatsapp'
-                ? 'bg-green-forest text-white'
-                : 'bg-white text-gray-500 hover:bg-gray-100'
+                ? 'bg-green-forest text-paper-light'
+                : 'bg-paper-light text-ink/60 hover:bg-paper'
             }`}
           >
             WhatsApp
@@ -117,16 +117,16 @@ export default function SponsorLinkField({
           }
           aria-label={label}
           placeholder="https://..."
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+          className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
         />
       ) : (
         <>
           <div className="flex flex-col gap-1">
-            <label htmlFor={`${idPrefix}-whatsapp`} className="text-xs font-semibold text-gray-700">
+            <label htmlFor={`${idPrefix}-whatsapp`} className="text-xs font-semibold text-ink/80">
               Número de WhatsApp
             </label>
             <div className="flex items-stretch">
-              <span className="inline-flex items-center rounded-l-lg border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-500">
+              <span className="inline-flex items-center rounded-l-lg border-2 border-r-0 border-ink/10 bg-paper px-3 text-sm text-ink/60">
                 +598
               </span>
               <input
@@ -136,10 +136,10 @@ export default function SponsorLinkField({
                 value={number}
                 onChange={handleNumberChange}
                 placeholder="99 123 456"
-                className="w-full rounded-r-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+                className="w-full rounded-r-lg border-2 border-ink/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
               />
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink/60">
               Solo el número uruguayo, sin 0 inicial ni código de país.
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function SponsorLinkField({
           <div className="flex flex-col gap-1">
             <label
               htmlFor={`${idPrefix}-whatsapp-preview`}
-              className="text-xs font-semibold text-gray-700"
+              className="text-xs font-semibold text-ink/80"
             >
               Link generado
             </label>
@@ -157,16 +157,16 @@ export default function SponsorLinkField({
               readOnly
               value={generatedHref}
               aria-label="Link de WhatsApp generado"
-              className="border border-gray-200 rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-500"
+              className="border-2 border-ink/10 rounded-2xl bg-paper px-3 py-2 text-sm text-ink/60"
             />
             {!normalizedNumber && (
-              <p className="text-xs text-gray-400">Se completa al ingresar el número.</p>
+              <p className="text-xs text-ink/50">Se completa al ingresar el número.</p>
             )}
           </div>
         </>
       )}
 
-      {helperText && <p className="text-xs text-gray-500">{helperText}</p>}
+      {helperText && <p className="text-xs text-ink/60">{helperText}</p>}
     </div>
   );
 }

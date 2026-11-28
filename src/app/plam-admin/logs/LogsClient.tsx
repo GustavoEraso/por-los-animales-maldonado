@@ -85,11 +85,11 @@ function parseDateBoundary(value: string, endOfDay: boolean): Date | null {
 
 function getActionBadge(action: string): string {
   const map: Record<string, string> = {
-    create: 'bg-green-100 text-green-800',
-    update: 'bg-blue-100 text-blue-800',
-    delete: 'bg-red-100 text-red-800',
+    create: 'bg-green-forest/15 text-ink',
+    update: 'bg-sun/25 text-ink',
+    delete: 'bg-signal/15 text-signal',
   };
-  return map[action] ?? 'bg-gray-100 text-gray-800';
+  return map[action] ?? 'bg-paper text-ink';
 }
 
 function getActionLabel(action: string): string {
@@ -108,16 +108,16 @@ function getTypeLabel(type: string): string {
 
 function getLevelBadge(level: string): string {
   const map: Record<string, string> = {
-    error: 'bg-red-100 text-red-800',
-    warn: 'bg-orange-100 text-orange-800',
-    info: 'bg-blue-100 text-blue-800',
-    debug: 'bg-gray-100 text-gray-800',
+    error: 'bg-signal/15 text-signal',
+    warn: 'bg-signal/15 text-signal',
+    info: 'bg-sun/25 text-ink',
+    debug: 'bg-paper text-ink',
   };
-  return map[level] ?? 'bg-gray-100 text-gray-800';
+  return map[level] ?? 'bg-paper text-ink';
 }
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-2 sm:px-3 py-2 text-xs sm:text-sm focus:border-sun focus:ring-1 focus:ring-sun outline-none';
+  'w-full rounded-2xl border-2 border-ink/15 px-2 sm:px-3 py-2 text-xs sm:text-sm focus:border-sun focus:ring-1 focus:ring-sun outline-none';
 
 export default function LogsClient() {
   const { firebaseUser, isLoadingAuth } = useAuth();
@@ -318,27 +318,27 @@ export default function LogsClient() {
       requiredRole="superadmin"
       fallback={
         <div className="flex items-center justify-center min-h-screen w-full">
-          <p className="text-xl text-red-600 font-semibold">
+          <p className="text-xl text-signal font-semibold">
             No tenés permisos para ver esta página.
           </p>
         </div>
       }
     >
-      <div className="flex flex-col gap-4 sm:gap-6 p-3 sm:p-6 w-full max-w-7xl">
+      <div className="admin-page mx-auto flex w-full max-w-7xl flex-col gap-4 sm:gap-6">
         {/* Header + collection toggle */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-0">
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-green-dark sm:mr-auto">
+          <h1 className="admin-title sm:mr-auto">
             {isAudit ? 'Auditoría del Sistema' : 'Logs de la App'}
           </h1>
-          <div className="flex bg-gray-100 rounded-xl p-1 w-fit">
+          <div className="flex bg-paper rounded-sticker p-1 w-fit">
             {COLLECTIONS.map((c) => (
               <button
                 key={c.value}
                 onClick={() => switchCollection(c.value)}
-                className={`px-4 py-2 text-sm font-semibold rounded-lg transition-all ${
+                className={`px-4 py-2 text-sm font-semibold rounded-2xl transition-all ${
                   collectionName === c.value
-                    ? 'bg-white text-green-dark shadow-sm'
-                    : 'text-gray-500 hover:text-gray-800'
+                    ? 'bg-paper-light text-ink shadow-sticker-sm'
+                    : 'text-ink/60 hover:text-ink'
                 }`}
               >
                 {c.label}
@@ -348,9 +348,9 @@ export default function LogsClient() {
         </div>
 
         {/* Filters */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 bg-white rounded-xl p-3 sm:p-6 shadow-sm">
+        <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 bg-paper-light rounded-sticker p-3 sm:p-6 shadow-sticker-sm">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-gray-600 uppercase">Desde</label>
+            <label className="admin-label">Desde</label>
             <input
               type="date"
               value={dateFrom}
@@ -359,7 +359,7 @@ export default function LogsClient() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-semibold text-gray-600 uppercase">Hasta</label>
+            <label className="admin-label">Hasta</label>
             <input
               type="date"
               value={dateTo}
@@ -371,7 +371,7 @@ export default function LogsClient() {
           {isAudit ? (
             <>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">Tipo</label>
+                <label className="admin-label">Tipo</label>
                 <select
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value)}
@@ -385,7 +385,7 @@ export default function LogsClient() {
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">Acción</label>
+                <label className="admin-label">Acción</label>
                 <select
                   value={selectedAction}
                   onChange={(e) => setSelectedAction(e.target.value)}
@@ -399,7 +399,7 @@ export default function LogsClient() {
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">Entidad</label>
+                <label className="admin-label">Entidad</label>
                 <input
                   type="text"
                   placeholder="Buscar por nombre..."
@@ -409,9 +409,7 @@ export default function LogsClient() {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">
-                  Modificado por
-                </label>
+                <label className="admin-label">Modificado por</label>
                 <input
                   type="text"
                   placeholder="Nombre o ID..."
@@ -424,7 +422,7 @@ export default function LogsClient() {
           ) : (
             <>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">Nivel</label>
+                <label className="admin-label">Nivel</label>
                 <select
                   value={selectedLevel}
                   onChange={(e) => setSelectedLevel(e.target.value)}
@@ -438,7 +436,7 @@ export default function LogsClient() {
                 </select>
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">Código</label>
+                <label className="admin-label">Código</label>
                 <input
                   type="text"
                   placeholder="Ej: FETCH_ANIMALS"
@@ -448,7 +446,7 @@ export default function LogsClient() {
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-xs font-semibold text-gray-600 uppercase">Mensaje</label>
+                <label className="admin-label">Mensaje</label>
                 <input
                   type="text"
                   placeholder="Buscar en mensaje..."
@@ -465,7 +463,7 @@ export default function LogsClient() {
             <button
               onClick={handleFetch}
               disabled={loading || showLoading}
-              className="flex items-center gap-2 rounded-full bg-gradient-to-b from-sun to-signal px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-full bg-signal px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-paper-light shadow-sticker transition-all duration-300 hover:-translate-y-0.5 hover:shadow-sticker-lg active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {showLoading ? (
                 <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -490,17 +488,17 @@ export default function LogsClient() {
             </button>
             <button
               onClick={handleClear}
-              className="rounded-full border border-gray-300 px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-gray-100"
+              className="rounded-full border-2 border-ink/15 px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-ink/80 transition-all duration-300 hover:bg-paper"
             >
               Limpiar filtros
             </button>
             {fetched && (
-              <span className="text-xs sm:text-sm text-gray-500 self-center ml-auto">
+              <span className="text-xs sm:text-sm text-ink/60 self-center ml-auto">
                 {logs.length} {logs.length === 1 ? 'resultado' : 'resultados'}
               </span>
             )}
             {fetched && reachedLimit && (
-              <span className="text-xs sm:text-sm text-amber-600 self-center ml-auto">
+              <span className="text-xs sm:text-sm text-ink/70 self-center ml-auto">
                 Mostrando los primeros {MAX_RESULTS} resultados — afiná el rango de fechas para ver
                 más
               </span>
@@ -510,7 +508,7 @@ export default function LogsClient() {
 
         {/* Error */}
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 text-sm">
+          <div className="bg-signal/10 border-2 border-signal/20 rounded-2xl p-4 text-signal text-sm">
             {error}
           </div>
         )}
@@ -519,7 +517,7 @@ export default function LogsClient() {
         {fetched && !loading && !showLoading && (
           <>
             {logs.length === 0 ? (
-              <div className="bg-white rounded-xl p-6 sm:p-12 text-center text-gray-500">
+              <div className="bg-paper-light rounded-sticker p-6 sm:p-12 text-center text-ink/60">
                 <EyeIcon
                   size={36}
                   className="sm:size-48 mx-auto mb-4 opacity-30"
@@ -530,30 +528,30 @@ export default function LogsClient() {
               </div>
             ) : isAudit ? (
               /* ── Audit table ── */
-              <div className="bg-white rounded-xl shadow-sm">
+              <div className="bg-paper-light rounded-sticker shadow-sticker-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs sm:text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 bg-gray-50">
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                      <tr className="border-b-2 border-ink/10 bg-paper">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Fecha
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Tipo
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Acción
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Entidad
                         </th>
-                        <th className="hidden sm:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="hidden sm:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Modificado por
                         </th>
-                        <th className="hidden md:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="hidden md:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           ID
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Cambios
                         </th>
                       </tr>
@@ -564,15 +562,13 @@ export default function LogsClient() {
                         return (
                           <tr
                             key={d.id as string}
-                            className="border-b border-gray-100 hover:bg-gray-50"
+                            className="border-b-2 border-ink/5 hover:bg-paper"
                           >
-                            <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-gray-700">
+                            <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-ink/80">
                               {formatDate(d._date as number)}
                             </td>
                             <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap">
-                              <span className="text-gray-700">
-                                {getTypeLabel(d.type as string)}
-                              </span>
+                              <span className="text-ink/80">{getTypeLabel(d.type as string)}</span>
                             </td>
                             <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap">
                               <span
@@ -582,19 +578,19 @@ export default function LogsClient() {
                               </span>
                             </td>
                             <td
-                              className="px-2 sm:px-4 py-2 sm:py-3 text-gray-700 max-w-[120px] sm:max-w-[200px] truncate"
+                              className="px-2 sm:px-4 py-2 sm:py-3 text-ink/80 max-w-[120px] sm:max-w-[200px] truncate"
                               title={(d.entityName as string) ?? (d.entityId as string)}
                             >
                               {(d.entityName as string) ?? '—'}
                             </td>
                             <td
-                              className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-gray-700 max-w-[150px] truncate"
+                              className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-ink/80 max-w-[150px] truncate"
                               title={(d.modifiedByName as string) ?? (d.modifiedBy as string)}
                             >
                               {(d.modifiedByName as string) ?? (d.modifiedBy as string)}
                             </td>
                             <td className="hidden md:table-cell px-2 sm:px-4 py-2 sm:py-3">
-                              <code className="text-xs text-gray-500">
+                              <code className="text-xs text-ink/60">
                                 {(d.entityId as string)?.slice(0, 8)}...
                               </code>
                             </td>
@@ -609,7 +605,7 @@ export default function LogsClient() {
                                   Ver
                                 </button>
                               ) : (
-                                <span className="text-xs text-gray-400">—</span>
+                                <span className="text-xs text-ink/50">—</span>
                               )}
                             </td>
                           </tr>
@@ -629,30 +625,30 @@ export default function LogsClient() {
               </div>
             ) : (
               /* ── App logs table ── */
-              <div className="bg-white rounded-xl shadow-sm">
+              <div className="bg-paper-light rounded-sticker shadow-sticker-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs sm:text-sm">
                     <thead>
-                      <tr className="border-b border-gray-200 bg-gray-50">
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                      <tr className="border-b-2 border-ink/10 bg-paper">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Fecha
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Nivel
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Código
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Mensaje
                         </th>
-                        <th className="hidden sm:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="hidden sm:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Error Type
                         </th>
-                        <th className="hidden md:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="hidden md:table-cell text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Status
                         </th>
-                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-gray-600">
+                        <th className="text-left px-2 sm:px-4 py-2 sm:py-3 font-semibold text-ink/70">
                           Data
                         </th>
                       </tr>
@@ -664,9 +660,9 @@ export default function LogsClient() {
                         return (
                           <tr
                             key={d.id as string}
-                            className="border-b border-gray-100 hover:bg-gray-50"
+                            className="border-b-2 border-ink/5 hover:bg-paper"
                           >
-                            <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-gray-700">
+                            <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-ink/80">
                               {formatDate(d._date as number)}
                             </td>
                             <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap">
@@ -676,21 +672,21 @@ export default function LogsClient() {
                                 {(d.level as string)?.toUpperCase()}
                               </span>
                             </td>
-                            <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-gray-700">
+                            <td className="px-2 sm:px-4 py-2 sm:py-3 whitespace-nowrap text-ink/80">
                               {d.code as string}
                             </td>
                             <td
-                              className="px-2 sm:px-4 py-2 sm:py-3 text-gray-700 max-w-[200px] sm:max-w-[300px] truncate"
+                              className="px-2 sm:px-4 py-2 sm:py-3 text-ink/80 max-w-[200px] sm:max-w-[300px] truncate"
                               title={d.message as string}
                             >
                               {d.message as string}
                             </td>
-                            <td className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-gray-500">
+                            <td className="hidden sm:table-cell px-2 sm:px-4 py-2 sm:py-3 text-ink/60">
                               {(d.errorType as string) ?? '—'}
                             </td>
                             <td className="hidden md:table-cell px-2 sm:px-4 py-2 sm:py-3">
                               {d.statusCode != null ? (
-                                <code className="text-xs text-gray-500">
+                                <code className="text-xs text-ink/60">
                                   {d.statusCode as number}
                                 </code>
                               ) : (
@@ -706,7 +702,7 @@ export default function LogsClient() {
                                   Ver
                                 </button>
                               ) : (
-                                <span className="text-xs text-gray-400">—</span>
+                                <span className="text-xs text-ink/50">—</span>
                               )}
                             </td>
                           </tr>
@@ -730,7 +726,7 @@ export default function LogsClient() {
 
         {/* Empty state before first fetch */}
         {!fetched && !loading && !showLoading && (
-          <div className="bg-white rounded-xl p-6 sm:p-12 text-center text-gray-500">
+          <div className="bg-paper-light rounded-sticker p-6 sm:p-12 text-center text-ink/60">
             <EyeIcon size={36} className="sm:size-48 mx-auto mb-4 opacity-30" title="Auditoría" />
             <p className="text-base sm:text-lg font-semibold">
               Usá los filtros y presioná &quot;Buscar logs&quot;
@@ -758,28 +754,28 @@ export default function LogsClient() {
             setSelectedData(null);
           }
         }}
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 backdrop:bg-black/50 rounded-xl shadow-2xl p-0 max-w-2xl w-[95vw] sm:w-[90vw] max-h-[90vh] sm:max-h-[85vh] m-0"
+        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 backdrop:bg-ink/50 rounded-sticker shadow-sticker-lg p-0 max-w-2xl w-[95vw] sm:w-[90vw] max-h-[90vh] sm:max-h-[85vh] m-0"
       >
         {selectedData && (
-          <div className="bg-white rounded-xl flex flex-col max-h-[90vh] sm:max-h-[85vh]">
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
-              <h2 className="text-lg sm:text-xl font-bold text-green-dark">Detalle</h2>
+          <div className="bg-paper-light rounded-sticker flex flex-col max-h-[90vh] sm:max-h-[85vh]">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b-2 border-ink/10">
+              <h2 className="text-lg sm:text-xl font-bold text-ink">Detalle</h2>
               <button
                 onClick={() => setSelectedData(null)}
-                className="text-gray-500 hover:text-gray-800 text-2xl leading-none"
+                className="text-ink/60 hover:text-ink text-2xl leading-none"
               >
                 &times;
               </button>
             </div>
             <div className="p-4 sm:p-6 overflow-y-auto">
-              <pre className="bg-gray-50 border border-gray-200 rounded-lg p-3 sm:p-4 text-[10px] sm:text-xs overflow-x-auto whitespace-pre-wrap break-all">
+              <pre className="bg-paper border-2 border-ink/10 rounded-2xl p-3 sm:p-4 text-[10px] sm:text-xs overflow-x-auto whitespace-pre-wrap break-all">
                 {JSON.stringify(selectedData, null, 2)}
               </pre>
             </div>
-            <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-gray-200 flex justify-end">
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-t-2 border-ink/10 flex justify-end">
               <button
                 onClick={() => setSelectedData(null)}
-                className="rounded-full border border-gray-300 px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-gray-100"
+                className="rounded-full border-2 border-ink/15 px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-ink/80 transition-all duration-300 hover:bg-paper"
               >
                 Cerrar
               </button>
@@ -805,22 +801,22 @@ function PaginationBar({
   onPageChange: (p: number) => void;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-4 py-3 border-t border-gray-200">
-      <span className="text-xs sm:text-sm text-gray-500">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-3 sm:px-4 py-3 border-t-2 border-ink/10">
+      <span className="text-xs sm:text-sm text-ink/60">
         Página {page + 1} de {totalPages} ({total} resultados)
       </span>
       <div className="flex gap-2">
         <button
           onClick={() => onPageChange(Math.max(0, page - 1))}
           disabled={page === 0}
-          className="rounded-full border border-gray-300 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-full border-2 border-ink/15 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-ink/80 transition-all duration-300 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Anterior
         </button>
         <button
           onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
           disabled={page >= totalPages - 1}
-          className="rounded-full border border-gray-300 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-gray-700 transition-all duration-300 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-full border-2 border-ink/15 px-3 sm:px-4 py-1.5 text-xs sm:text-sm font-semibold text-ink/80 transition-all duration-300 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Siguiente
         </button>

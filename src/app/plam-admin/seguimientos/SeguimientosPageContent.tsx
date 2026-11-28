@@ -390,9 +390,9 @@ export default function SeguimientosPageContent(): React.ReactElement {
   const getRowStyle = useCallback(
     (followup: AdoptedAnimalFollowup): string => {
       if (!followup.nextFollowUpDate) return '';
-      if (followup.nextFollowUpDate <= now) return 'bg-red-50 border-l-4 border-red-500';
+      if (followup.nextFollowUpDate <= now) return 'bg-signal/10 border-l-4 border-signal';
       if (followup.nextFollowUpDate - now <= SEVEN_DAYS_MS)
-        return 'bg-orange-50 border-l-4 border-amber-500';
+        return 'bg-signal/10 border-l-4 border-signal';
       return '';
     },
     [now, SEVEN_DAYS_MS]
@@ -402,23 +402,22 @@ export default function SeguimientosPageContent(): React.ReactElement {
   const getManagerDisplay = useCallback(
     (emails: string[] | undefined): React.ReactNode => {
       const list = normalizeManager(emails);
-      if (list.length === 0) return <span className="text-gray-400">—</span>;
+      if (list.length === 0) return <span className="text-ink/50">—</span>;
       const names = list.map((e) => users.find((u) => u.id === e)?.name ?? e);
-      if (list.length === 1)
-        return <span className="text-gray-700 truncate block">{names[0]}</span>;
+      if (list.length === 1) return <span className="text-ink/80 truncate block">{names[0]}</span>;
       if (list.length === 2)
         return (
-          <span className="text-gray-700">
+          <span className="text-ink/80">
             {names[0]}
             <br />
-            <span className="text-xs text-gray-400">{names[1]}</span>
+            <span className="text-xs text-ink/50">{names[1]}</span>
           </span>
         );
       return (
-        <span className="text-gray-700">
+        <span className="text-ink/80">
           {names[0]}
           <br />
-          <span className="text-xs text-gray-400">+{list.length - 1} más</span>
+          <span className="text-xs text-ink/50">+{list.length - 1} más</span>
         </span>
       );
     },
@@ -594,17 +593,17 @@ export default function SeguimientosPageContent(): React.ReactElement {
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
+      <section className="admin-page paper-section flex min-h-screen flex-col items-center gap-6">
         {/* Filters */}
         <div className="w-full max-w-7xl">
-          <div className="flex flex-wrap items-center gap-4 p-4 bg-white rounded-xl shadow-sm">
+          <div className="flex flex-wrap items-center gap-4 p-4 bg-paper-light rounded-sticker shadow-sticker-sm">
             <div className="flex flex-col gap-1">
-              <label htmlFor="status-filter" className="text-sm font-semibold text-green-dark">
+              <label htmlFor="status-filter" className="admin-label">
                 Estado seguimiento
               </label>
               <select
                 id="status-filter"
-                className="p-2 border border-gray-300 rounded-lg text-sm"
+                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}
               >
@@ -618,12 +617,12 @@ export default function SeguimientosPageContent(): React.ReactElement {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="sterilized-filter" className="text-sm font-semibold text-green-dark">
+              <label htmlFor="sterilized-filter" className="admin-label">
                 Castración
               </label>
               <select
                 id="sterilized-filter"
-                className="p-2 border border-gray-300 rounded-lg text-sm"
+                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
                 value={filterSterilized}
                 onChange={(e) => setFilterSterilized(e.target.value as FilterSterilized)}
               >
@@ -635,12 +634,12 @@ export default function SeguimientosPageContent(): React.ReactElement {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="species-filter" className="text-sm font-semibold text-green-dark">
+              <label htmlFor="species-filter" className="admin-label">
                 Especie
               </label>
               <select
                 id="species-filter"
-                className="p-2 border border-gray-300 rounded-lg text-sm"
+                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
                 value={filterSpecies}
                 onChange={(e) => setFilterSpecies(e.target.value as FilterSpecies)}
               >
@@ -651,13 +650,13 @@ export default function SeguimientosPageContent(): React.ReactElement {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="search-filter" className="text-sm font-semibold text-green-dark">
+              <label htmlFor="search-filter" className="admin-label">
                 Buscar
               </label>
               <input
                 id="search-filter"
                 type="text"
-                className="p-2 border border-gray-300 rounded-lg text-sm"
+                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
                 placeholder="Nombre mascota o adoptante..."
                 value={searchName}
                 onChange={(e) => setSearchName(e.target.value)}
@@ -667,14 +666,14 @@ export default function SeguimientosPageContent(): React.ReactElement {
         </div>
 
         {/* Column toggles */}
-        <ul className="w-full max-w-7xl flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 px-1 pb-1">
+        <ul className="w-full max-w-7xl flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 px-1 pb-1">
           <li>
             <label className="cursor-pointer">
               <input
                 type="checkbox"
                 checked={showCol.camada}
                 onChange={() => toggleCol('camada')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Camada
             </label>
@@ -685,7 +684,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.newName}
                 onChange={() => toggleCol('newName')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               N. Adoptante
             </label>
@@ -696,7 +695,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.id}
                 onChange={() => toggleCol('id')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               ID
             </label>
@@ -707,7 +706,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.adoptante}
                 onChange={() => toggleCol('adoptante')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Adoptante
             </label>
@@ -718,7 +717,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.responsable}
                 onChange={() => toggleCol('responsable')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Responsable
             </label>
@@ -729,7 +728,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.seguimiento}
                 onChange={() => toggleCol('seguimiento')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Seguimiento
             </label>
@@ -740,7 +739,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.adopcion}
                 onChange={() => toggleCol('adopcion')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Adopción
             </label>
@@ -751,7 +750,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.castrado}
                 onChange={() => toggleCol('castrado')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Castrado
             </label>
@@ -762,7 +761,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.vacunas}
                 onChange={() => toggleCol('vacunas')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Vacunas
             </label>
@@ -773,7 +772,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 type="checkbox"
                 checked={showCol.proxSeguimiento}
                 onChange={() => toggleCol('proxSeguimiento')}
-                className="mr-1 accent-green-700"
+                className="mr-1 accent-green-forest"
               />
               Próx. Seguimiento
             </label>
@@ -781,9 +780,9 @@ export default function SeguimientosPageContent(): React.ReactElement {
         </ul>
 
         {/* Table */}
-        <div className="w-full max-w-7xl overflow-x-auto bg-white rounded-xl shadow-sm">
+        <div className="w-full max-w-7xl overflow-x-auto bg-paper-light rounded-sticker shadow-sticker-sm">
           {filteredData.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+            <div className="flex flex-col items-center justify-center py-16 text-ink/60">
               <PetsIcon
                 size={64}
                 color="currentColor"
@@ -821,7 +820,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 )}
                 <col data-col="acciones" style={{ width: colWidths.acciones }} />
               </colgroup>
-              <thead className="bg-green-forest text-white">
+              <thead className="bg-green-forest text-paper-light">
                 <tr>
                   <th className="px-4 py-3 font-semibold relative">
                     <button
@@ -1029,10 +1028,10 @@ export default function SeguimientosPageContent(): React.ReactElement {
                   const isClosed = followup.followUpStatus === 'closed';
                   const sterilizedBadge =
                     followup.isSterilized === 'si'
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-green-forest/15 text-ink'
                       : followup.isSterilized === 'no'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-gray-100 text-gray-600';
+                        ? 'bg-signal/15 text-signal'
+                        : 'bg-paper text-ink/70';
                   const sterilizedLabel =
                     followup.isSterilized === 'si'
                       ? 'Sí'
@@ -1043,14 +1042,14 @@ export default function SeguimientosPageContent(): React.ReactElement {
                   return (
                     <tr
                       key={followup.animalId}
-                      className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${isClosed ? 'opacity-60' : ''} ${rowStyle}`}
+                      className={`border-b-2 border-ink/5 hover:bg-paper transition-colors ${isClosed ? 'opacity-60' : ''} ${rowStyle}`}
                     >
                       {/* Mascota */}
                       <td className="px-4 py-3">
                         <Link
                           href={`/plam-admin/animales/${followup.animalId}`}
                           prefetch={false}
-                          className="flex items-center gap-2 hover:text-green-700 transition-colors font-medium text-green-dark"
+                          className="flex items-center gap-2 hover:text-ink transition-colors font-medium text-ink"
                         >
                           {followup.animalImageUrl ? (
                             <img
@@ -1059,18 +1058,18 @@ export default function SeguimientosPageContent(): React.ReactElement {
                               className="w-8 h-8 rounded-full object-cover hidden sm:block"
                             />
                           ) : (
-                            <div className="w-8 h-8 rounded-full bg-green-forest flex items-center justify-center text-white text-xs hidden sm:flex">
+                            <div className="w-8 h-8 rounded-full bg-green-forest flex items-center justify-center text-paper-light text-xs hidden sm:flex">
                               <PetsIcon size={16} />
                             </div>
                           )}
                           <div className="max-w-24 truncate">
                             <span className="font-semibold">{followup.animalName}</span>
                             {followup.newName && (
-                              <span className="text-xs text-gray-500 block">
+                              <span className="text-xs text-ink/60 block">
                                 &ldquo;{followup.newName}&rdquo;
                               </span>
                             )}
-                            <span className="text-xs text-gray-400 block sm:hidden">
+                            <span className="text-xs text-ink/50 block sm:hidden">
                               {followup.contactName || 'Sin contacto'}
                             </span>
                           </div>
@@ -1084,12 +1083,12 @@ export default function SeguimientosPageContent(): React.ReactElement {
                             <Link
                               href={`/plam-admin/animales/${followup.animalId}`}
                               prefetch={false}
-                              className="text-sm text-gray-600 hover:text-green-700 hover:underline"
+                              className="text-sm text-ink/70 hover:text-ink hover:underline"
                             >
                               {followup.litterName}
                             </Link>
                           ) : (
-                            <span className="text-gray-400 text-sm">—</span>
+                            <span className="text-ink/50 text-sm">—</span>
                           )}
                         </td>
                       )}
@@ -1098,9 +1097,9 @@ export default function SeguimientosPageContent(): React.ReactElement {
                       {showCol.newName && (
                         <td className="px-4 py-3 hidden md:table-cell">
                           {followup.newName ? (
-                            <span className="font-medium text-gray-800">{followup.newName}</span>
+                            <span className="font-medium text-ink">{followup.newName}</span>
                           ) : (
-                            <span className="text-gray-400">—</span>
+                            <span className="text-ink/50">—</span>
                           )}
                         </td>
                       )}
@@ -1108,7 +1107,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                       {/* ID */}
                       {showCol.id && (
                         <td className="px-4 py-3 hidden sm:table-cell max-w-24 truncate">
-                          <code className="text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-500 font-mono ">
+                          <code className="text-xs bg-paper px-1.5 py-0.5 rounded-2xl text-ink/60 font-mono ">
                             {followup.animalId}
                           </code>
                         </td>
@@ -1118,7 +1117,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                       {showCol.adoptante && (
                         <td className="px-4 py-3 hidden md:table-cell">
                           <div className="flex flex-col gap-1">
-                            <span className="font-medium text-gray-800">
+                            <span className="font-medium text-ink">
                               {followup.contactName || '—'}
                             </span>
                             {followup.contacts && followup.contacts.length > 0
@@ -1137,7 +1136,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
 
                                   return (
                                     <div key={i} className="flex items-center gap-1">
-                                      <span className="text-[10px] text-gray-400 shrink-0 w-8">
+                                      <span className="text-[10px] text-ink/50 shrink-0 w-8">
                                         {c.label || (isPhone ? 'Cel.' : isEmail ? 'Email' : 'Otro')}
                                       </span>
                                       {href ? (
@@ -1145,7 +1144,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                                           href={href}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className={`text-xs hover:underline flex items-center gap-1 ${isPhone ? 'text-green-600' : 'text-blue-600'}`}
+                                          className={`text-xs hover:underline flex items-center gap-1 ${isPhone ? 'text-green-forest' : 'text-green-forest'}`}
                                           onClick={(e) => e.stopPropagation()}
                                         >
                                           {isPhone && <PhoneIcon size={10} />}
@@ -1153,7 +1152,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                                           <span className="truncate max-w-[120px]">{value}</span>
                                         </a>
                                       ) : (
-                                        <span className="text-xs text-gray-600 truncate max-w-[120px]">
+                                        <span className="text-xs text-ink/70 truncate max-w-[120px]">
                                           {value}
                                         </span>
                                       )}
@@ -1179,8 +1178,8 @@ export default function SeguimientosPageContent(): React.ReactElement {
                                         }}
                                         className={`shrink-0 transition-colors ${
                                           copiedId === `${followup.animalId}-${i}`
-                                            ? 'text-green-600'
-                                            : 'text-gray-400 hover:text-green-600'
+                                            ? 'text-green-forest'
+                                            : 'text-ink/50 hover:text-ink'
                                         }`}
                                         title="Copiar"
                                       >
@@ -1194,7 +1193,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                                   );
                                 })
                               : followup.contacts?.length !== 0 && (
-                                  <span className="text-xs text-gray-400">—</span>
+                                  <span className="text-xs text-ink/50">—</span>
                                 )}
                           </div>
                         </td>
@@ -1216,7 +1215,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
 
                       {/* Adopción */}
                       {showCol.adopcion && (
-                        <td className="px-4 py-3 hidden lg:table-cell text-gray-600">
+                        <td className="px-4 py-3 hidden lg:table-cell text-ink/70">
                           {followup.adoptionDate ? formatedDateOnly(followup.adoptionDate) : '—'}
                         </td>
                       )}
@@ -1236,11 +1235,11 @@ export default function SeguimientosPageContent(): React.ReactElement {
                       {showCol.vacunas && (
                         <td className="px-4 py-3 text-center hidden sm:table-cell">
                           {hasVaccines ? (
-                            <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-sun/25 text-ink">
                               Sí ({followup.vaccinations!.length})
                             </span>
                           ) : (
-                            <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                            <span className="inline-block px-2 py-1 rounded-full text-xs font-medium bg-paper text-ink/70">
                               No
                             </span>
                           )}
@@ -1252,18 +1251,18 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             {isClosed ? (
-                              <span className="text-sm font-medium text-gray-500">—</span>
+                              <span className="text-sm font-medium text-ink/60">—</span>
                             ) : (
                               <>
                                 <span
                                   className={`text-sm font-medium ${
                                     isPastDue
-                                      ? 'text-red-600'
+                                      ? 'text-signal'
                                       : isDueSoon
-                                        ? 'text-amber-600'
+                                        ? 'text-ink/70'
                                         : followup.nextFollowUpDate
-                                          ? 'text-green-700'
-                                          : 'text-gray-400'
+                                          ? 'text-green-forest'
+                                          : 'text-ink/50'
                                   }`}
                                 >
                                   {followup.nextFollowUpDate
@@ -1271,12 +1270,12 @@ export default function SeguimientosPageContent(): React.ReactElement {
                                     : 'Sin fecha'}
                                 </span>
                                 {isPastDue && (
-                                  <span className="text-xs bg-red-100 text-red-700 px-1.5 py-0.5 rounded">
+                                  <span className="text-xs bg-signal/15 text-signal px-1.5 py-0.5 rounded-2xl">
                                     Vencido
                                   </span>
                                 )}
                                 {isDueSoon && (
-                                  <span className="text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded">
+                                  <span className="text-xs bg-sun/25 text-ink/80 px-1.5 py-0.5 rounded-2xl">
                                     Pronto
                                   </span>
                                 )}
@@ -1292,7 +1291,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                           <button
                             onClick={() => openEventModalForAnimal(followup, 'sterilization')}
                             disabled={eventModalLoading}
-                            className="p-1 rounded hover:bg-pink-600 hover:text-white transition-colors text-pink-600"
+                            className="p-1 rounded-2xl hover:bg-signal hover:text-paper-light transition-colors text-signal"
                             title="Registrar esterilización"
                           >
                             <SterilizationIcon size={16} />
@@ -1300,7 +1299,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                           <button
                             onClick={() => openEventModalForAnimal(followup, 'vaccination')}
                             disabled={eventModalLoading}
-                            className="p-1 rounded hover:bg-purple-600 hover:text-white transition-colors text-purple-600"
+                            className="p-1 rounded-2xl hover:bg-ink hover:text-paper-light transition-colors text-ink"
                             title="Registrar vacunación"
                           >
                             <VaccinationIcon size={16} />
@@ -1308,7 +1307,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                           <button
                             onClick={() => openEventModalForAnimal(followup, 'followup')}
                             disabled={eventModalLoading}
-                            className="p-1 rounded hover:bg-blue-600 hover:text-white transition-colors text-blue-600"
+                            className="p-1 rounded-2xl hover:bg-ink/90 hover:text-paper-light transition-colors text-green-forest"
                             title="Registrar evento de seguimiento"
                           >
                             <CalendarIcon size={16} />
@@ -1316,7 +1315,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                           <Link
                             href={`/plam-admin/animales/${followup.animalId}`}
                             prefetch={false}
-                            className="p-1 rounded hover:bg-green-forest hover:text-white transition-colors"
+                            className="p-1 rounded-2xl hover:bg-green-forest hover:text-paper-light transition-colors"
                             title="Ver ficha completa"
                           >
                             <EyeIcon size={16} />
@@ -1325,10 +1324,10 @@ export default function SeguimientosPageContent(): React.ReactElement {
                             onClick={() =>
                               toggleFollowUpStatus(followup.animalId, followup.followUpStatus)
                             }
-                            className={`p-1 rounded transition-colors ${
+                            className={`p-1 rounded-2xl transition-colors ${
                               isClosed
-                                ? 'hover:bg-green-600 hover:text-white text-green-600'
-                                : 'hover:bg-gray-600 hover:text-white text-gray-500'
+                                ? 'hover:bg-green-dark hover:text-paper-light text-green-forest'
+                                : 'hover:bg-ink/60 hover:text-paper-light text-ink/60'
                             }`}
                             title={isClosed ? 'Reabrir seguimiento' : 'Cerrar seguimiento'}
                           >
@@ -1345,20 +1344,21 @@ export default function SeguimientosPageContent(): React.ReactElement {
         </div>
 
         {/* Legend */}
-        <div className="w-full max-w-7xl flex flex-wrap gap-4 text-xs text-gray-500 px-4">
+        <div className="w-full max-w-7xl flex flex-wrap gap-4 text-xs text-ink/60 px-4">
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-sm bg-red-50 border-l-4 border-red-500 inline-block" />{' '}
+            <span className="w-3 h-3 rounded-sm bg-signal/10 border-l-4 border-signal inline-block" />{' '}
             Vencido
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-sm bg-orange-50 border-l-4 border-amber-500 inline-block" />{' '}
+            <span className="w-3 h-3 rounded-sm bg-signal/10 border-l-4 border-signal inline-block" />{' '}
             Próximo (≤7 días)
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-sm bg-white inline-block border" /> Al día / Sin fecha
+            <span className="w-3 h-3 rounded-sm bg-paper-light inline-block border-2" /> Al día /
+            Sin fecha
           </span>
           <span className="flex items-center gap-1 opacity-60">
-            <span className="text-gray-400">Texto gris</span> = Cerrado
+            <span className="text-ink/50">Texto gris</span> = Cerrado
           </span>
         </div>
 

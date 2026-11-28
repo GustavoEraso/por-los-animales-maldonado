@@ -86,37 +86,33 @@ export default function ParentSelectorModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
-      <button
-        onClick={onClose}
-        className="absolute inset-0 bg-black/50"
-        aria-label="Cerrar modal"
-      />
-      <div className="relative bg-white rounded-xl shadow-2xl w-[95vw] max-w-4xl max-h-[85vh] flex flex-col z-10">
+      <button onClick={onClose} className="absolute inset-0 bg-ink/50" aria-label="Cerrar modal" />
+      <div className="relative bg-paper-light rounded-sticker shadow-2xl w-[95vw] max-w-4xl max-h-[85vh] flex flex-col z-10">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-xl font-bold text-green-dark">{label}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+        <div className="flex items-center justify-between p-4 border-b-2">
+          <h2 className="text-xl font-bold text-ink">{label}</h2>
+          <button onClick={onClose} className="text-ink/60 hover:text-ink">
             <XCircleIcon size={28} color="black" title="Cerrar" />
           </button>
         </div>
 
         {/* Search */}
-        <div className="p-4 border-b">
+        <div className="p-4 border-b-2">
           <input
             type="text"
             placeholder="Buscar por nombre..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full outline-2 bg-white outline-gray-200 rounded p-2"
+            className="w-full outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
           />
         </div>
 
         {/* Grid */}
         <div className="flex-1 overflow-y-auto p-4">
           {loading ? (
-            <p className="text-center text-gray-500 py-8">Cargando animales...</p>
+            <p className="text-center text-ink/60 py-8">Cargando animales...</p>
           ) : filteredAnimals.length === 0 ? (
-            <p className="text-center text-gray-500 py-8">No se encontraron animales</p>
+            <p className="text-center text-ink/60 py-8">No se encontraron animales</p>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
               {filteredAnimals.map((animal) => {
@@ -131,8 +127,10 @@ export default function ParentSelectorModal({
                     key={animal.id}
                     type="button"
                     onClick={() => handleSelect(animal.id)}
-                    className={`flex flex-col items-center rounded-xl overflow-hidden shadow cursor-pointer transition hover:scale-105 ${
-                      isSelected ? 'ring-4 ring-green-600 bg-green-50' : 'bg-paper hover:shadow-md'
+                    className={`flex flex-col items-center rounded-sticker overflow-hidden shadow cursor-pointer transition hover:scale-105 ${
+                      isSelected
+                        ? 'ring-4 ring-green-forest bg-green-forest/10'
+                        : 'bg-paper hover:shadow-sticker'
                     }`}
                   >
                     <div className="aspect-square w-full">
@@ -146,10 +144,10 @@ export default function ParentSelectorModal({
                     </div>
                     <div className="p-2 w-full text-center">
                       <p className="font-bold text-sm truncate">{animal.name}</p>
-                      <p className="text-xs text-gray-500">{animal.species}</p>
+                      <p className="text-xs text-ink/60">{animal.species}</p>
                     </div>
                     {isSelected && (
-                      <span className="bg-green-600 text-white text-xs px-2 py-0.5 mb-1 rounded">
+                      <span className="bg-green-forest text-paper-light text-xs px-2 py-0.5 mb-1 rounded-2xl">
                         Seleccionado
                       </span>
                     )}
@@ -162,14 +160,14 @@ export default function ParentSelectorModal({
 
         {/* Footer */}
         {selectedId && (
-          <div className="p-3 border-t flex justify-center">
+          <div className="p-3 border-t-2 flex justify-center">
             <button
               type="button"
               onClick={() => {
                 onSelect('');
                 onClose();
               }}
-              className="text-red-600 hover:text-red-700 font-semibold text-sm"
+              className="text-signal hover:text-signal font-semibold text-sm"
             >
               Quitar selección
             </button>

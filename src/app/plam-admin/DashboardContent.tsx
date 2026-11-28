@@ -16,13 +16,14 @@ import {
 import { getTransactionLabel } from '@/lib/constants/animalLabels';
 import { createTimestamp } from '@/lib/dateUtils';
 import SmartLink from '@/lib/SmartLink';
+import { getButtonClass } from '@/lib/uiStyles';
+import { CHART_COLORS } from '@/lib/chartColors';
+import { HeartIcon, PetsIcon } from '@/components/Icons';
 
 // ─── Preset configuration ────────────────────────────────
 const variantStyles = {
-  primary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border border-sun bg-gradient-to-b from-sun to-signal px-4 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
-  secondary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-sun bg-paper px-4 py-2 text-lg font-semibold text-signal shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
+  primary: getButtonClass('primary', 'min-h-10 px-4 py-2 text-sm'),
+  secondary: getButtonClass('secondary', 'min-h-10 px-4 py-2 text-sm'),
 } as const;
 
 /** Available time period preset keys */
@@ -260,91 +261,138 @@ export default function DashboardContent({
   }, []);
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold text-center mb-8 text-gray-800">
-          Dashboard - Por Los Animales Maldonado
-        </h1>
+    <div className="admin-page">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+        <header ref={selectorRef} className="admin-page-header opacity-0">
+          <div className="min-w-0">
+            <span className="admin-eyebrow">Panel</span>
+            <h1 className="admin-title mt-2">Dashboard</h1>
+            <p className="admin-subtitle">
+              Resumen de la actividad, las adopciones y los movimientos del refugio.
+            </p>
+          </div>
 
-        {/* Preset Period Filter */}
-        <div ref={selectorRef} className="bg-white rounded-3xl p-6 shadow-lg mb-6 opacity-0">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <h2 className="text-3xl font-bold text-gray-800">Período de Análisis</h2>
-            <div className="flex items-center gap-2 flex-wrap">
-              {PRESETS.map((preset) => (
-                <button
-                  key={preset.key}
-                  onClick={() => setActivePreset(preset.key)}
-                  className={
-                    activePreset === preset.key ? variantStyles.primary : variantStyles.secondary
-                  }
-                >
-                  {preset.label}
-                </button>
-              ))}
+          <div className="admin-toolbar w-full sm:w-auto">
+            <span className="px-1 text-[11px] font-extrabold uppercase tracking-wide text-ink/50">
+              Período
+            </span>
+            {PRESETS.map((preset) => (
+              <button
+                key={preset.key}
+                type="button"
+                onClick={() => setActivePreset(preset.key)}
+                aria-pressed={activePreset === preset.key}
+                className={
+                  activePreset === preset.key ? variantStyles.primary : variantStyles.secondary
+                }
+              >
+                {preset.label}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        <div ref={cardsRef} className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <article className="admin-panel flex items-start gap-4 p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-paper-light bg-green-dark text-paper-light shadow-sticker-sm">
+              <PetsIcon size={24} title="Animales" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/55">
+                Total animales
+              </p>
+              <p className="mt-1 font-display text-5xl font-extrabold leading-none text-ink">
+                {totalAnimals}
+              </p>
+              <p className="mt-2 text-xs font-semibold leading-snug text-ink/60">
+                En el período seleccionado
+              </p>
             </div>
-          </div>
+          </article>
+
+          <article className="admin-panel flex items-start gap-4 p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-paper-light bg-sun text-ink shadow-sticker-sm">
+              <HeartIcon size={24} title="Adoptados" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/55">
+                Adoptados
+              </p>
+              <p className="mt-1 font-display text-5xl font-extrabold leading-none text-ink">
+                {adoptedAnimals}
+              </p>
+              <p className="mt-2 text-xs font-semibold leading-snug text-ink/60">
+                Con familia en este período
+              </p>
+            </div>
+          </article>
+
+          <article className="admin-panel flex items-start gap-4 p-5">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-paper-light bg-green-forest text-paper-light shadow-sticker-sm">
+              <PetsIcon size={24} title="Disponibles" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/55">
+                Disponibles
+              </p>
+              <p className="mt-1 font-display text-5xl font-extrabold leading-none text-ink">
+                {availableAnimals}
+              </p>
+              <p className="mt-2 text-xs font-semibold leading-snug text-ink/60">
+                Buscando hogar actualmente
+              </p>
+            </div>
+          </article>
         </div>
 
-        {/* Statistics Cards */}
-        <div ref={cardsRef} className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-green-dark rounded-3xl p-6 pb-2 shadow-lg">
-            <h3 className="text-lg text-white mb-2">Total Animales</h3>
-            <p className="text-7xl text-white">{totalAnimals}</p>
-            <p className="text-sm text-paper mt-1">En el período seleccionado</p>
-          </div>
-          <div className="bg-sun rounded-3xl p-6 pb-2 shadow-lg">
-            <h3 className="text-lg text-green-dark mb-2">Adoptados</h3>
-            <p className="text-7xl text-green-dark">{adoptedAnimals}</p>
-            <p className="text-sm text-green-dark mt-1">Con familia en este período</p>
-          </div>
-          <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg">
-            <h3 className="text-lg text-white mb-2">Disponibles</h3>
-            <p className="text-7xl text-white">{availableAnimals}</p>
-            <p className="text-sm text-paper mt-1">Buscando hogar actualmente</p>
-          </div>
-        </div>
-
-        {/* Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          {/* Active Animals Chart */}
-          <div className="bg-white rounded-3xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">
-              Animales Activos
-              <span className="text-sm font-normal text-gray-500 ml-2">(Período seleccionado)</span>
-            </h2>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <section className="admin-panel p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-extrabold text-ink">Animales activos</h2>
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
+                Período seleccionado
+              </span>
+            </div>
             {chartData.activeAnimals.length > 0 ? (
-              <Chart type="line" data={chartData.activeAnimals} colors={['#dda15e']} />
+              <Chart type="line" data={chartData.activeAnimals} colors={[CHART_COLORS.sun]} />
             ) : (
-              <div className="flex items-center justify-center h-64 text-gray-500">
-                <p>No hay datos disponibles</p>
+              <div className="flex h-64 items-center justify-center rounded-sticker border-2 border-dashed border-ink/15 bg-paper text-sm font-semibold text-ink/55">
+                No hay datos disponibles
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Transactions by User Chart */}
-          <div className="bg-white rounded-3xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">
-              Transacciones por Usuario
-              <span className="text-sm font-normal text-gray-500 ml-2">(Período seleccionado)</span>
-            </h2>
+          <section className="admin-panel p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-extrabold text-ink">
+                Transacciones por usuario
+              </h2>
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
+                Período seleccionado
+              </span>
+            </div>
             {chartData.transactionsByUser.length > 0 ? (
               <Chart
                 type="pie"
                 data={chartData.transactionsByUser}
-                colors={['#bc6c25', '#606c38', '#dda15e']}
+                colors={[CHART_COLORS.signal, CHART_COLORS.greenForest, CHART_COLORS.sun]}
               />
             ) : (
-              <div className="flex items-center justify-center h-64 text-gray-500">
-                <p>No hay datos disponibles</p>
+              <div className="flex h-64 items-center justify-center rounded-sticker border-2 border-dashed border-ink/15 bg-paper text-sm font-semibold text-ink/55">
+                No hay datos disponibles
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Latest Events */}
-          <div className="bg-white rounded-3xl p-6 shadow-lg row-span-2">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">Últimos eventos</h2>
-            <section className="max-h-[800px] overflow-y-auto">
+          <section className="admin-panel row-span-2 p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-extrabold text-ink">Últimos eventos</h2>
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
+                Actividad reciente
+              </span>
+            </div>
+
+            <div className="flex max-h-[760px] flex-col gap-3 overflow-y-auto pr-1">
               {initialAnalytics && initialAnalytics.recentTransactions.length > 0 ? (
                 initialAnalytics.recentTransactions.slice(0, 5).map((tx) => {
                   const user = initialUsers.find((u) => u.id === tx.modifiedBy);
@@ -357,92 +405,121 @@ export default function DashboardContent({
                     minute: '2-digit',
                     second: '2-digit',
                   });
+
                   return (
-                    <div
+                    <article
                       key={tx.transactionId}
-                      className="border-b border-gray-200 py-3 last:border-0 flex flex-col sm:flex-row sm:justify-between w-full"
+                      className="rounded-2xl border-2 border-ink/10 bg-paper p-3"
                     >
-                      <div className="w-full flex flex-col gap-2 items-center">
-                        <div className="flex gap-2 items-center justify-between w-full">
-                          <div className="flex flex-col sm:flex-row gap-2 items-center">
-                            <img
-                              src={tx.img?.imgUrl || '/logo300.webp'}
-                              alt={tx.img?.imgAlt || 'Imagen del animal'}
-                              className="w-16 h-16 rounded-full object-cover object-center"
-                            />
-                            <p className="font-semibold text-2xl text-gray-800">{tx.name}</p>
+                      <div className="flex items-start gap-3">
+                        <img
+                          src={tx.img?.imgUrl || '/logo300.webp'}
+                          alt={tx.img?.imgAlt || 'Imagen del animal'}
+                          className="h-14 w-14 shrink-0 rounded-full border-2 border-paper-light object-cover object-center shadow-sticker-sm"
+                        />
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-display text-lg font-extrabold leading-tight text-ink">
+                              {tx.name}
+                            </p>
+                            {tx.transactionType && (
+                              <span className="admin-badge bg-sun text-ink">
+                                {getTransactionLabel(tx.transactionType)}
+                              </span>
+                            )}
+                            {tx.isExternal && (
+                              <span className="admin-badge bg-ink text-paper-light">
+                                Caso externo
+                              </span>
+                            )}
                           </div>
-                          {tx.transactionType && (
-                            <p className="text-sm px-3 py-1 bg-sun text-white rounded-3xl">
-                              {getTransactionLabel(tx.transactionType)}
-                            </p>
+
+                          <p className="mt-1 text-xs font-semibold text-ink/60">
+                            {date} hs · {user?.name ?? tx.modifiedBy.split('@')[0]}
+                          </p>
+
+                          {!tx.isExternal && (
+                            <SmartLink
+                              href={`/plam-admin/animales/${tx.id}#linea-del-tiempo`}
+                              prefetch={false}
+                              variant="secondary"
+                              className="mt-2 min-h-9 px-3 py-1.5 text-xs"
+                            >
+                              Ver detalle
+                              <span aria-hidden="true">→</span>
+                            </SmartLink>
                           )}
-                          {tx.isExternal && (
-                            <p className="text-sm px-3 py-1 bg-gray-700 text-white rounded-3xl">
-                              Caso externo
-                            </p>
-                          )}
-                          <span className="font-normal text-sm text-sun text-center text-balance">
-                            Modificado por {user?.name ?? tx.modifiedBy.split('@')[0]}
-                          </span>
                         </div>
-                        <p className="text-sm text-gray-600 text-center">{date} hs</p>
-                        {!tx.isExternal && (
-                          <SmartLink
-                            href={`/plam-admin/animales/${tx.id}#linea-del-tiempo`}
-                            prefetch={false}
-                            variant="primary"
-                          >
-                            Ver Detalles
-                          </SmartLink>
-                        )}
                       </div>
-                    </div>
+                    </article>
                   );
                 })
               ) : (
-                <div className="flex items-center justify-center h-64 text-gray-500">
-                  <p>No hay datos disponibles</p>
+                <div className="flex h-64 items-center justify-center rounded-sticker border-2 border-dashed border-ink/15 bg-paper text-sm font-semibold text-ink/55">
+                  No hay datos disponibles
                 </div>
               )}
-            </section>
-            <div className="flex items-center justify-center w-full mt-4">
-              <SmartLink href="/plam-admin/animales/linea-tiempo" variant="primary">
+            </div>
+
+            <div className="mt-4 flex justify-center">
+              <SmartLink
+                href="/plam-admin/animales/linea-tiempo"
+                variant="primary"
+                className="min-h-10 px-4 py-2 text-sm"
+              >
                 Ver todos los eventos
+                <span aria-hidden="true">→</span>
               </SmartLink>
             </div>
-          </div>
+          </section>
 
-          {/* Animal Status Chart */}
-          <div className="bg-white rounded-3xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">Estado de Animales</h2>
+          <section className="admin-panel p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-extrabold text-ink">Estado de animales</h2>
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
+                Estado actual
+              </span>
+            </div>
             {chartData.status.length > 0 ? (
               <Chart
                 type="pie"
                 data={chartData.status}
-                colors={['#606c38', '#dda15e', '#bc6c25', '#283618']}
+                colors={[
+                  CHART_COLORS.greenForest,
+                  CHART_COLORS.sun,
+                  CHART_COLORS.signal,
+                  CHART_COLORS.greenDark,
+                ]}
               />
             ) : (
-              <div className="flex items-center justify-center h-64 text-gray-500">
-                <p>No hay datos disponibles</p>
+              <div className="flex h-64 items-center justify-center rounded-sticker border-2 border-dashed border-ink/15 bg-paper text-sm font-semibold text-ink/55">
+                No hay datos disponibles
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Animals In/Out Chart */}
-          <div className="bg-white rounded-3xl p-6 shadow-lg">
-            <h2 className="text-xl font-semibold mb-4 text-gray-800">
-              Nuevos Ingresos vs Adopciones
-              <span className="text-sm font-normal text-gray-500 ml-2">(Período seleccionado)</span>
-            </h2>
+          <section className="admin-panel p-5">
+            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-display text-xl font-extrabold text-ink">
+                Nuevos ingresos vs adopciones
+              </h2>
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
+                Período seleccionado
+              </span>
+            </div>
             {chartData.animalsInOut.length > 0 ? (
-              <Chart type="line" data={chartData.animalsInOut} colors={['#bc6c25', '#606c38']} />
+              <Chart
+                type="line"
+                data={chartData.animalsInOut}
+                colors={[CHART_COLORS.signal, CHART_COLORS.greenForest]}
+              />
             ) : (
-              <div className="flex items-center justify-center h-64 text-gray-500">
-                <p>No hay datos disponibles</p>
+              <div className="flex h-64 items-center justify-center rounded-sticker border-2 border-dashed border-ink/15 bg-paper text-sm font-semibold text-ink/55">
+                No hay datos disponibles
               </div>
             )}
-          </div>
+          </section>
         </div>
       </div>
     </div>

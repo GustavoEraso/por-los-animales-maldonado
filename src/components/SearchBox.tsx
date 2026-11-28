@@ -350,7 +350,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                 {/* Species */}
                 <div>
                   <div className="flex items-center gap-1 mb-2">
-                    <label className="block text-sm font-medium text-gray-700">Especie</label>
+                    <label className="admin-label">Especie</label>
                     <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                       {especies.length === 0
                         ? '(Todos)'
@@ -382,7 +382,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                 {/* Size */}
                 <div>
                   <div className="flex items-center gap-1 mb-2">
-                    <label className="block text-sm font-medium text-gray-700">Tamaño</label>
+                    <label className="admin-label">Tamaño</label>
                     <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                       {tamanos.length === 0
                         ? '(Todos)'
@@ -423,7 +423,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                 {/* Gender */}
                 <div>
                   <div className="flex items-center gap-1 mb-2">
-                    <label className="block text-sm font-medium text-gray-700">Género</label>
+                    <label className="admin-label">Género</label>
                     <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                       {generos.length === 0
                         ? '(Todos)'
@@ -455,7 +455,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                 {/* Life stage */}
                 <div>
                   <div className="flex items-center gap-1 mb-2">
-                    <label className="block text-sm font-medium text-gray-700">Etapa de vida</label>
+                    <label className="admin-label">Etapa de vida</label>
                     <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                       {etapasVida.length === 0
                         ? '(Todos)'
@@ -496,7 +496,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                 {dashboardMode && (
                   <div>
                     <div className="flex items-center gap-1 mb-2">
-                      <label className="block text-sm font-medium text-gray-700">Estado</label>
+                      <label className="admin-label">Estado</label>
                       <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                         {estados.length === 0
                           ? '(Todos)'
@@ -644,9 +644,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   {/* Compatible with Dogs */}
                   <div>
                     <div className="flex items-center gap-1 mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Compatible con perros
-                      </label>
+                      <label className="admin-label">Compatible con perros</label>
                       <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                         {compatibleConPerros.length === 0
                           ? '(Todos)'
@@ -693,9 +691,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   {/* Compatible with Cats */}
                   <div>
                     <div className="flex items-center gap-1 mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Compatible con gatos
-                      </label>
+                      <label className="admin-label">Compatible con gatos</label>
                       <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                         {compatibleConGatos.length === 0
                           ? '(Todos)'
@@ -742,9 +738,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   {/* Compatible with Kids */}
                   <div>
                     <div className="flex items-center gap-1 mb-2">
-                      <label className="block text-sm font-medium text-gray-700">
-                        Compatible con niños
-                      </label>
+                      <label className="admin-label">Compatible con niños</label>
                       <span className="text-[10px] font-bold uppercase tracking-wide text-ink/50">
                         {compatibleConNinos.length === 0
                           ? '(Todos)'

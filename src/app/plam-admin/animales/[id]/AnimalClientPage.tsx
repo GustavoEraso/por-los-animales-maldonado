@@ -484,7 +484,7 @@ export default function AnimalClientPage({
 
   if (!animal?.id || !privateInfo?.id) {
     return (
-      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-paper-light">
         <Hero title="cargando" />
         <section className="flex flex-col gap-4 px-9 py-4 max-w-7xl">
           <h1>cargando...</h1>
@@ -523,7 +523,7 @@ export default function AnimalClientPage({
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <div className="flex flex-col items-center pb-6 gap-8 w-full min-h-screen bg-white">
+      <div className="flex flex-col items-center pb-6 gap-8 w-full min-h-screen bg-paper-light">
         <ReturnButton />
         <Hero
           imgURL={bannerImg.imgUrl}
@@ -560,15 +560,15 @@ export default function AnimalClientPage({
         {isDeleted && (
           <section className="flex flex-col sm:flex-row gap-4 px-9 py-4 w-full max-w-7xl items-center justify-center">
             <Modal
-              buttonStyles="bg-signal text-white text-3xl px-4 py-2 rounded hover:bg-sun transition duration-300"
+              buttonStyles="bg-signal text-paper-light text-3xl px-4 py-2 rounded-full hover:bg-sun hover:text-ink transition duration-300"
               buttonText="Restaurar"
             >
-              <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center text-black">
+              <section className="flex flex-col items-center justify-around bg-paper-light w-full min-h-full p-4 gap-1 text-center text-ink">
                 <h2 className="text-2xl font-bold">¿Estás seguro de que quieres restaurar?</h2>
-                <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
+                <article className="grid grid-rows-[1fr_auto] rounded-sticker overflow-hidden shadow-sticker-lg bg-paper w-3/5 h-auto">
                   <div className="aspect-square">
                     <Image
-                      className="w-full h-full object-cover bg-white"
+                      className="w-full h-full object-cover bg-paper-light"
                       src={animal.images?.[0]?.imgUrl ?? '/logo300.webp'}
                       alt={animal.images?.[0]?.imgAlt ?? animal.name}
                       width={300}
@@ -584,7 +584,7 @@ export default function AnimalClientPage({
                     </span>
                     <button
                       onClick={() => handleRestore(animal.id)}
-                      className="bg-green-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300"
+                      className="bg-green-forest text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300"
                     >
                       Sí, Restaurar
                     </button>
@@ -593,17 +593,17 @@ export default function AnimalClientPage({
               </section>
             </Modal>
             <Modal
-              buttonStyles="bg-red-600 text-white text-3xl px-4 py-2 hover:bg-red-700 text-white rounded transition duration-300"
+              buttonStyles="bg-signal text-paper-light text-3xl px-4 py-2 hover:bg-signal/80 text-paper-light rounded-2xl transition duration-300"
               buttonText="Eliminar definitivamente"
             >
-              <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center text-black">
+              <section className="flex flex-col items-center justify-around bg-paper-light w-full min-h-full p-4 gap-1 text-center text-ink">
                 <h2 className="text-2xl font-bold">
                   ¿Estás seguro de que quieres eliminar definitivamente este animal?
                 </h2>
-                <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
+                <article className="grid grid-rows-[1fr_auto] rounded-sticker overflow-hidden shadow-sticker-lg bg-paper w-3/5 h-auto">
                   <div className="aspect-square">
                     <Image
-                      className="w-full h-full object-cover bg-white"
+                      className="w-full h-full object-cover bg-paper-light"
                       src={animal.images?.[0]?.imgUrl ?? '/logo300.webp'}
                       alt={animal.images?.[0]?.imgAlt ?? animal.name}
                       width={300}
@@ -619,7 +619,7 @@ export default function AnimalClientPage({
                     </span>
                     <button
                       onClick={() => handleHardDeleteSingleAnimal({ animal })}
-                      className="bg-red-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300"
+                      className="bg-signal text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-signal/80 transition duration-300"
                     >
                       Eliminar definitivamente
                     </button>
@@ -646,9 +646,9 @@ export default function AnimalClientPage({
               <section className="flex flex-col sm:flex-row gap-4 px-9 py-4 w-full max-w-7xl items-center justify-center">
                 {/* Visible Toggle */}
                 {!isCaseClosed && (
-                  <div className="flex items-center gap-3 bg-paper px-4 py-3 rounded-lg shadow-sm">
-                    <EyeIcon size={20} className="text-green-dark" />
-                    <span className="text-sm font-semibold text-green-dark">Visible:</span>
+                  <div className="flex items-center gap-3 bg-paper px-4 py-3 rounded-2xl shadow-sticker-sm">
+                    <EyeIcon size={20} className="text-ink" />
+                    <span className="text-sm font-semibold text-ink">Visible:</span>
                     <label className="flex items-center cursor-pointer" title="Cambiar visibilidad">
                       <input
                         type="checkbox"
@@ -656,16 +656,16 @@ export default function AnimalClientPage({
                         className="sr-only peer"
                         checked={animal.isVisible}
                       />
-                      <div className="relative w-9 h-5 bg-gray-200 rounded-full peer peer-focus:ring-2 peer-focus:ring-blue-300 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600" />
+                      <div className="relative w-9 h-5 bg-ink/10 rounded-full peer peer-focus:ring-2 peer-focus:ring-green-forest peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-paper-light after:border-ink/20 after:border-2 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-forest" />
                     </label>
                   </div>
                 )}
 
                 {/* Available Toggle */}
                 {!isCaseClosed && (
-                  <div className="flex items-center gap-3 bg-paper px-4 py-3 rounded-lg shadow-sm">
-                    <CheckIcon size={20} className="text-green-dark" />
-                    <span className="text-sm font-semibold text-green-dark">Disponible:</span>
+                  <div className="flex items-center gap-3 bg-paper px-4 py-3 rounded-2xl shadow-sticker-sm">
+                    <CheckIcon size={20} className="text-ink" />
+                    <span className="text-sm font-semibold text-ink">Disponible:</span>
                     <label
                       className="flex items-center cursor-pointer"
                       title="Cambiar disponibilidad"
@@ -676,7 +676,7 @@ export default function AnimalClientPage({
                         className="sr-only peer"
                         checked={animal.isAvailable}
                       />
-                      <div className="relative w-9 h-5 bg-gray-200 rounded-full peer peer-focus:ring-2 peer-focus:ring-blue-300 peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600" />
+                      <div className="relative w-9 h-5 bg-ink/10 rounded-full peer peer-focus:ring-2 peer-focus:ring-green-forest peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-paper-light after:border-ink/20 after:border-2 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-forest" />
                     </label>
                   </div>
                 )}
@@ -684,14 +684,14 @@ export default function AnimalClientPage({
                 <Link
                   href={`/plam-admin/animales/editar/${animal.id}`}
                   prefetch={false}
-                  className="bg-signal text-white text-3xl px-4 py-2 rounded hover:bg-sun transition duration-300 flex items-center gap-2"
+                  className="bg-signal text-paper-light text-3xl px-4 py-2 rounded-full hover:bg-sun hover:text-ink transition duration-300 flex items-center gap-2"
                 >
                   <EditIcon size={24} />
                   Editar
                 </Link>
 
                 <Modal
-                  buttonStyles=" bg-red-600 text-white text-3xl px-4 py-2 hover:bg-red-700 text-white rounded  transition duration-300"
+                  buttonStyles=" bg-signal text-paper-light text-3xl px-4 py-2 hover:bg-signal/80 text-paper-light rounded-2xl  transition duration-300"
                   buttonText={
                     <div className="flex flex-row gap-2 justify-center items-center">
                       <TrashIcon size={24} />
@@ -699,14 +699,14 @@ export default function AnimalClientPage({
                     </div>
                   }
                 >
-                  <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center">
+                  <section className="flex flex-col items-center justify-around bg-paper-light w-full min-h-full p-4 gap-1 text-center">
                     <h2 className="text-2xl font-bold">
                       ¿Estás seguro de que quieres enviarlo a la papelera de reciclaje?
                     </h2>
-                    <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
+                    <article className="grid grid-rows-[1fr_auto] rounded-sticker overflow-hidden shadow-sticker-lg bg-paper w-3/5 h-auto">
                       <div className="aspect-square">
                         <Image
-                          className="w-full h-full object-cover bg-white"
+                          className="w-full h-full object-cover bg-paper-light"
                           src={animal.images?.[0]?.imgUrl ?? '/logo300.webp'}
                           alt={animal.images?.[0]?.imgAlt ?? animal.name}
                           width={300}
@@ -722,7 +722,7 @@ export default function AnimalClientPage({
                         </span>
                         <button
                           onClick={() => handleDelete(animal.id)}
-                          className="bg-red-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300"
+                          className="bg-signal text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-signal/80 transition duration-300"
                         >
                           Eliminar
                         </button>

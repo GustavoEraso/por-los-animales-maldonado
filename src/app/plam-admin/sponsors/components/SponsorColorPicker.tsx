@@ -30,7 +30,7 @@ export default function SponsorColorPicker({
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs font-semibold text-gray-700">{label}</span>
+      <span className="text-xs font-semibold text-ink/80">{label}</span>
       <div className="flex flex-wrap gap-1.5">
         {SPONSOR_HIGHLIGHT_OPTIONS.map((option) => {
           const isSelected = selectedTone === option.value;
@@ -42,14 +42,14 @@ export default function SponsorColorPicker({
               onClick={() => onChange(option.value)}
               aria-pressed={isSelected}
               title={option.label}
-              className={`flex items-center gap-1.5 rounded-full border px-2 py-1 text-xs font-medium transition-colors ${
+              className={`flex items-center gap-1.5 rounded-full border-2 px-2 py-1 text-xs font-medium transition-colors ${
                 isSelected
-                  ? 'border-green-forest bg-green-forest/10 text-green-dark'
-                  : 'border-gray-200 bg-white text-gray-500 hover:bg-gray-100'
+                  ? 'border-green-forest bg-green-forest/10 text-ink'
+                  : 'border-ink/10 bg-paper-light text-ink/60 hover:bg-paper'
               }`}
             >
               <span
-                className={`h-3.5 w-3.5 rounded-full border border-gray-200 ${option.swatchClass}`}
+                className={`h-3.5 w-3.5 rounded-full border-2 border-ink/10 ${option.swatchClass}`}
               />
               {option.label}
             </button>

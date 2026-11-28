@@ -58,7 +58,7 @@ export default function AnimalParentsSection({
 
   return (
     <section className="flex flex-col items-center gap-4 px-9 py-4 w-full max-w-7xl">
-      <h3 className="text-xl font-bold text-green-dark">Padres</h3>
+      <h3 className="text-xl font-bold text-ink">Padres</h3>
       <div className="flex flex-wrap gap-4 justify-center">
         {animal.motherId && <ParentCard parent={mother} role="Madre" parentId={animal.motherId} />}
         {animal.fatherId && <ParentCard parent={father} role="Padre" parentId={animal.fatherId} />}
@@ -78,9 +78,9 @@ function ParentCard({
 }): React.ReactElement {
   if (!parent) {
     return (
-      <div className="flex flex-col items-center gap-1 bg-gray-100 rounded-lg p-3 w-36">
-        <span className="text-xs font-semibold text-gray-500">{role}</span>
-        <p className="text-sm text-gray-400">Cargando...</p>
+      <div className="flex flex-col items-center gap-1 bg-paper rounded-2xl p-3 w-36">
+        <span className="text-xs font-semibold text-ink/60">{role}</span>
+        <p className="text-sm text-ink/50">Cargando...</p>
       </div>
     );
   }
@@ -91,15 +91,15 @@ function ParentCard({
     <Link
       href={`/plam-admin/animales/${parentId}`}
       prefetch={false}
-      className="flex flex-col items-center gap-1 bg-paper rounded-lg p-3 shadow hover:shadow-md transition w-36"
+      className="flex flex-col items-center gap-1 bg-paper rounded-2xl p-3 shadow hover:shadow-sticker transition w-36"
     >
-      <span className="text-xs font-semibold text-gray-600">{role}</span>
+      <span className="text-xs font-semibold text-ink/70">{role}</span>
       <Image
         src={img.imgUrl}
         alt={img.imgAlt}
         width={80}
         height={80}
-        className="w-20 h-20 object-cover rounded-lg"
+        className="w-20 h-20 object-cover rounded-2xl"
       />
       <p className="font-bold text-sm text-center truncate w-full">{parent.name}</p>
     </Link>

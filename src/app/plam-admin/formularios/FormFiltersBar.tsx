@@ -18,7 +18,7 @@ interface FormFiltersBarProps {
 }
 
 const SELECT_CLASSES =
-  'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent';
+  'w-full px-3 py-2 text-sm border-2 border-ink/15 rounded-2xl bg-paper-light focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent';
 
 const BOOLEAN_OPTIONS: { value: BooleanFilter; label: string }[] = [
   { value: 'todos', label: 'Todos' },
@@ -33,7 +33,7 @@ const STATUS_OPTIONS: { value: GoogleFormStatus; label: string }[] = [
   { value: 'rejected', label: 'Rechazado' },
 ];
 
-const SECTION_TITLE_CLASSES = 'text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2';
+const SECTION_TITLE_CLASSES = 'text-xs font-semibold uppercase tracking-wide text-ink/60 mb-2';
 /**
  * Filter bar for the adoption forms CRM.
  * Provides a free-text search (name, pet, phone, address...) plus optional
@@ -69,11 +69,11 @@ export default function FormFiltersBar({
   const showReset = hasActiveFilters(filters) || filters.search.trim().length > 0;
 
   return (
-    <div className="border border-gray-200 rounded-xl bg-paper p-4 flex flex-col gap-4">
+    <div className="border-2 border-ink/10 rounded-sticker bg-paper p-4 flex flex-col gap-4">
       <div className="flex items-center gap-2">
-        <h2 className="text-sm font-semibold text-green-dark">Filtros</h2>
+        <h2 className="text-sm font-semibold text-ink">Filtros</h2>
         {typeof resultCount === 'number' && showReset && (
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-ink/60">
             {resultCount} {resultCount === 1 ? 'resultado' : 'resultados'}
           </span>
         )}
@@ -83,7 +83,7 @@ export default function FormFiltersBar({
       <div>
         <h3 className={SECTION_TITLE_CLASSES}>Búsqueda</h3>
         <div className="relative">
-          <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-gray-400">
+          <span className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-ink/50">
             <svg
               className="w-4 h-4"
               fill="none"
@@ -119,10 +119,10 @@ export default function FormFiltersBar({
             return (
               <label
                 key={opt.value}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-sm font-medium cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 text-sm font-medium cursor-pointer transition-colors ${
                   checked
-                    ? 'bg-green-forest text-white border-transparent'
-                    : 'bg-white text-gray-600 border-gray-300 hover:border-green-400'
+                    ? 'bg-green-forest text-paper-light border-transparent'
+                    : 'bg-paper-light text-ink/70 border-ink/15 hover:border-green-forest'
                 }`}
               >
                 <input
@@ -137,9 +137,7 @@ export default function FormFiltersBar({
           })}
         </div>
         {filters.statuses.length === 0 && (
-          <p className="text-xs text-gray-400 mt-1">
-            Sin seleccionar: se muestran todos los estados
-          </p>
+          <p className="text-xs text-ink/50 mt-1">Sin seleccionar: se muestran todos los estados</p>
         )}
       </div>
 
@@ -148,10 +146,7 @@ export default function FormFiltersBar({
         <h3 className={SECTION_TITLE_CLASSES}>Características del postulante</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div>
-            <label
-              htmlFor="filter-species"
-              className="block text-xs font-medium text-gray-600 mb-1"
-            >
+            <label htmlFor="filter-species" className="admin-label mb-1">
               Especie solicitada
             </label>
             <select
@@ -168,7 +163,7 @@ export default function FormFiltersBar({
           </div>
 
           <div>
-            <label htmlFor="filter-size" className="block text-xs font-medium text-gray-600 mb-1">
+            <label htmlFor="filter-size" className="admin-label mb-1">
               Tamaño solicitado
             </label>
             <select
@@ -186,10 +181,7 @@ export default function FormFiltersBar({
           </div>
 
           <div>
-            <label
-              htmlFor="filter-has-kids"
-              className="block text-xs font-medium text-gray-600 mb-1"
-            >
+            <label htmlFor="filter-has-kids" className="admin-label mb-1">
               Tiene niños
             </label>
             <select
@@ -207,10 +199,7 @@ export default function FormFiltersBar({
           </div>
 
           <div>
-            <label
-              htmlFor="filter-has-dogs"
-              className="block text-xs font-medium text-gray-600 mb-1"
-            >
+            <label htmlFor="filter-has-dogs" className="admin-label mb-1">
               Tiene perros
             </label>
             <select
@@ -228,10 +217,7 @@ export default function FormFiltersBar({
           </div>
 
           <div>
-            <label
-              htmlFor="filter-has-cats"
-              className="block text-xs font-medium text-gray-600 mb-1"
-            >
+            <label htmlFor="filter-has-cats" className="admin-label mb-1">
               Tiene gatos
             </label>
             <select
@@ -249,10 +235,7 @@ export default function FormFiltersBar({
           </div>
 
           <div>
-            <label
-              htmlFor="filter-has-yard"
-              className="block text-xs font-medium text-gray-600 mb-1"
-            >
+            <label htmlFor="filter-has-yard" className="admin-label mb-1">
               Tiene patio
             </label>
             <select
@@ -276,12 +259,12 @@ export default function FormFiltersBar({
         <h3 className={SECTION_TITLE_CLASSES}>Evaluación</h3>
         <div className="max-w-md">
           <div className="flex items-center justify-between mb-1">
-            <label htmlFor="filter-min-score" className="text-xs font-medium text-gray-600">
+            <label htmlFor="filter-min-score" className="admin-label">
               Score mínimo
             </label>
             <span
               className={`text-xs font-semibold ${
-                filters.minScore > 0 ? 'text-green-forest' : 'text-gray-400'
+                filters.minScore > 0 ? 'text-green-forest' : 'text-ink/50'
               }`}
             >
               {filters.minScore === 0 ? 'Sin mínimo' : `${filters.minScore}+`}
@@ -302,7 +285,7 @@ export default function FormFiltersBar({
             {filters.minScore > 0 && (
               <button
                 onClick={() => update('minScore', 0)}
-                className="shrink-0 text-xs font-medium text-red-600 hover:text-red-800 underline"
+                className="shrink-0 text-xs font-medium text-signal hover:text-signal underline"
                 aria-label="Quitar filtro de score mínimo"
               >
                 Quitar
@@ -316,7 +299,7 @@ export default function FormFiltersBar({
         <div>
           <button
             onClick={onReset}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-signal bg-signal/10 border-2 border-signal/20 rounded-2xl hover:bg-signal/15 transition-colors"
           >
             <XIcon size="sm" />
             Limpiar filtros

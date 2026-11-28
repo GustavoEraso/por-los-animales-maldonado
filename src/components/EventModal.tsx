@@ -679,7 +679,7 @@ export default function EventModal({
       buttonStyles={
         hideTriggerButton
           ? 'hidden'
-          : 'bg-blue-600 text-white text-3xl px-4 py-2 rounded hover:bg-blue-700 transition duration-300'
+          : 'bg-ink text-paper-light text-3xl px-4 py-2 rounded-2xl hover:bg-ink/90 transition duration-300'
       }
       buttonText={
         <div className="flex flex-row gap-2 justify-center items-center">
@@ -693,38 +693,38 @@ export default function EventModal({
       <section className="flex flex-col items-center justify-start bg-paper w-full h-full p-6 gap-4 text-left overflow-y-auto">
         {showManagerView ? (
           <>
-            <h2 className="font-extrabold text-4xl sm:text-5xl text-green-dark text-center">
+            <h2 className="font-extrabold text-4xl sm:text-5xl text-ink text-center">
               Responsable del seguimiento
             </h2>
             <div className="w-full max-w-2xl space-y-4">
-              <p className="text-sm text-gray-500 text-center">
+              <p className="text-sm text-ink/60 text-center">
                 {animal.name} —{' '}
                 {currentManagers.length === 0
                   ? 'Sin responsable asignado'
                   : `Actualmente: ${currentManagers.map((e) => getUserName(e)).join(', ')}`}
               </p>
-              <div className="border-2 border-green-dark bg-white rounded-lg shadow-lg max-h-60 overflow-y-auto">
+              <div className="border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-60 overflow-y-auto">
                 {filteredUsers.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-4">
+                  <p className="text-sm text-ink/50 text-center py-4">
                     No hay usuarios disponibles
                   </p>
                 ) : (
                   filteredUsers.map((user) => (
                     <label
                       key={user.id}
-                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-green-50 cursor-pointer border-b border-gray-100"
+                      className="flex items-center gap-3 px-4 py-3.5 hover:bg-green-forest/10 cursor-pointer border-b-2 border-ink/5"
                     >
                       <input
                         type="checkbox"
                         checked={selectedFollowUpManagers.includes(user.id)}
                         onChange={() => toggleManager(user.id)}
-                        className="accent-green-700"
+                        className="accent-green-forest"
                       />
                       <div className="flex-1 min-w-0">
-                        <span className="block text-base font-medium text-gray-900 truncate">
+                        <span className="block text-base font-medium text-ink truncate">
                           {user.name}
                         </span>
-                        <span className="block text-sm text-gray-500 truncate">{user.id}</span>
+                        <span className="block text-sm text-ink/60 truncate">{user.id}</span>
                       </div>
                     </label>
                   ))
@@ -735,13 +735,13 @@ export default function EventModal({
                   {selectedFollowUpManagers.map((email) => (
                     <span
                       key={email}
-                      className="inline-flex items-center gap-1 bg-green-100 text-green-800 text-sm px-3 py-1.5 rounded-lg"
+                      className="inline-flex items-center gap-1 bg-green-forest/15 text-ink text-sm px-3 py-1.5 rounded-2xl"
                     >
                       {getUserName(email)}
                       <button
                         type="button"
                         onClick={() => toggleManager(email)}
-                        className="text-green-600 hover:text-red-600 font-bold text-lg leading-none"
+                        className="text-green-forest hover:text-signal font-bold text-lg leading-none"
                       >
                         ×
                       </button>
@@ -753,14 +753,14 @@ export default function EventModal({
                 <button
                   type="button"
                   onClick={handleSaveFollowUpManager}
-                  className="flex-1 bg-green-dark text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                  className="flex-1 bg-green-dark text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition-colors"
                 >
                   Guardar
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowManagerView(false)}
-                  className="px-4 py-2 border-2 border-green-dark text-green-dark rounded-lg hover:bg-green-50 transition-colors"
+                  className="px-4 py-2 border-2 border-green-dark text-ink rounded-2xl hover:bg-green-forest/10 transition-colors"
                 >
                   Volver
                 </button>
@@ -769,26 +769,26 @@ export default function EventModal({
           </>
         ) : (
           <>
-            <h2 className="font-extrabold text-4xl sm:text-5xl text-green-dark text-center">
+            <h2 className="font-extrabold text-4xl sm:text-5xl text-ink text-center">
               Registrar Evento
             </h2>
             <div className="w-full max-w-2xl space-y-4">
               {/* Closed case banner — shown when follow-up case is closed */}
               {isAdopted && privateInfo.followUpStatus === 'closed' && (
-                <div className="bg-amber-50 border-2 border-amber-400 rounded-lg p-4">
+                <div className="bg-sun/15 border-2 border-sun rounded-2xl p-4">
                   <div className="flex items-start gap-3">
-                    <LockClosedIcon size={20} className="flex-shrink-0 mt-0.5 text-amber-600" />
+                    <LockClosedIcon size={20} className="flex-shrink-0 mt-0.5 text-ink/70" />
                     <div className="flex-1">
-                      <h3 className="text-amber-800 font-semibold text-sm">
+                      <h3 className="text-ink font-semibold text-sm">
                         Este caso de seguimiento está cerrado
                       </h3>
-                      <p className="text-amber-700 text-xs mt-1">
+                      <p className="text-ink/80 text-xs mt-1">
                         No se realizarán más seguimientos para este animal.
                       </p>
                       <button
                         type="button"
                         onClick={handleReopenCase}
-                        className="mt-3 bg-amber-600 hover:bg-amber-700 text-white text-sm px-4 py-1.5 rounded-lg transition-colors"
+                        className="mt-3 bg-sun hover:bg-sun/80 text-paper-light text-sm px-4 py-1.5 rounded-2xl transition-colors"
                       >
                         Reabrir caso
                       </button>
@@ -799,9 +799,9 @@ export default function EventModal({
 
               {/* Event Type */}
               <div>
-                <label className="block text-green-dark font-semibold mb-2">Tipo de Evento *</label>
+                <label className="block text-ink font-semibold mb-2">Tipo de Evento *</label>
                 <select
-                  className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+                  className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                   value={eventData.eventType}
                   onChange={(e) =>
                     setEventData((prev) => ({
@@ -827,15 +827,15 @@ export default function EventModal({
               {eventData.eventType === 'rename' && isAdopted && (
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">Nuevo nombre</label>
-                    <p className="text-xs text-gray-500 mb-2">
+                    <label className="block text-ink font-semibold mb-2">Nuevo nombre</label>
+                    <p className="text-xs text-ink/60 mb-2">
                       {privateInfo.newName
                         ? `Nombre actual del adoptante: "${privateInfo.newName}". Dejalo vacío para eliminar el nombre.`
                         : `El animal se llama "${animal.name}". Asignale un nuevo nombre dado por el adoptante.`}
                     </p>
                     <input
                       type="text"
-                      className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+                      className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                       placeholder={animal.name}
                       value={renameName}
                       onChange={(e) => setRenameName(e.target.value)}
@@ -844,11 +844,11 @@ export default function EventModal({
 
                   {/* Optional note */}
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
+                    <label className="block text-ink font-semibold mb-2">
                       Nota adicional (opcional)
                     </label>
                     <textarea
-                      className="w-full h-20 p-2 border-2 border-green-dark bg-white rounded-lg field-sizing-content"
+                      className="w-full h-20 p-2 border-2 border-green-dark bg-paper-light rounded-2xl field-sizing-content"
                       placeholder="Comentario sobre el cambio de nombre..."
                       value={eventData.note}
                       onChange={(e) => setEventData((prev) => ({ ...prev, note: e.target.value }))}
@@ -861,12 +861,12 @@ export default function EventModal({
               {eventData.eventType !== 'rename' && eventData.eventType === 'vaccination' && (
                 <>
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
+                    <label className="block text-ink font-semibold mb-2">
                       Nombre de la Vacuna *
                     </label>
                     <input
                       type="text"
-                      className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+                      className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                       placeholder="Ej: Rabia, Séxtuple, etc."
                       value={eventData.vaccineName || ''}
                       onChange={(e) =>
@@ -875,12 +875,12 @@ export default function EventModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
+                    <label className="block text-ink font-semibold mb-2">
                       Fecha de Vacunación *
                     </label>
                     <input
                       type="date"
-                      className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+                      className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                       value={eventData.vaccineDate || ''}
                       onChange={(e) =>
                         setEventData((prev) => ({ ...prev, vaccineDate: e.target.value }))
@@ -895,12 +895,12 @@ export default function EventModal({
                 <>
                   {/* Note */}
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
+                    <label className="block text-ink font-semibold mb-2">
                       Descripción del Evento{' '}
                       {eventData.eventType === 'vaccination' ? '(opcional)' : '*'}
                     </label>
                     <textarea
-                      className="w-full h-32 p-2 border-2 border-green-dark bg-white rounded-lg field-sizing-content"
+                      className="w-full h-32 p-2 border-2 border-green-dark bg-paper-light rounded-2xl field-sizing-content"
                       placeholder="Escribe información sobre el evento..."
                       value={eventData.note}
                       onChange={(e) => setEventData((prev) => ({ ...prev, note: e.target.value }))}
@@ -909,7 +909,7 @@ export default function EventModal({
 
                   {/* Event image upload */}
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
+                    <label className="block text-ink font-semibold mb-2">
                       Imágenes (opcional, máx. 5)
                     </label>
                     {eventImages.length > 0 && (
@@ -919,12 +919,12 @@ export default function EventModal({
                             <img
                               src={img.imgUrl}
                               alt={img.imgAlt}
-                              className="w-20 h-20 object-cover rounded-lg border-2 border-green-dark"
+                              className="w-20 h-20 object-cover rounded-2xl border-2 border-green-dark"
                             />
                             <button
                               type="button"
                               onClick={() => handleRemoveEventImage(idx)}
-                              className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-700 transition-colors"
+                              className="absolute -top-2 -right-2 bg-signal text-paper-light rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-signal/80 transition-colors"
                             >
                               ×
                             </button>
@@ -966,7 +966,7 @@ export default function EventModal({
 
                   {/* Event PDF uploads */}
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
+                    <label className="block text-ink font-semibold mb-2">
                       Documentos PDF (opcional)
                     </label>
                     {eventPdfs.length > 0 && (
@@ -974,7 +974,7 @@ export default function EventModal({
                         {eventPdfs.map((pdf, pdfIndex) => (
                           <li
                             key={`${pdf.publicId}-${pdfIndex}`}
-                            className="flex items-center gap-3 rounded-lg border-2 border-green-dark bg-white p-3"
+                            className="flex items-center gap-3 rounded-2xl border-2 border-green-dark bg-paper-light p-3"
                           >
                             <a
                               href={pdf.secureUrl}
@@ -987,7 +987,7 @@ export default function EventModal({
                                 src={getPdfThumbnailUrl(pdf.secureUrl)}
                                 alt={`Primera página de ${pdf.fileName}`}
                                 loading="lazy"
-                                className="h-20 w-14 rounded-lg border-2 border-green-dark bg-white object-cover"
+                                className="h-20 w-14 rounded-2xl border-2 border-green-dark bg-paper-light object-cover"
                                 onError={(e) => {
                                   const imgEl = e.currentTarget as HTMLImageElement;
                                   if (!imgEl.dataset.fallback) {
@@ -1003,18 +1003,18 @@ export default function EventModal({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 download={pdf.fileName}
-                                className="block truncate text-sm font-medium text-green-700 underline hover:text-green-900"
+                                className="block truncate text-sm font-medium text-green-forest underline hover:text-ink"
                               >
                                 {pdf.fileName}
                               </a>
-                              <span className="text-xs text-gray-500">
+                              <span className="text-xs text-ink/60">
                                 {formatFileSize(pdf.bytes)}
                               </span>
                             </div>
                             <button
                               type="button"
                               onClick={() => handleRemoveEventPdf(pdfIndex)}
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-500 text-white hover:bg-red-700"
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-signal text-paper-light hover:bg-signal/80"
                               aria-label={`Quitar ${pdf.fileName}`}
                             >
                               ×
@@ -1033,11 +1033,11 @@ export default function EventModal({
 
                   {/* Next follow-up date (only for adopted animals + followup events) */}
                   {showFollowUpDate && (
-                    <div className="border-2 border-green-dark rounded-lg p-4 bg-white">
-                      <label className="block text-green-dark font-semibold mb-2">
+                    <div className="border-2 border-green-dark rounded-2xl p-4 bg-paper-light">
+                      <label className="block text-ink font-semibold mb-2">
                         Próxima fecha de seguimiento (opcional)
                       </label>
-                      <p className="text-xs text-gray-500 mb-2">
+                      <p className="text-xs text-ink/60 mb-2">
                         Programa la próxima fecha en la que se debe contactar al adoptante
                       </p>
 
@@ -1056,7 +1056,7 @@ export default function EventModal({
                             }}
                             className="w-4 h-4 accent-red-600"
                           />
-                          <span className="text-sm text-red-700 font-medium">
+                          <span className="text-sm text-signal font-medium">
                             Cerrar caso — no se hará más seguimiento
                           </span>
                         </label>
@@ -1071,7 +1071,7 @@ export default function EventModal({
                                 key={opt.days}
                                 type="button"
                                 onClick={() => handleQuickDateForFollowUp(opt.days)}
-                                className="text-xs bg-green-dark text-white px-2 py-1 rounded hover:bg-green-700 transition-colors"
+                                className="text-xs bg-green-dark text-paper-light px-2 py-1 rounded-2xl hover:bg-green-dark transition-colors"
                               >
                                 {opt.label}
                               </button>
@@ -1081,7 +1081,7 @@ export default function EventModal({
                           <div className="flex items-center gap-2 mb-2">
                             <input
                               type="date"
-                              className="flex-1 p-2 border border-gray-300 rounded-lg text-sm"
+                              className="flex-1 p-2 border-2 border-ink/15 rounded-2xl text-sm"
                               value={nextFollowUpDateStr}
                               onChange={(e) => setNextFollowUpDateStr(e.target.value)}
                             />
@@ -1090,7 +1090,7 @@ export default function EventModal({
                           <div className="flex items-center gap-2">
                             <input
                               type="text"
-                              className="w-20 p-2 border border-gray-300 rounded-lg text-sm"
+                              className="w-20 p-2 border-2 border-ink/15 rounded-2xl text-sm"
                               placeholder="N días"
                               value={quickDayValue}
                               onChange={(e) => setQuickDayValue(e.target.value)}
@@ -1101,13 +1101,13 @@ export default function EventModal({
                             <button
                               type="button"
                               onClick={handleQuickDaysForFollowUp}
-                              className="text-xs bg-blue-600 text-white px-2 py-1 rounded hover:bg-blue-700 transition-colors"
+                              className="text-xs bg-ink text-paper-light px-2 py-1 rounded-2xl hover:bg-ink/90 transition-colors"
                             >
                               + días
                             </button>
                           </div>
                           {nextFollowUpDateStr && (
-                            <p className="text-xs text-green-700 mt-2 font-medium">
+                            <p className="text-xs text-green-forest mt-2 font-medium">
                               Fecha seleccionada:{' '}
                               {new Date(nextFollowUpDateStr + 'T00:00:00').toLocaleDateString(
                                 'es-UY',
@@ -1126,16 +1126,14 @@ export default function EventModal({
 
                   {/* Cost */}
                   <div>
-                    <label className="block text-green-dark font-semibold mb-2">
-                      Costo (opcional)
-                    </label>
+                    <label className="block text-ink font-semibold mb-2">Costo (opcional)</label>
                     <div className="flex items-center gap-2">
-                      <span className="text-green-dark text-xl">$</span>
+                      <span className="text-ink text-xl">$</span>
                       <input
                         type="number"
                         step="1"
                         min="0"
-                        className="flex-1 p-2 border-2 border-green-dark bg-white rounded-lg"
+                        className="flex-1 p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                         placeholder="0"
                         value={eventData.cost}
                         onChange={(e) =>
@@ -1147,21 +1145,21 @@ export default function EventModal({
 
                   {/* Follow-up manager — only for adopted animals */}
                   {isAdopted && (
-                    <div className="border-2 border-green-dark rounded-lg p-4 bg-white">
-                      <label className="block text-green-dark font-semibold mb-2">
+                    <div className="border-2 border-green-dark rounded-2xl p-4 bg-paper-light">
+                      <label className="block text-ink font-semibold mb-2">
                         Responsable del seguimiento
                       </label>
                       {currentManagers.length === 0 ? (
-                        <p className="text-sm text-gray-500 mb-2">
+                        <p className="text-sm text-ink/60 mb-2">
                           Sin asignar — asigná un responsable
                         </p>
                       ) : (
                         <>
-                          <p className="text-sm text-gray-700 mb-1">
+                          <p className="text-sm text-ink/80 mb-1">
                             {currentManagers.map((e) => getUserName(e)).join(', ')}
                           </p>
                           {hasCustomManager && (
-                            <p className="text-xs text-amber-700 mb-2">
+                            <p className="text-xs text-ink/80 mb-2">
                               Conviene seleccionar de la lista de usuarios
                             </p>
                           )}
@@ -1173,7 +1171,7 @@ export default function EventModal({
                           setSelectedFollowUpManagers([...currentManagers]);
                           setShowManagerView(true);
                         }}
-                        className="flex items-center gap-1 text-xs bg-green-dark text-white px-2 py-1 rounded hover:bg-green-700 transition-colors"
+                        className="flex items-center gap-1 text-xs bg-green-dark text-paper-light px-2 py-1 rounded-2xl hover:bg-green-dark transition-colors"
                       >
                         <EditIcon size={14} />
                         <span>{currentManagers.length === 0 ? 'Asignar' : 'Cambiar'}</span>
@@ -1186,7 +1184,7 @@ export default function EventModal({
               )}
 
               <button
-                className="w-full bg-green-dark text-white text-xl px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-green-dark text-paper-light text-xl px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={
                   eventData.eventType === 'rename'
                     ? renameName.trim() === (privateInfo.newName || '')

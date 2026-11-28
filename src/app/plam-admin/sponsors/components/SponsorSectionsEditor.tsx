@@ -72,19 +72,19 @@ export default function SponsorSectionsEditor({
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h2 className="text-xl font-bold text-green-dark">
+        <h2 className="text-xl font-bold text-ink">
           Secciones de la tarjeta{' '}
-          <span className="text-sm font-normal text-gray-400">
+          <span className="text-sm font-normal text-ink/50">
             ({sections.length}/{MAX_SPONSOR_SECTIONS})
           </span>
         </h2>
-        <p className="text-sm text-gray-500 mt-0.5">
+        <p className="text-sm text-ink/60 mt-0.5">
           Armá el contenido con los elementos que necesites, en el orden que quieras.
         </p>
       </div>
 
       {sections.length === 0 ? (
-        <p className="text-sm text-gray-400 bg-gray-50 rounded-lg border border-dashed border-gray-200 p-4 text-center">
+        <p className="text-sm text-ink/50 bg-paper rounded-2xl border-2 border-dashed border-ink/10 p-4 text-center">
           La tarjeta no tiene contenido. Agregá una sección para empezar.
         </p>
       ) : (
@@ -114,7 +114,7 @@ export default function SponsorSectionsEditor({
                     disabled={sections.length >= MAX_SPONSOR_SECTIONS}
                     title="Agregar sección aquí"
                     aria-label="Agregar sección aquí"
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-green-forest bg-white text-lg font-bold leading-none text-green-forest shadow-sm transition-colors hover:bg-green-forest hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-green-forest bg-paper-light text-lg font-bold leading-none text-green-forest shadow-sticker-sm transition-colors hover:bg-green-forest hover:text-paper-light disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     +
                   </button>
@@ -129,7 +129,7 @@ export default function SponsorSectionsEditor({
         type="button"
         onClick={addSection}
         disabled={sections.length >= MAX_SPONSOR_SECTIONS}
-        className="self-start px-3 py-2 rounded-lg bg-green-forest text-white text-sm font-semibold hover:bg-green-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        className="self-start px-3 py-2 rounded-2xl bg-green-forest text-paper-light text-sm font-semibold hover:bg-green-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
       >
         + Agregar sección
       </button>

@@ -29,10 +29,12 @@ export default function BasicInfoFields({
         <label className="flex flex-col font-bold gap-1">
           Nombre:
           {formErrors.name && (
-            <div className="bg-red-500 text-white text-sm rounded px-2">{nameErrorMessage}</div>
+            <div className="bg-signal text-paper-light text-sm rounded-2xl px-2">
+              {nameErrorMessage}
+            </div>
           )}
           <input
-            className="outline-2 bg-white outline-gray-200 rounded p-2"
+            className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
             type="text"
             name="name"
             value={animal.name}
@@ -45,12 +47,12 @@ export default function BasicInfoFields({
       <label className="flex flex-col font-bold gap-1">
         Descripción:
         {formErrors.description && (
-          <div className="bg-red-500 text-white text-sm rounded px-2">
+          <div className="bg-signal text-paper-light text-sm rounded-2xl px-2">
             {descriptionErrorMessage}
           </div>
         )}
         <textarea
-          className="outline-2  bg-white outline-gray-200 rounded p-2 field-sizing-content"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
           name="description"
           value={animal.description}
           onChange={handleChange}
@@ -61,7 +63,7 @@ export default function BasicInfoFields({
         <label className="flex flex-col font-bold">
           Género:
           <select
-            className="outline-2 bg-white outline-gray-200 rounded p-2"
+            className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
             name="gender"
             value={animal.gender}
             onChange={handleChange}
@@ -75,7 +77,7 @@ export default function BasicInfoFields({
       <label className="flex flex-col font-bold">
         Especie:
         <select
-          className="outline-2  bg-white outline-gray-200 rounded p-2"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2"
           name="species"
           value={animal.species}
           onChange={handleChange}
@@ -89,7 +91,7 @@ export default function BasicInfoFields({
       <label className="flex flex-col font-bold">
         Etapa de vida (edad):
         <select
-          className="outline-2  bg-white outline-gray-200 rounded p-2"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2"
           name="lifeStage"
           value={animal.lifeStage}
           onChange={handleChange}
@@ -103,7 +105,7 @@ export default function BasicInfoFields({
       <label className="flex flex-col font-bold">
         Tamaño:
         <select
-          className="outline-2 bg-white outline-gray-200 rounded p-2"
+          className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
           name="size"
           value={animal.size}
           onChange={handleChange}

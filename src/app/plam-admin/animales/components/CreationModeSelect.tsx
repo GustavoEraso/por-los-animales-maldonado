@@ -16,7 +16,7 @@ export default function CreationModeSelect({
     <label className="flex flex-col font-bold gap-1">
       Tipo de registro:
       <select
-        className="outline-2 bg-white outline-gray-200 rounded p-2"
+        className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
         value={creationMode}
         onChange={(e) => onModeChange(e.target.value as CreationMode)}
       >

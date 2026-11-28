@@ -183,28 +183,28 @@ export default function ReportSection({
     <div className="w-full flex justify-center mt-6">
       {isGeneratingReport || report || reportError ? (
         <section className="w-full flex flex-col items-center">
-          <div className="w-full max-w-2xl flex flex-col gap-4 bg-white border border-green-dark/20 rounded-2xl shadow-md p-4">
+          <div className="w-full max-w-2xl flex flex-col gap-4 bg-paper-light border-2 border-green-dark/20 rounded-2xl shadow-sticker p-4">
             {isGeneratingReport ? (
               <div className="flex flex-col items-center gap-3 py-10">
                 <Loader />
-                <p className="text-gray-600">Generando informe con IA...</p>
+                <p className="text-ink/70">Generando informe con IA...</p>
               </div>
             ) : report ? (
               <>
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <h3 className="text-xl font-bold text-green-dark">Informe de Impacto</h3>
+                    <h3 className="text-xl font-bold text-ink">Informe de Impacto</h3>
                     {reportVersions.length > 1 && (
-                      <div className="flex items-center gap-1 rounded-lg border border-green-dark/20 bg-paper px-2 py-1">
+                      <div className="flex items-center gap-1 rounded-2xl border-2 border-green-dark/20 bg-paper px-2 py-1">
                         <button
                           onClick={showPreviousReportVersion}
                           disabled={currentReportIndex <= 0 || isRefiningReport}
                           title="Versión anterior"
-                          className="px-1.5 py-0.5 text-lg font-bold text-green-dark hover:bg-white rounded disabled:opacity-30 disabled:cursor-not-allowed transition"
+                          className="px-1.5 py-0.5 text-lg font-bold text-ink hover:bg-paper-light rounded-2xl disabled:opacity-30 disabled:cursor-not-allowed transition"
                         >
                           ‹
                         </button>
-                        <span className="text-xs font-semibold text-gray-600 whitespace-nowrap">
+                        <span className="text-xs font-semibold text-ink/70 whitespace-nowrap">
                           {currentReportIndex + 1} / {reportVersions.length}
                         </span>
                         <button
@@ -213,7 +213,7 @@ export default function ReportSection({
                             currentReportIndex >= reportVersions.length - 1 || isRefiningReport
                           }
                           title="Versión siguiente"
-                          className="px-1.5 py-0.5 text-lg font-bold text-green-dark hover:bg-white rounded disabled:opacity-30 disabled:cursor-not-allowed transition"
+                          className="px-1.5 py-0.5 text-lg font-bold text-ink hover:bg-paper-light rounded-2xl disabled:opacity-30 disabled:cursor-not-allowed transition"
                         >
                           ›
                         </button>
@@ -223,14 +223,14 @@ export default function ReportSection({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleCopyReport}
-                      className="rounded-lg px-4 py-2 bg-sun text-white font-semibold hover:bg-signal transition"
+                      className="rounded-2xl px-4 py-2 bg-sun text-ink font-semibold hover:bg-signal transition"
                     >
                       Copiar
                     </button>
                     <button
                       onClick={clearReport}
                       title="Cerrar informe"
-                      className="rounded-lg px-3 py-2 bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition"
+                      className="rounded-2xl px-3 py-2 bg-ink/10 text-ink/80 font-semibold hover:bg-ink/15 transition"
                     >
                       Cerrar
                     </button>
@@ -240,13 +240,10 @@ export default function ReportSection({
                   readOnly
                   value={report}
                   rows={14}
-                  className="w-full bg-paper border border-green-dark/20 rounded-lg p-3 text-sm leading-relaxed resize-y focus:outline-none"
+                  className="w-full bg-paper border-2 border-green-dark/20 rounded-2xl p-3 text-sm leading-relaxed resize-y focus:outline-none"
                 />
-                <div className="flex flex-col gap-2 border-t border-gray-200 pt-4">
-                  <label
-                    htmlFor="report-instruction"
-                    className="text-sm font-semibold text-gray-700"
-                  >
+                <div className="flex flex-col gap-2 border-t-2 border-ink/10 pt-4">
+                  <label htmlFor="report-instruction" className="admin-label">
                     ¿Querés modificar o agregar más información?
                   </label>
                   <textarea
@@ -255,12 +252,12 @@ export default function ReportSection({
                     onChange={(e) => setReportInstruction(e.target.value)}
                     rows={3}
                     placeholder="Ej: 'quitá el detalle de gastos' o 'agregá que realizamos traslados sanitarios'"
-                    className="w-full bg-white border border-green-dark/20 rounded-lg p-3 text-sm leading-relaxed resize-y focus:outline-none"
+                    className="w-full bg-paper-light border-2 border-green-dark/20 rounded-2xl p-3 text-sm leading-relaxed resize-y focus:outline-none"
                   />
                   <button
                     onClick={handleRefineReport}
                     disabled={!reportInstruction.trim() || isRefiningReport}
-                    className="w-fit self-end rounded-lg px-6 py-2 bg-green-dark text-white font-semibold hover:bg-green-forest transition disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-fit self-end rounded-2xl px-6 py-2 bg-green-dark text-paper-light font-semibold hover:bg-green-forest transition disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isRefiningReport ? 'Reformulando...' : 'Reformular informe'}
                   </button>
@@ -268,20 +265,20 @@ export default function ReportSection({
               </>
             ) : reportError ? (
               <div className="flex flex-col items-center gap-4 py-8 text-center">
-                <p className="text-lg font-semibold text-amber-600">
+                <p className="text-lg font-semibold text-ink/70">
                   Ups, no pudimos generar el informe
                 </p>
-                <p className="text-gray-600 max-w-md">{reportError}</p>
+                <p className="text-ink/70 max-w-md">{reportError}</p>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleGenerateReport}
-                    className="rounded-lg px-6 py-2 bg-green-dark text-white font-semibold hover:bg-green-forest transition"
+                    className="rounded-2xl px-6 py-2 bg-green-dark text-paper-light font-semibold hover:bg-green-forest transition"
                   >
                     Reintentar
                   </button>
                   <button
                     onClick={clearReport}
-                    className="rounded-lg px-3 py-2 bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition"
+                    className="rounded-2xl px-3 py-2 bg-ink/10 text-ink/80 font-semibold hover:bg-ink/15 transition"
                   >
                     Cerrar
                   </button>
@@ -291,9 +288,9 @@ export default function ReportSection({
           </div>
         </section>
       ) : (
-        <div className="w-full max-w-2xl flex flex-col gap-4 bg-white border border-green-dark/20 rounded-2xl shadow-md p-4">
+        <div className="w-full max-w-2xl flex flex-col gap-4 bg-paper-light border-2 border-green-dark/20 rounded-2xl shadow-sticker p-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="extra-context" className="text-sm font-semibold text-gray-700">
+            <label htmlFor="extra-context" className="admin-label">
               Información adicional que no esté en el sistema (opcional)
             </label>
             <textarea
@@ -302,16 +299,16 @@ export default function ReportSection({
               onChange={(e) => setExtraContext(e.target.value)}
               rows={3}
               placeholder="Ej: participaron 19 voluntarios, se realizaron traslados sanitarios a veterinarias..."
-              className="w-full bg-white border border-green-dark/20 rounded-lg p-3 text-sm leading-relaxed resize-y focus:outline-none"
+              className="w-full bg-paper-light border-2 border-green-dark/20 rounded-2xl p-3 text-sm leading-relaxed resize-y focus:outline-none"
             />
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink/60">
               Esta información se incluirá en el informe generado.
             </p>
           </div>
           <button
             onClick={handleGenerateReport}
             disabled={isGeneratingReport}
-            className="w-full sm:w-auto self-center rounded-lg px-8 py-2.5 bg-green-dark text-white font-semibold hover:bg-green-forest transition duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full sm:w-auto self-center rounded-2xl px-8 py-2.5 bg-green-dark text-paper-light font-semibold hover:bg-green-forest transition duration-300 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isGeneratingReport ? 'Generando...' : 'Generar informe'}
           </button>

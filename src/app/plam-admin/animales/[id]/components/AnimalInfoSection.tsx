@@ -40,24 +40,24 @@ export default function AnimalInfoSection({
   return (
     <section className="flex flex-col md:flex-row gap-4 py-4 w-full justify-center items-center">
       <div className="flex flex-col md:flex-row gap-4 px-9 py-4 w-full max-w-7xl">
-        <div className="flex flex-col gap-4 text-start text-black px-2 md:w-1/2 shrink-0">
+        <div className="flex flex-col gap-4 text-start text-ink px-2 md:w-1/2 shrink-0">
           <textarea
-            className="text-green-dark text-lg font-bold field-sizing-content resize-none"
+            className="text-ink text-lg font-bold field-sizing-content resize-none"
             value={description}
             readOnly
             aria-label="Descripción del animal"
             disabled
           />
-          <ul className="list-disc pl-4 text-green-dark">
+          <ul className="list-disc pl-4 text-ink">
             <li className="text-xl font-semibold">
-              <span className="font-bold bg-green-100 text-green-800 px-2 py-1 rounded-lg">
+              <span className="font-bold bg-green-forest/15 text-ink px-2 py-1 rounded-2xl">
                 ID: {animal.id}
               </span>
             </li>
             {newName && (
               <li className="text-xl font-semibold">
                 Nombre actual: <span className="font-normal">{newName}</span>{' '}
-                <span className="text-base text-gray-500">(antes: {animal.name})</span>
+                <span className="text-base text-ink/60">(antes: {animal.name})</span>
               </li>
             )}
             <li className="text-xl font-semibold">
@@ -112,7 +112,7 @@ export default function AnimalInfoSection({
             </li>
           </ul>
         </div>
-        <div className="w-full md:w-1/2 h-auto max-h-[650px] rounded-lg bg-sun shrink-0">
+        <div className="w-full md:w-1/2 h-auto max-h-[650px] rounded-2xl bg-sun shrink-0">
           <PhotoCarrousel images={images} eventImages={eventImages} />
         </div>
       </div>

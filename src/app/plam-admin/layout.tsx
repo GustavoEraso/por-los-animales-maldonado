@@ -133,6 +133,12 @@ const NAV_ITEMS: AdminNavItem[] = [
  */
 function isNavItemActive(pathname: string, item: AdminNavItem): boolean {
   if (item.exact) return pathname === item.href;
+  if (
+    item.href === '/plam-admin/seguimientos' &&
+    pathname.startsWith('/plam-admin/seguimientos/confirmar')
+  ) {
+    return false;
+  }
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 

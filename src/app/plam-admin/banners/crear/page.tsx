@@ -140,7 +140,7 @@ export default function CreateAnimalForm() {
     <ProtectedRoute requiredRole="admin" redirectPath="/plam-admin">
       <section className="flex flex-col gap-6 justify-center items-center p-8 lg:px-32 w-full">
         <ReturnButton />
-        <h1 className="text-4xl font-bold">Nuevo Banner</h1>
+        <h1 className="admin-title">Nuevo Banner</h1>
         <p>sube un nuevo banner.</p>
         <section className="w-full  "></section>
         <form
@@ -159,18 +159,18 @@ export default function CreateAnimalForm() {
                     e.preventDefault();
                     handleImageDelete(banner.image.imgId);
                   }}
-                  className="bg-white rounded-full w-8 h-8 absolute top-1 right-1 shadow"
+                  className="bg-paper-light rounded-full w-8 h-8 absolute top-1 right-1 shadow"
                 >
                   X
                 </button>
                 <Image
                   src={banner.image.imgUrl}
                   alt={banner.image.imgAlt}
-                  className="object-cover rounded-lg w-full aspect-[21/9]"
+                  className="object-cover rounded-2xl w-full aspect-[21/9]"
                   width={600}
                   height={257}
                 />
-                <span className="text-sm text-gray-500">{banner.image.imgId}</span>
+                <span className="text-sm text-ink/60">{banner.image.imgId}</span>
               </div>
             )}
           </section>
@@ -194,14 +194,14 @@ export default function CreateAnimalForm() {
               name="showTitle"
               onChange={(e) => setBanner({ ...banner, showTitle: e.target.checked })}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
 
           {banner.showTitle && (
             <label className="flex flex-col font-bold gap-1">
               Titulo:
               <input
-                className="outline-2 bg-white outline-gray-200 rounded p-2"
+                className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
                 type="text"
                 name="title"
                 value={banner.title}
@@ -220,14 +220,14 @@ export default function CreateAnimalForm() {
               name="showDescription"
               onChange={(e) => setBanner({ ...banner, showDescription: e.target.checked })}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
 
           {banner.showDescription && (
             <label className="flex flex-col font-bold gap-1">
               Descripción:
               <textarea
-                className="outline-2  bg-white outline-gray-200 rounded p-2 field-sizing-content"
+                className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
                 name="description"
                 value={banner.description}
                 onChange={handleChange}
@@ -244,14 +244,14 @@ export default function CreateAnimalForm() {
               name="showButton"
               onChange={(e) => setBanner({ ...banner, showButton: e.target.checked })}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
           {banner.showButton && (
             <>
               <label className="flex flex-col font-bold gap-1">
                 Texto del boton:
                 <input
-                  className="outline-2  bg-white outline-gray-200 rounded p-2 field-sizing-content"
+                  className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
                   type="text"
                   name="buttonText"
                   value={banner.buttonText}
@@ -261,7 +261,7 @@ export default function CreateAnimalForm() {
               <label className="flex flex-col font-bold gap-1">
                 URL del boton:
                 <input
-                  className="outline-2  bg-white outline-gray-200 rounded p-2 field-sizing-content"
+                  className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
                   type="text"
                   name="buttonUrl"
                   value={banner.buttonUrl}
@@ -271,13 +271,13 @@ export default function CreateAnimalForm() {
             </>
           )}
 
-          <small className="text-gray-500">
+          <small className="text-ink/60">
             *El banner aparecerá en la página principal en unos 10 minutos.
           </small>
 
           <button
             onClick={handleSubmit}
-            className="bg-green-600 text-white px-4 py-2 rounded flex items-center gap-2"
+            className="bg-green-forest text-paper-light px-4 py-2 rounded-2xl flex items-center gap-2"
           >
             <PlusIcon size={20} title="Publicar banner" color="white" />
             Publicar banner

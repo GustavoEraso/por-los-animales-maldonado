@@ -130,31 +130,31 @@ export default function CasosExternosPage(): React.ReactElement {
   };
 
   return (
-    <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28">
+    <section className="admin-page paper-section flex flex-col items-center gap-6">
       {loading && <Loader />}
       <div className="w-full flex justify-start">
-        <Link href={'/plam-admin'} className="flex items-center gap-2 px-2 text-gray-400">
+        <Link href={'/plam-admin'} className="flex items-center gap-2 px-2 text-ink/50">
           <h3 className="text-2xl font-bold underline">Volver</h3>
         </Link>
       </div>
-      <h1 className="text-4xl font-bold underline">Casos externos</h1>
-      <p className="text-sm text-gray-600 max-w-2xl text-center">
+      <h1 className="admin-title">Casos externos</h1>
+      <p className="text-sm text-ink/70 max-w-2xl text-center">
         Registrá eventos de animales que no tienen ficha en el sistema (por ejemplo, un traslado
         desde un hogar transitorio a la veterinaria).
       </p>
 
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-2xl flex flex-col gap-4 bg-white border border-green-dark/20 rounded-2xl shadow-md p-4"
+        className="w-full max-w-2xl flex flex-col gap-4 bg-paper-light border-2 border-green-dark/20 rounded-2xl shadow-sticker p-4"
       >
         <div>
-          <label htmlFor="external-name" className="block text-green-dark font-semibold mb-2">
+          <label htmlFor="external-name" className="admin-label mb-2">
             Nombre o descripción del animal *
           </label>
           <input
             id="external-name"
             type="text"
-            className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+            className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
             placeholder="Ej: Perro negro sin identificación"
             value={formData.name}
             onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
@@ -163,12 +163,12 @@ export default function CasosExternosPage(): React.ReactElement {
         </div>
 
         <div>
-          <label htmlFor="external-type" className="block text-green-dark font-semibold mb-2">
+          <label htmlFor="external-type" className="admin-label mb-2">
             Tipo de evento *
           </label>
           <select
             id="external-type"
-            className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+            className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
             value={formData.eventType}
             onChange={(e) =>
               setFormData((prev) => ({
@@ -186,12 +186,12 @@ export default function CasosExternosPage(): React.ReactElement {
         </div>
 
         <div>
-          <label htmlFor="external-note" className="block text-green-dark font-semibold mb-2">
+          <label htmlFor="external-note" className="admin-label mb-2">
             Descripción del evento *
           </label>
           <textarea
             id="external-note"
-            className="w-full h-32 p-2 border-2 border-green-dark bg-white rounded-lg field-sizing-content"
+            className="w-full h-32 p-2 border-2 border-green-dark bg-paper-light rounded-2xl field-sizing-content"
             placeholder="Escribe información sobre el evento..."
             value={formData.note}
             onChange={(e) => setFormData((prev) => ({ ...prev, note: e.target.value }))}
@@ -200,17 +200,17 @@ export default function CasosExternosPage(): React.ReactElement {
         </div>
 
         <div>
-          <label htmlFor="external-cost" className="block text-green-dark font-semibold mb-2">
+          <label htmlFor="external-cost" className="admin-label mb-2">
             Costo (opcional)
           </label>
           <div className="flex items-center gap-2">
-            <span className="text-green-dark text-xl">$</span>
+            <span className="text-ink text-xl">$</span>
             <input
               id="external-cost"
               type="number"
               step="1"
               min="0"
-              className="flex-1 p-2 border-2 border-green-dark bg-white rounded-lg"
+              className="flex-1 p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
               placeholder="0"
               value={formData.cost}
               onChange={(e) => setFormData((prev) => ({ ...prev, cost: e.target.value }))}
@@ -219,9 +219,7 @@ export default function CasosExternosPage(): React.ReactElement {
         </div>
 
         <div>
-          <label className="block text-green-dark font-semibold mb-2">
-            Imágenes (opcional, máx. 5)
-          </label>
+          <label className="admin-label mb-2">Imágenes (opcional, máx. 5)</label>
           {eventImages.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-3">
               {eventImages.map((img) => (
@@ -229,7 +227,7 @@ export default function CasosExternosPage(): React.ReactElement {
                   key={img.imgId}
                   src={img.imgUrl}
                   alt={img.imgAlt}
-                  className="w-20 h-20 object-cover rounded-lg border-2 border-green-dark"
+                  className="w-20 h-20 object-cover rounded-2xl border-2 border-green-dark"
                 />
               ))}
             </div>
@@ -254,18 +252,16 @@ export default function CasosExternosPage(): React.ReactElement {
         <button
           type="submit"
           disabled={saving || !formData.name.trim() || !formData.note.trim()}
-          className="w-full bg-green-dark text-white text-xl px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-green-dark text-paper-light text-xl px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {saving ? 'Registrando...' : 'Registrar caso externo'}
         </button>
       </form>
 
       <section className="w-full max-w-3xl mt-4">
-        <h2 className="text-2xl font-bold text-center mb-4 text-gray-800">
-          Casos externos recientes
-        </h2>
+        <h2 className="text-2xl font-bold text-center mb-4 text-ink">Casos externos recientes</h2>
         {externalTransactions.length === 0 ? (
-          <p className="text-center text-gray-600">Sin casos externos registrados.</p>
+          <p className="text-center text-ink/70">Sin casos externos registrados.</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {externalTransactions.map((transaction, index) => (

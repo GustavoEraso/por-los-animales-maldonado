@@ -302,14 +302,14 @@ export default function ContactsPage() {
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
+      <section className="admin-page paper-section flex min-h-screen flex-col items-center gap-6">
         <div className="w-full flex justify-between items-center px-4">
-          <h1 className="text-3xl font-bold text-green-dark">Contactos de WhatsApp</h1>
+          <h1 className="admin-title text-ink">Contactos de WhatsApp</h1>
         </div>
 
         <div className="w-full max-w-6xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {contacts.length === 0 ? (
-            <div className="col-span-full flex flex-col items-center justify-center py-16 text-gray-500">
+            <div className="col-span-full flex flex-col items-center justify-center py-16 text-ink/60">
               <PhoneIcon
                 size={64}
                 color="currentColor"
@@ -323,16 +323,16 @@ export default function ContactsPage() {
             contacts.map((contact) => (
               <article
                 key={contact.id}
-                className="bg-white rounded-xl shadow-md p-6 flex flex-col gap-4 hover:shadow-lg transition-shadow"
+                className="bg-paper-light rounded-sticker shadow-sticker p-6 flex flex-col gap-4 hover:shadow-sticker-lg transition-shadow"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-semibold text-xl">
+                    <div className="w-12 h-12 bg-green-forest rounded-full flex items-center justify-center text-paper-light font-semibold text-xl">
                       {contact.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-green-dark">{contact.name}</h3>
-                      <p className="text-sm text-gray-600">
+                      <h3 className="text-xl font-bold text-ink">{contact.name}</h3>
+                      <p className="text-sm text-ink/70">
                         {contact.countryCode} {contact.phone}
                       </p>
                     </div>
@@ -342,17 +342,17 @@ export default function ContactsPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => openWhatsApp(contact)}
-                    className="flex-1 bg-green-500 hover:bg-green-600 text-white rounded-lg px-4 py-2 flex items-center justify-center gap-2 transition-colors"
+                    className="flex-1 bg-green-forest hover:bg-green-dark text-paper-light rounded-2xl px-4 py-2 flex items-center justify-center gap-2 transition-colors"
                   >
                     <PhoneIcon size={16} color="currentColor" title="Llamar" />
                     Abrir WhatsApp
                   </button>
                   <button
                     onClick={() => openEditModal(contact)}
-                    className={`rounded-lg px-3 py-2 transition-colors ${
+                    className={`rounded-2xl px-3 py-2 transition-colors ${
                       isAdmin
-                        ? 'bg-blue-500 hover:bg-blue-600 text-white cursor-pointer'
-                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        ? 'bg-ink hover:bg-ink/90 text-paper-light cursor-pointer'
+                        : 'bg-ink/15 text-ink/60 cursor-not-allowed'
                     }`}
                     aria-label="Editar"
                   >
@@ -370,10 +370,10 @@ export default function ContactsPage() {
                       }
                       setContactToDelete(contact);
                     }}
-                    className={`rounded-lg px-3 py-2 transition-colors ${
+                    className={`rounded-2xl px-3 py-2 transition-colors ${
                       isAdmin
-                        ? 'bg-red-500 hover:bg-red-600 text-white cursor-pointer'
-                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        ? 'bg-signal hover:bg-signal/90 text-paper-light cursor-pointer'
+                        : 'bg-ink/15 text-ink/60 cursor-not-allowed'
                     }`}
                     aria-label="Eliminar"
                   >
@@ -397,7 +397,7 @@ export default function ContactsPage() {
                   text: 'Tienes acceso de solo lectura. Para hacer cambios, solicita ayuda a un administrador.',
                 })
               }
-              className="bg-gray-400 text-white rounded-full p-4 shadow-lg cursor-not-allowed opacity-50"
+              className="bg-ink/25 text-paper-light rounded-full p-4 shadow-sticker-lg cursor-not-allowed opacity-50"
               aria-label="Agregar contacto (deshabilitado)"
             >
               <svg
@@ -421,19 +421,19 @@ export default function ContactsPage() {
         {/* Modal for create/edit */}
         {isModalOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50"
             onClick={() => setIsModalOpen(false)}
           >
             <div
-              className="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md"
+              className="bg-paper-light rounded-sticker shadow-sticker-lg p-6 w-full max-w-md"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 className="text-2xl font-bold text-green-dark mb-4">
+              <h2 className="mb-4 font-display text-2xl font-extrabold text-ink">
                 {editingContact ? 'Editar Contacto' : 'Nuevo Contacto'}
               </h2>
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="name" className="block text-sm font-medium text-ink/80 mb-1">
                     Nombre
                   </label>
                   <input
@@ -442,7 +442,7 @@ export default function ContactsPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full px-3 py-2 border-2 border-ink/15 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-forest"
                     placeholder="Ej: Dr. Juan Pérez"
                   />
                 </div>
@@ -450,7 +450,7 @@ export default function ContactsPage() {
                 <div>
                   <label
                     htmlFor="countryCode"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="block text-sm font-medium text-ink/80 mb-1"
                   >
                     Código de país
                   </label>
@@ -460,13 +460,13 @@ export default function ContactsPage() {
                     value={formData.countryCode}
                     onChange={(e) => setFormData({ ...formData, countryCode: e.target.value })}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full px-3 py-2 border-2 border-ink/15 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-forest"
                     placeholder="Ej: +598"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+                  <label htmlFor="phone" className="block text-sm font-medium text-ink/80 mb-1">
                     Teléfono
                   </label>
                   <input
@@ -475,7 +475,7 @@ export default function ContactsPage() {
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     required
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    className="w-full px-3 py-2 border-2 border-ink/15 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-forest"
                     placeholder="Ej: 99123456"
                   />
                 </div>
@@ -483,7 +483,7 @@ export default function ContactsPage() {
                 <div className="flex gap-2 mt-4">
                   <button
                     type="submit"
-                    className="flex-1 bg-green-500 hover:bg-green-600 text-white rounded-lg px-4 py-2 font-medium transition-colors"
+                    className="flex-1 bg-green-forest hover:bg-green-dark text-paper-light rounded-2xl px-4 py-2 font-medium transition-colors"
                   >
                     {editingContact ? 'Actualizar' : 'Crear'}
                   </button>
@@ -494,7 +494,7 @@ export default function ContactsPage() {
                       setEditingContact(null);
                       setFormData({ id: '', name: '', phone: '', countryCode: '+598' });
                     }}
-                    className="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 rounded-lg px-4 py-2 font-medium transition-colors"
+                    className="flex-1 bg-ink/15 hover:bg-ink/25 text-ink/80 rounded-2xl px-4 py-2 font-medium transition-colors"
                   >
                     Cancelar
                   </button>

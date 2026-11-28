@@ -118,7 +118,7 @@ export default function SponsorBlocksEditor({
       )}
 
       {blocks.length === 0 ? (
-        <p className="text-xs text-gray-400 bg-white rounded-lg border border-dashed border-gray-200 p-3 text-center">
+        <p className="text-xs text-ink/50 bg-paper-light rounded-2xl border-2 border-dashed border-ink/10 p-3 text-center">
           {emptyMessage}
         </p>
       ) : (
@@ -153,18 +153,18 @@ export default function SponsorBlocksEditor({
                     title="Agregar elemento aquí"
                     aria-label="Agregar elemento aquí"
                     aria-expanded={openInsertIndex === index + 1}
-                    className="flex h-7 w-7 items-center justify-center rounded-full border border-green-forest bg-white text-base font-bold leading-none text-green-forest shadow-sm transition-colors hover:bg-green-forest hover:text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-green-forest bg-paper-light text-base font-bold leading-none text-green-forest shadow-sticker-sm transition-colors hover:bg-green-forest hover:text-paper-light disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     +
                   </button>
 
                   {openInsertIndex === index + 1 && (
-                    <div className="absolute left-1/2 top-8 z-20 flex -translate-x-1/2 flex-col gap-1 rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+                    <div className="absolute left-1/2 top-8 z-20 flex -translate-x-1/2 flex-col gap-1 rounded-2xl border-2 border-ink/10 bg-paper-light p-1 shadow-sticker-lg">
                       <button
                         type="button"
                         onClick={() => insertBlock(index + 1, createTitleBlock())}
                         disabled={!canAddBlock}
-                        className="whitespace-nowrap rounded px-2 py-1 text-left text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="whitespace-nowrap rounded-2xl px-2 py-1 text-left text-xs font-medium text-ink/80 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         Título
                       </button>
@@ -172,7 +172,7 @@ export default function SponsorBlocksEditor({
                         type="button"
                         onClick={() => insertBlock(index + 1, createBadgeBlock())}
                         disabled={!canAddBlock}
-                        className="whitespace-nowrap rounded px-2 py-1 text-left text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="whitespace-nowrap rounded-2xl px-2 py-1 text-left text-xs font-medium text-ink/80 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         Etiqueta
                       </button>
@@ -180,7 +180,7 @@ export default function SponsorBlocksEditor({
                         type="button"
                         onClick={() => insertBlock(index + 1, createDescriptionBlock())}
                         disabled={!canAddBlock}
-                        className="whitespace-nowrap rounded px-2 py-1 text-left text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="whitespace-nowrap rounded-2xl px-2 py-1 text-left text-xs font-medium text-ink/80 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         Texto
                       </button>
@@ -188,7 +188,7 @@ export default function SponsorBlocksEditor({
                         type="button"
                         onClick={() => insertBlock(index + 1, createButtonBlock())}
                         disabled={!canAddButton}
-                        className="whitespace-nowrap rounded px-2 py-1 text-left text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="whitespace-nowrap rounded-2xl px-2 py-1 text-left text-xs font-medium text-ink/80 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         Botón
                       </button>
@@ -197,7 +197,7 @@ export default function SponsorBlocksEditor({
                           type="button"
                           onClick={() => insertBlock(index + 1, createGroupBlock())}
                           disabled={!canAddGroup}
-                          className="whitespace-nowrap rounded px-2 py-1 text-left text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="whitespace-nowrap rounded-2xl px-2 py-1 text-left text-xs font-medium text-ink/80 hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           Grupo
                         </button>
@@ -212,12 +212,12 @@ export default function SponsorBlocksEditor({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-gray-400">Agregar</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink/50">Agregar</span>
         <button
           type="button"
           onClick={() => addBlock(createTitleBlock())}
           disabled={!canAddBlock}
-          className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-green-dark hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-2xl border-2 border-ink/10 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
         >
           + Título
         </button>
@@ -225,7 +225,7 @@ export default function SponsorBlocksEditor({
           type="button"
           onClick={() => addBlock(createBadgeBlock())}
           disabled={!canAddBlock}
-          className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-green-dark hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-2xl border-2 border-ink/10 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
         >
           + Etiqueta
         </button>
@@ -233,7 +233,7 @@ export default function SponsorBlocksEditor({
           type="button"
           onClick={() => addBlock(createDescriptionBlock())}
           disabled={!canAddBlock}
-          className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-green-dark hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-2xl border-2 border-ink/10 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
         >
           + Texto
         </button>
@@ -241,7 +241,7 @@ export default function SponsorBlocksEditor({
           type="button"
           onClick={() => addBlock(createButtonBlock())}
           disabled={!canAddButton}
-          className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-green-dark hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+          className="rounded-2xl border-2 border-ink/10 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
         >
           + Botón
         </button>
@@ -250,7 +250,7 @@ export default function SponsorBlocksEditor({
             type="button"
             onClick={() => addBlock(createGroupBlock())}
             disabled={!canAddGroup}
-            className="rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-green-dark hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-2xl border-2 border-ink/10 bg-paper-light px-2.5 py-1.5 text-xs font-semibold text-ink hover:bg-paper disabled:opacity-40 disabled:cursor-not-allowed"
           >
             + Grupo
           </button>
@@ -258,7 +258,7 @@ export default function SponsorBlocksEditor({
       </div>
 
       {!canAddBlock && (
-        <p className="text-xs text-amber-600">Máximo de elementos alcanzado para esta sección.</p>
+        <p className="text-xs text-ink/70">Máximo de elementos alcanzado para esta sección.</p>
       )}
     </div>
   );

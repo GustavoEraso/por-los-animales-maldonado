@@ -52,17 +52,17 @@ export default function EvaluationMissingCard({
   };
 
   return (
-    <div className="border border-yellow-200 bg-yellow-50 rounded-xl p-4 flex flex-col gap-3">
+    <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
           ⚠
         </span>
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold text-yellow-800">
+          <p className="text-sm font-semibold text-ink">
             Evaluación de <span className="text-paper bg-signal rounded-2xl px-2 py-1">sof-IA</span>{' '}
             no disponible
           </p>
-          <p className="text-xs text-yellow-700 leading-relaxed">
+          <p className="text-xs text-ink/80 leading-relaxed">
             Es posible que el análisis automático haya excedido el tiempo límite al recibir el
             formulario. Podés reintentarlo manualmente.
           </p>
@@ -72,7 +72,7 @@ export default function EvaluationMissingCard({
       <button
         onClick={handleRetry}
         disabled={isRetrying}
-        className="flex items-center justify-center gap-2 px-4 py-2.5 bg-green-forest text-white text-sm font-semibold rounded-xl hover:bg-green-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-sm"
+        className="flex items-center justify-center gap-2 px-4 py-2.5 bg-green-forest text-paper-light text-sm font-semibold rounded-sticker hover:bg-green-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-sticker-sm"
       >
         {isRetrying ? (
           <>
@@ -93,7 +93,7 @@ export default function EvaluationMissingCard({
 function Spinner() {
   return (
     <svg
-      className="animate-spin h-4 w-4 text-white"
+      className="animate-spin h-4 w-4 text-paper-light"
       xmlns="http://www.w3.org/2000/svg"
       fill="none"
       viewBox="0 0 24 24"

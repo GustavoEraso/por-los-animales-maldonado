@@ -179,7 +179,7 @@ export default function EditContactModal({
 
   return (
     <Modal
-      buttonStyles="bg-blue-600 text-white text-xl px-4 py-2 rounded hover:bg-blue-700 transition duration-300"
+      buttonStyles="bg-ink text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-ink/90 transition duration-300"
       buttonText={
         <div className="flex flex-row gap-2 justify-center items-center">
           <EditIcon size={20} />
@@ -190,18 +190,16 @@ export default function EditContactModal({
       setIsOpen={setOpen}
     >
       <section className="flex flex-col items-center justify-start bg-paper w-full h-full p-6 gap-4 text-left overflow-y-auto">
-        <h2 className="font-extrabold text-4xl sm:text-5xl text-green-dark text-center">
+        <h2 className="font-extrabold text-4xl sm:text-5xl text-ink text-center">
           Editar Contacto
         </h2>
 
         <div className="w-full max-w-2xl space-y-4">
           <div>
-            <label className="block text-green-dark font-semibold mb-2">
-              Nombre del contacto *
-            </label>
+            <label className="admin-label mb-2">Nombre del contacto *</label>
             <input
               type="text"
-              className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+              className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
               placeholder="Nombre completo"
               value={data.contactName}
               onChange={(e) => setData((prev) => ({ ...prev, contactName: e.target.value }))}
@@ -210,7 +208,7 @@ export default function EditContactModal({
 
           {!hideContacts && (
             <div>
-              <label className="block text-green-dark font-semibold mb-2">Contactos</label>
+              <label className="admin-label mb-2">Contactos</label>
               <datalist id="contact-label-suggestions">
                 <option value="Familiar" />
                 <option value="Pareja" />
@@ -223,7 +221,7 @@ export default function EditContactModal({
               {data.contacts.map((contact, index) => (
                 <div key={index} className="flex flex-wrap gap-2 mb-2">
                   <select
-                    className="p-2 border-2 border-green-dark bg-white rounded-lg"
+                    className="p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                     value={contact.type}
                     onChange={(e) => {
                       const newContacts = [...data.contacts];
@@ -237,7 +235,7 @@ export default function EditContactModal({
                   </select>
                   <input
                     type="text"
-                    className="p-2 border-2 border-green-dark bg-white rounded-lg w-28"
+                    className="p-2 border-2 border-green-dark bg-paper-light rounded-2xl w-28"
                     placeholder="Etiqueta"
                     list="contact-label-suggestions"
                     value={contact.label || ''}
@@ -249,7 +247,7 @@ export default function EditContactModal({
                   />
                   <input
                     type="text"
-                    className="flex-1 min-w-[120px] p-2 border-2 border-green-dark bg-white rounded-lg"
+                    className="flex-1 min-w-[120px] p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                     placeholder="Valor del contacto"
                     value={contact.value}
                     onChange={(e) => {
@@ -259,7 +257,7 @@ export default function EditContactModal({
                     }}
                   />
                   <button
-                    className="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600"
+                    className="bg-signal text-paper-light px-3 py-2 rounded-2xl hover:bg-signal/90"
                     onClick={() => {
                       setData((prev) => ({
                         ...prev,
@@ -271,12 +269,12 @@ export default function EditContactModal({
                   </button>
                 </div>
               ))}
-              <p className="text-xs text-gray-500 mt-1 mb-2">
+              <p className="text-xs text-ink/60 mt-1 mb-2">
                 Las etiquetas son opcionales. Sirven para identificar de quién es cada contacto (ej:
                 familiar, pareja).
               </p>
               <button
-                className="bg-green-dark text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300 mt-2"
+                className="bg-green-dark text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300 mt-2"
                 onClick={() => {
                   setData((prev) => ({
                     ...prev,
@@ -293,10 +291,10 @@ export default function EditContactModal({
           )}
 
           <div>
-            <label className="block text-green-dark font-semibold mb-2">Dirección</label>
+            <label className="admin-label mb-2">Dirección</label>
             <input
               type="text"
-              className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+              className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
               placeholder="Dirección"
               value={data.address}
               onChange={(e) => setData((prev) => ({ ...prev, address: e.target.value }))}
@@ -304,9 +302,9 @@ export default function EditContactModal({
           </div>
 
           <div>
-            <label className="block text-green-dark font-semibold mb-2">Nota (opcional)</label>
+            <label className="admin-label mb-2">Nota (opcional)</label>
             <textarea
-              className="w-full h-24 p-2 border-2 border-green-dark bg-white rounded-lg field-sizing-content"
+              className="w-full h-24 p-2 border-2 border-green-dark bg-paper-light rounded-2xl field-sizing-content"
               placeholder="Ej: Cambió el teléfono el 15/08..."
               value={data.note}
               onChange={(e) => setData((prev) => ({ ...prev, note: e.target.value }))}
@@ -314,7 +312,7 @@ export default function EditContactModal({
           </div>
 
           <button
-            className="w-full bg-green-dark text-white text-xl px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-green-dark text-paper-light text-xl px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={!data.contactName.trim()}
             onClick={(e) => {
               e.preventDefault();

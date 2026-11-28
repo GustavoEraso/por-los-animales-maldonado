@@ -140,9 +140,13 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
   useEffect(() => {
     if (comments.length > 0 && currentUser && !markedAsReadRef.current) {
       markedAsReadRef.current = true;
-      setDoc(doc(db, 'googleFormComments', formId), {
-        unreadBy: arrayRemove(currentUser.id),
-      }, { merge: true }).catch(() => {
+      setDoc(
+        doc(db, 'googleFormComments', formId),
+        {
+          unreadBy: arrayRemove(currentUser.id),
+        },
+        { merge: true }
+      ).catch(() => {
         // Silently ignore — non-critical
       });
     }
@@ -223,11 +227,11 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
   const groups = groupByDay(comments);
 
   return (
-    <div className="border border-gray-200 rounded-xl flex flex-col overflow-hidden">
+    <div className="border-2 border-ink/10 rounded-sticker flex flex-col overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-100 bg-gray-50">
-        <p className="text-sm font-semibold text-gray-700">Discusión interna</p>
-        <p className="text-xs text-gray-400">Solo visible para el equipo</p>
+      <div className="px-4 py-3 border-b-2 border-ink/5 bg-paper">
+        <p className="text-sm font-semibold text-ink/80">Discusión interna</p>
+        <p className="text-xs text-ink/50">Solo visible para el equipo</p>
       </div>
 
       {/* Messages area */}
@@ -241,7 +245,7 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
       >
         {comments.length === 0 && (
           <div className="flex-1 flex items-center justify-center">
-            <p className="text-xs text-gray-400 bg-white/70 px-3 py-1.5 rounded-full">
+            <p className="text-xs text-ink/50 bg-paper-light/70 px-3 py-1.5 rounded-full">
               Sin comentarios aún. ¡Sé el primero!
             </p>
           </div>
@@ -251,7 +255,7 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
           <div key={group.date} className="flex flex-col gap-1">
             {/* Date separator */}
             <div className="flex justify-center my-2">
-              <span className="text-xs text-gray-500 bg-white/80 px-3 py-0.5 rounded-full shadow-sm">
+              <span className="text-xs text-ink/60 bg-paper-light/80 px-3 py-0.5 rounded-full shadow-sticker-sm">
                 {formatDateHeader(group.items[0].createdAt)}
               </span>
             </div>
@@ -266,10 +270,10 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
                   className={`flex ${isOwn ? 'justify-end' : 'justify-start'} mb-0.5`}
                 >
                   <div
-                    className={`max-w-[75%] px-3 pt-2 pb-1.5 rounded-2xl shadow-sm text-sm leading-relaxed relative ${
+                    className={`max-w-[75%] px-3 pt-2 pb-1.5 rounded-2xl shadow-sticker-sm text-sm leading-relaxed relative ${
                       isOwn
-                        ? 'bg-[#dcf8c6] text-gray-900 rounded-br-sm'
-                        : 'bg-white text-gray-900 rounded-bl-sm'
+                        ? 'bg-[#dcf8c6] text-ink rounded-br-sm'
+                        : 'bg-paper-light text-ink rounded-bl-sm'
                     }`}
                   >
                     {/* Author name (only for others) */}
@@ -283,7 +287,7 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
                     <p className="whitespace-pre-wrap break-words">{comment.text}</p>
 
                     {/* Timestamp */}
-                    <p className="text-[10px] text-gray-400 text-right mt-0.5 -mb-0.5">
+                    <p className="text-[10px] text-ink/50 text-right mt-0.5 -mb-0.5">
                       {formatTime(comment.createdAt)}
                     </p>
                   </div>
@@ -295,7 +299,7 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
       </div>
 
       {/* Input area */}
-      <div className="flex items-end gap-2 px-3 py-3 border-t border-gray-100 bg-gray-50">
+      <div className="flex items-end gap-2 px-3 py-3 border-t-2 border-ink/5 bg-paper">
         <textarea
           ref={textareaRef}
           value={text}
@@ -304,13 +308,13 @@ export default function FormChat({ formId, userIds, formName }: FormChatProps) {
           placeholder="Escribe un comentario..."
           rows={1}
           disabled={sending}
-          className="flex-1 resize-none rounded-2xl border border-gray-200 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-green-forest transition-colors bg-white disabled:opacity-50 overflow-hidden"
+          className="flex-1 resize-none rounded-2xl border-2 border-ink/10 px-3 py-2 text-sm leading-relaxed focus:outline-none focus:border-green-forest transition-colors bg-paper-light disabled:opacity-50 overflow-hidden"
           style={{ minHeight: '38px' }}
         />
         <button
           onClick={handleSend}
           disabled={!text.trim() || sending}
-          className="shrink-0 w-10 h-10 rounded-full bg-green-forest text-white flex items-center justify-center hover:bg-green-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="shrink-0 w-10 h-10 rounded-full bg-green-forest text-paper-light flex items-center justify-center hover:bg-green-dark transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           aria-label="Enviar comentario"
         >
           {/* Send icon */}

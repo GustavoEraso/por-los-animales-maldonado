@@ -38,16 +38,16 @@ const STATUS_LABELS: Record<GoogleFormStatus, string> = {
 };
 
 const STATUS_COLORS: Record<GoogleFormStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  reviewing: 'bg-blue-100 text-blue-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
+  pending: 'bg-sun/25 text-ink',
+  reviewing: 'bg-sun/25 text-ink',
+  approved: 'bg-green-forest/15 text-ink',
+  rejected: 'bg-signal/15 text-signal',
 };
 
 const SCORE_COLOR = (score: number): string => {
-  if (score >= 80) return 'bg-green-100 text-green-800';
-  if (score >= 60) return 'bg-amber-100 text-amber-800';
-  return 'bg-red-100 text-red-800';
+  if (score >= 80) return 'bg-green-forest/15 text-ink';
+  if (score >= 60) return 'bg-sun/25 text-ink';
+  return 'bg-signal/15 text-signal';
 };
 
 const RECOMMENDATION_LABELS: Record<string, string> = {
@@ -57,9 +57,9 @@ const RECOMMENDATION_LABELS: Record<string, string> = {
 };
 
 const RECOMMENDATION_COLORS: Record<string, string> = {
-  high: 'text-green-700 bg-green-50 border border-green-200',
-  medium: 'text-amber-700 bg-amber-50 border border-amber-200',
-  low: 'text-red-700 bg-red-50 border border-red-200',
+  high: 'text-green-forest bg-green-forest/10 border-2 border-green-forest/20',
+  medium: 'text-ink/80 bg-sun/15 border-2 border-sun',
+  low: 'text-signal bg-signal/10 border-2 border-signal/20',
 };
 
 const resolvedStatus = (entry: GoogleFormEntry): GoogleFormStatus => entry.status ?? 'pending';
@@ -312,7 +312,7 @@ export default function FormularioDetailContent({
     return (
       <ProtectedRoute requiredRole="rescatista">
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-          <p className="text-gray-500">Formulario no encontrado.</p>
+          <p className="text-ink/60">Formulario no encontrado.</p>
           <ReturnButton />
         </div>
       </ProtectedRoute>
@@ -339,9 +339,7 @@ export default function FormularioDetailContent({
           <ReturnButton />
           <div className="flex-1 min-w-0">
             <div className="flex items-start justify-between gap-2">
-              <h1 className="text-2xl font-bold text-gray-900 leading-tight">
-                {form.fullName ?? '—'}
-              </h1>
+              <h1 className="admin-title">{form.fullName ?? '—'}</h1>
               <div className="flex gap-2 shrink-0">
                 <ApplicantProfileButton
                   applicantId={form.applicantId}
@@ -352,7 +350,7 @@ export default function FormularioDetailContent({
                 <button
                   onClick={handleDownloadPdf}
                   disabled={downloadingPdf}
-                  className="shrink-0 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-50 border border-green-300 rounded-lg hover:bg-green-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
+                  className="shrink-0 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl hover:bg-green-forest/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                   title="Descargar formulario como PDF"
                 >
                   {downloadingPdf ? (
@@ -401,10 +399,10 @@ export default function FormularioDetailContent({
               </div>
             </div>
             {form.selectedPet && (
-              <p className="text-sm text-gray-500 mt-0.5">Mascota: {form.selectedPet}</p>
+              <p className="text-sm text-ink/60 mt-0.5">Mascota: {form.selectedPet}</p>
             )}
             {form.createdAt && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-ink/50 mt-0.5">
                 {new Date(form.createdAt).toLocaleDateString('es-UY', {
                   day: '2-digit',
                   month: 'long',
@@ -419,7 +417,7 @@ export default function FormularioDetailContent({
         <div>
           <span
             className={`inline-block text-xs px-2 py-0.5 rounded-full font-medium ${
-              version === 'v2' ? 'bg-green-forest text-white' : 'bg-gray-200 text-gray-600'
+              version === 'v2' ? 'bg-green-forest text-paper-light' : 'bg-ink/10 text-ink/70'
             }`}
           >
             {version === 'v2' ? 'Formulario nuevo' : 'Formulario anterior'}
@@ -429,20 +427,20 @@ export default function FormularioDetailContent({
         {/* Responsible ownership alert */}
         {alertStyles && ownershipAlert.category !== 'none' && (
           <div
-            className={`border rounded-xl p-3 flex items-start gap-3 ${alertStyles.container}`}
+            className={`border-2 rounded-sticker p-3 flex items-start gap-3 ${alertStyles.container}`}
             role="alert"
           >
             <span
               className={`inline-block w-3 h-3 rounded-full shrink-0 mt-1.5 ${
                 ownershipAlert.category === 'red'
-                  ? 'bg-red-600'
+                  ? 'bg-signal'
                   : ownershipAlert.category === 'amber'
-                    ? 'bg-amber-500'
-                    : 'bg-yellow-500'
+                    ? 'bg-sun'
+                    : 'bg-sun'
               }`}
               aria-hidden="true"
             />
-            <p className="text-sm text-gray-800 leading-relaxed">{ownershipAlert.message}</p>
+            <p className="text-sm text-ink leading-relaxed">{ownershipAlert.message}</p>
           </div>
         )}
 
@@ -451,15 +449,15 @@ export default function FormularioDetailContent({
 
         {/* AI Evaluation card */}
         {form.evaluationState === 'skipped_blacklist' ? (
-          <div className="border border-red-200 bg-red-50 rounded-xl p-4 flex items-start gap-3">
+          <div className="border-2 border-signal/20 bg-signal/10 rounded-sticker p-4 flex items-start gap-3">
             <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
               🚫
             </span>
             <div className="flex flex-col gap-2 flex-1">
-              <p className="text-sm font-semibold text-red-800">
+              <p className="text-sm font-semibold text-signal">
                 Evaluación omitida por lista negra
               </p>
-              <p className="text-xs text-red-700 leading-relaxed">
+              <p className="text-xs text-signal leading-relaxed">
                 La ficha asociada está en lista negra, por lo que este formulario debe ser revisado
                 únicamente por personal autorizado.
               </p>
@@ -467,7 +465,7 @@ export default function FormularioDetailContent({
                 {form.applicantId && (
                   <PostulanteLink
                     applicantId={form.applicantId}
-                    className="text-red-800 bg-white border-red-300 hover:bg-red-100"
+                    className="text-signal bg-paper-light border-signal/30 hover:bg-signal/15"
                   />
                 )}
                 {currentUser && (
@@ -475,7 +473,7 @@ export default function FormularioDetailContent({
                     type="button"
                     onClick={() => setShowBlacklistEvalConfirm(true)}
                     disabled={isRetrying}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="px-3 py-1.5 text-xs font-semibold rounded-2xl bg-signal text-paper-light hover:bg-signal/80 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {isRetrying ? 'Evaluando...' : 'Evaluar de todos modos'}
                   </button>
@@ -484,26 +482,26 @@ export default function FormularioDetailContent({
             </div>
           </div>
         ) : form.evaluationState === 'skipped_error' ? (
-          <div className="border border-amber-200 bg-amber-50 rounded-xl p-4 flex items-start gap-3">
+          <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex items-start gap-3">
             <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
               ⚠
             </span>
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold text-amber-800">Evaluación omitida</p>
-              <p className="text-xs text-amber-700 leading-relaxed">
+              <p className="text-sm font-semibold text-ink">Evaluación omitida</p>
+              <p className="text-xs text-ink/80 leading-relaxed">
                 No se pudo verificar la identidad del postulante, por lo que la evaluación
                 automática quedó en pausa por seguridad.
               </p>
             </div>
           </div>
         ) : form.evaluationState === 'running' ? (
-          <div className="border border-blue-200 bg-blue-50 rounded-xl p-4 flex items-start gap-3">
+          <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex items-start gap-3">
             <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
               ⏳
             </span>
             <div className="flex flex-col gap-1">
-              <p className="text-sm font-semibold text-blue-800">Evaluación en progreso</p>
-              <p className="text-xs text-blue-700 leading-relaxed">
+              <p className="text-sm font-semibold text-ink">Evaluación en progreso</p>
+              <p className="text-xs text-green-dark leading-relaxed">
                 sof-IA está analizando este formulario. Los resultados aparecerán automáticamente.
               </p>
             </div>
@@ -518,12 +516,12 @@ export default function FormularioDetailContent({
             }}
           />
         ) : (
-          <div className="border border-gray-200 shadow rounded-xl  bg-gray-50  p-5 flex flex-col gap-4 ">
+          <div className="border-2 border-ink/10 shadow rounded-sticker  bg-paper  p-5 flex flex-col gap-4 ">
             {(() => {
               const ev = evaluation as NonNullable<typeof evaluation>;
               return (
                 <>
-                  <h2 className="font-semibold text-gray-800">
+                  <h2 className="font-semibold text-ink">
                     Evaluación de{' '}
                     <span className="text-paper bg-signal rounded-2xl px-2 py-1">sof-IA</span>
                   </h2>
@@ -531,7 +529,7 @@ export default function FormularioDetailContent({
                   {/* Score + recommendation */}
                   <div className="flex items-center gap-3 flex-wrap">
                     <div
-                      className={`text-3xl font-black px-4 py-2 rounded-xl ${SCORE_COLOR(ev.score)}`}
+                      className={`text-3xl font-black px-4 py-2 rounded-sticker ${SCORE_COLOR(ev.score)}`}
                     >
                       {ev.score}
                     </div>
@@ -544,17 +542,17 @@ export default function FormularioDetailContent({
 
                   {/* Summary */}
                   {ev.summary && (
-                    <p className="text-sm text-gray-600 leading-relaxed">{ev.summary}</p>
+                    <p className="text-sm text-ink/70 leading-relaxed">{ev.summary}</p>
                   )}
 
                   {/* Strengths */}
                   {ev.strengths.length > 0 && (
                     <div>
-                      <p className="text-sm font-semibold text-gray-700 mb-1">Fortalezas</p>
+                      <p className="text-sm font-semibold text-ink/80 mb-1">Fortalezas</p>
                       <ul className="flex flex-col gap-1">
                         {ev.strengths.map((s, i) => (
-                          <li key={i} className="flex gap-2 text-sm text-gray-700">
-                            <span className="text-green-600 mt-0.5 shrink-0">•</span>
+                          <li key={i} className="flex gap-2 text-sm text-ink/80">
+                            <span className="text-green-forest mt-0.5 shrink-0">•</span>
                             {s}
                           </li>
                         ))}
@@ -565,11 +563,11 @@ export default function FormularioDetailContent({
                   {/* Concerns */}
                   {ev.concerns.length > 0 && (
                     <div>
-                      <p className="text-sm font-semibold text-gray-700 mb-1">Riesgos</p>
+                      <p className="text-sm font-semibold text-ink/80 mb-1">Riesgos</p>
                       <ul className="flex flex-col gap-1">
                         {ev.concerns.map((c, i) => (
-                          <li key={i} className="flex gap-2 text-sm text-gray-700">
-                            <span className="text-red-500 mt-0.5 shrink-0">•</span>
+                          <li key={i} className="flex gap-2 text-sm text-ink/80">
+                            <span className="text-signal mt-0.5 shrink-0">•</span>
                             {c}
                           </li>
                         ))}
@@ -580,12 +578,10 @@ export default function FormularioDetailContent({
                   {/* Missing info */}
                   {ev.missingInformation.length > 0 && (
                     <div>
-                      <p className="text-sm font-semibold text-gray-700 mb-1">
-                        Información faltante
-                      </p>
+                      <p className="text-sm font-semibold text-ink/80 mb-1">Información faltante</p>
                       <ul className="flex flex-col gap-1">
                         {ev.missingInformation.map((m, i) => (
-                          <li key={i} className="flex gap-2 text-sm text-gray-500">
+                          <li key={i} className="flex gap-2 text-sm text-ink/60">
                             <span className="mt-0.5 shrink-0">•</span>
                             {m}
                           </li>
@@ -596,9 +592,7 @@ export default function FormularioDetailContent({
 
                   {/* Preferences */}
                   <div>
-                    <p className="text-sm font-semibold text-gray-700 mb-2">
-                      Preferencias del hogar
-                    </p>
+                    <p className="text-sm font-semibold text-ink/80 mb-2">Preferencias del hogar</p>
                     <div className="flex gap-2 flex-wrap">
                       <PreferenceBadge label={`Especie: ${ev.preferences.species}`} />
                       <PreferenceBadge label={`Tamaño: ${ev.preferences.size}`} />
@@ -617,8 +611,8 @@ export default function FormularioDetailContent({
         )}
 
         {/* Status selector */}
-        <div className="border border-gray-200 shadow rounded-xl p-4 bg-gray-50 flex flex-col gap-3">
-          <p className="text-sm font-semibold text-gray-700">Estado del formulario</p>
+        <div className="border-2 border-ink/10 shadow rounded-sticker p-4 bg-paper flex flex-col gap-3">
+          <p className="text-sm font-semibold text-ink/80">Estado del formulario</p>
           <div className="flex gap-2 flex-wrap">
             {(Object.keys(STATUS_LABELS) as GoogleFormStatus[]).map((s) => {
               const isActive = status === s;
@@ -630,10 +624,10 @@ export default function FormularioDetailContent({
                     key={s}
                     disabled={updatingStatus}
                     onClick={handleApprovedClick}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
+                    className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border-2 ${
                       isActive
                         ? `${STATUS_COLORS[s]} border-transparent`
-                        : 'border-gray-200 text-gray-500 hover:border-gray-400 bg-white'
+                        : 'border-ink/10 text-ink/60 hover:border-ink/25 bg-paper-light'
                     } disabled:opacity-50 disabled:cursor-not-allowed`}
                   >
                     {STATUS_LABELS[s]}
@@ -656,10 +650,10 @@ export default function FormularioDetailContent({
                       handleStatusChange(s);
                     }
                   }}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors border-2 ${
                     isActive
                       ? `${STATUS_COLORS[s]} border-transparent`
-                      : 'border-gray-200 text-gray-500 hover:border-gray-400 bg-white'
+                      : 'border-ink/10 text-ink/60 hover:border-ink/25 bg-paper-light'
                   } disabled:opacity-50 disabled:cursor-not-allowed`}
                 >
                   {STATUS_LABELS[s]}
@@ -670,20 +664,20 @@ export default function FormularioDetailContent({
 
           {/* Approval sub-options */}
           {showApprovalOptions && (
-            <div className="border border-green-200 bg-green-50 rounded-xl p-3 flex flex-col gap-2">
-              <p className="text-xs font-semibold text-green-800">¿Cómo querés aprobarlo?</p>
+            <div className="border-2 border-green-forest/20 bg-green-forest/10 rounded-sticker p-3 flex flex-col gap-2">
+              <p className="text-xs font-semibold text-ink">¿Cómo querés aprobarlo?</p>
               <div className="flex gap-2 flex-wrap">
                 <button
                   onClick={handleSoloApproved}
                   disabled={updatingStatus}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-green-300 text-green-800 hover:bg-green-100 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-2xl text-xs font-medium bg-paper-light border-2 border-green-forest/30 text-ink hover:bg-green-forest/15 transition-colors disabled:opacity-50"
                 >
                   Solo aprobado
                 </button>
                 <button
                   onClick={() => setShowAnimalPicker(true)}
                   disabled={updatingStatus}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-green-300 text-green-800 hover:bg-green-100 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-2xl text-xs font-medium bg-paper-light border-2 border-green-forest/30 text-ink hover:bg-green-forest/15 transition-colors disabled:opacity-50"
                 >
                   Aprobado para...
                 </button>
@@ -692,7 +686,7 @@ export default function FormularioDetailContent({
                     setShowApprovalOptions(false);
                     setShowAnimalPicker(false);
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors"
+                  className="px-3 py-1.5 rounded-2xl text-xs font-medium text-ink/60 hover:text-ink transition-colors"
                 >
                   Cancelar
                 </button>
@@ -702,15 +696,15 @@ export default function FormularioDetailContent({
 
           {/* Reject reason sub-options */}
           {showRejectReason && (
-            <div className="border border-red-200 bg-red-50 rounded-xl p-3 flex flex-col gap-2">
-              <p className="text-xs font-semibold text-red-800">Motivo del rechazo</p>
+            <div className="border-2 border-signal/20 bg-signal/10 rounded-sticker p-3 flex flex-col gap-2">
+              <p className="text-xs font-semibold text-signal">Motivo del rechazo</p>
               <textarea
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Ingresá el motivo (opcional, se guarda en el historial)..."
                 aria-label="Motivo del rechazo"
                 rows={2}
-                className="px-3 py-2 text-sm border border-red-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-400"
+                className="px-3 py-2 text-sm border-2 border-signal/20 rounded-2xl focus:outline-none focus:ring-2 focus:ring-signal"
               />
               <div className="flex gap-2 flex-wrap">
                 <button
@@ -719,13 +713,13 @@ export default function FormularioDetailContent({
                     handleStatusChange('rejected', undefined, rejectReason);
                   }}
                   disabled={updatingStatus}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-red-600 text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-2xl text-xs font-medium bg-signal text-paper-light hover:bg-signal/80 transition-colors disabled:opacity-50"
                 >
                   Rechazar
                 </button>
                 <button
                   onClick={() => setShowRejectReason(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-500 hover:text-gray-700 transition-colors"
+                  className="px-3 py-1.5 rounded-2xl text-xs font-medium text-ink/60 hover:text-ink transition-colors"
                 >
                   Cancelar
                 </button>
@@ -735,19 +729,19 @@ export default function FormularioDetailContent({
 
           {/* Animal picker */}
           {showAnimalPicker && (
-            <div className="border border-green-200 bg-white rounded-xl p-3 flex flex-col gap-2">
-              <p className="text-xs font-semibold text-gray-700">Seleccionar animal</p>
+            <div className="border-2 border-green-forest/20 bg-paper-light rounded-sticker p-3 flex flex-col gap-2">
+              <p className="text-xs font-semibold text-ink/80">Seleccionar animal</p>
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Buscar animal..."
-                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                className="w-full px-3 py-2 text-sm border-2 border-ink/10 rounded-2xl focus:outline-none focus:ring-2 focus:ring-green-forest focus:border-transparent"
                 autoFocus
               />
               <div className="max-h-48 overflow-y-auto flex flex-col gap-1">
                 {filteredAnimals.length === 0 ? (
-                  <p className="text-xs text-gray-400 text-center py-2">
+                  <p className="text-xs text-ink/50 text-center py-2">
                     {searchTerm ? 'Sin resultados' : 'No hay animales disponibles'}
                   </p>
                 ) : (
@@ -756,7 +750,7 @@ export default function FormularioDetailContent({
                       key={animal.id}
                       onClick={() => handleApprovedForAnimal(animal)}
                       disabled={updatingStatus}
-                      className="flex items-center gap-2 px-3 py-2 text-sm text-left rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-2 px-3 py-2 text-sm text-left rounded-2xl hover:bg-green-forest/10 transition-colors disabled:opacity-50"
                     >
                       {animal.images?.[0]?.imgUrl ? (
                         <img
@@ -765,13 +759,13 @@ export default function FormularioDetailContent({
                           className="w-8 h-8 rounded-full object-cover shrink-0"
                         />
                       ) : (
-                        <span className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-xs text-gray-500 shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-paper flex items-center justify-center text-xs text-ink/60 shrink-0">
                           {animal.name.charAt(0).toUpperCase()}
                         </span>
                       )}
                       <div className="min-w-0">
-                        <p className="font-medium text-gray-900 truncate">{animal.name}</p>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="font-medium text-ink truncate">{animal.name}</p>
+                        <p className="text-xs text-ink/60 truncate">
                           {animal.species} · {animal.size} · {animal.status}
                         </p>
                       </div>
@@ -784,13 +778,13 @@ export default function FormularioDetailContent({
 
           {/* Assigned animal info */}
           {status === 'approved' && form.approvedAnimalName && !showApprovalOptions && (
-            <div className="flex items-center gap-2 text-sm text-green-800 bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-2 text-sm text-ink bg-green-forest/10 border-2 border-green-forest/20 rounded-2xl px-3 py-2">
               <span className="font-medium">✓ Aprobado para:</span>
               <span className="font-semibold">{form.approvedAnimalName}</span>
               <button
                 onClick={handleRemoveAnimal}
                 disabled={updatingStatus}
-                className="ml-auto text-xs text-red-600 hover:text-red-800 underline disabled:opacity-50"
+                className="ml-auto text-xs text-signal hover:text-signal underline disabled:opacity-50"
               >
                 Quitar
               </button>
@@ -803,9 +797,9 @@ export default function FormularioDetailContent({
 
         {/* Raw answers */}
         <div className="flex flex-col gap-3">
-          <h2 className="font-semibold text-gray-800">Respuestas completas</h2>
+          <h2 className="font-semibold text-ink">Respuestas completas</h2>
           {rawAnswers.length === 0 ? (
-            <p className="text-sm text-gray-400 italic">Sin respuestas disponibles.</p>
+            <p className="text-sm text-ink/50 italic">Sin respuestas disponibles.</p>
           ) : (
             <div className="flex flex-col gap-3">
               {fieldDefinitions.map(({ field, label }) => {
@@ -816,12 +810,12 @@ export default function FormularioDetailContent({
                 return (
                   <div
                     key={field}
-                    className="border border-gray-200 rounded-xl p-4 bg-gray-50 shadow"
+                    className="border-2 border-ink/10 rounded-sticker p-4 bg-paper shadow"
                   >
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">
+                    <p className="text-xs font-semibold text-ink/60 uppercase tracking-wide mb-1">
                       {label}
                     </p>
-                    <p className="text-sm text-gray-800 leading-relaxed">
+                    <p className="text-sm text-ink leading-relaxed">
                       {value.trim() || 'Sin respuesta'}
                     </p>
                   </div>
@@ -849,13 +843,13 @@ export default function FormularioDetailContent({
       >
         <label
           htmlFor="blacklist-override-reason"
-          className="block text-xs font-semibold text-gray-600 mb-1"
+          className="block text-xs font-semibold text-ink/70 mb-1"
         >
           Motivo (opcional)
         </label>
         <textarea
           id="blacklist-override-reason"
-          className="w-full h-20 p-2 border border-gray-300 rounded-lg text-sm field-sizing-content"
+          className="w-full h-20 p-2 border-2 border-ink/15 rounded-2xl text-sm field-sizing-content"
           placeholder="Ej.: salió de la lista negra, revisión especial..."
           value={blacklistOverrideReason}
           onChange={(e) => setBlacklistOverrideReason(e.target.value)}
@@ -874,7 +868,7 @@ export default function FormularioDetailContent({
  */
 function PreferenceBadge({ label }: { label: string }) {
   return (
-    <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium">
+    <span className="text-xs px-2 py-0.5 rounded-full bg-paper text-ink/70 font-medium">
       {label}
     </span>
   );
@@ -893,8 +887,9 @@ function PostulanteLink({ applicantId, className }: { applicantId: string; class
   return (
     <Link
       href={`/plam-admin/postulantes/${applicantId}`}
-      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
-        className ?? 'text-green-forest bg-green-50 border-green-300 hover:bg-green-100'
+      className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-2xl border-2 transition-colors ${
+        className ??
+        'text-green-forest bg-green-forest/10 border-green-forest/30 hover:bg-green-forest/15'
       }`}
     >
       <svg

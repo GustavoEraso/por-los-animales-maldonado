@@ -336,30 +336,30 @@ export default function AnimalFamilySection({
 
   return (
     <section className="flex flex-col items-center gap-6 px-9 py-4 w-full max-w-7xl">
-      <h2 className="text-2xl font-bold text-green-dark">Familia</h2>
+      <h2 className="font-display text-2xl font-extrabold text-ink">Familia</h2>
 
       {/* Parents */}
       <div className="w-full">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-xl font-semibold text-green-dark">Padres</h3>
+          <h3 className="text-xl font-semibold text-ink">Padres</h3>
         </div>
         <div className="flex flex-wrap gap-4 justify-center">
           {/* Mother slot */}
           <div className="flex flex-col items-center gap-2">
-            <span className="text-sm font-semibold text-gray-600">Madre</span>
+            <span className="text-sm font-semibold text-ink/70">Madre</span>
             {mother ? (
               <div className="w-48">
                 <Card animal={mother} href={`/plam-admin/animales/${mother.id}`} adminView />
               </div>
             ) : (
-              <div className="w-48 h-48 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-xl text-gray-400 text-sm text-center p-2">
+              <div className="w-48 h-48 flex items-center justify-center border-2 border-dashed border-ink/15 rounded-sticker text-ink/50 text-sm text-center p-2">
                 Sin madre asociada
               </div>
             )}
             <button
               type="button"
               onClick={() => setMotherModalOpen(true)}
-              className="text-sm bg-green-forest text-white px-3 py-1.5 rounded-lg hover:bg-green-dark transition cursor-pointer"
+              className="text-sm bg-green-forest text-paper-light px-3 py-1.5 rounded-2xl hover:bg-green-dark transition cursor-pointer"
             >
               {animal.motherId ? 'Cambiar madre' : 'Asociar madre'}
             </button>
@@ -367,7 +367,7 @@ export default function AnimalFamilySection({
               <button
                 type="button"
                 onClick={() => handleParentChange('mother', '')}
-                className="text-xs text-red-600 hover:text-red-700 font-semibold cursor-pointer"
+                className="text-xs text-signal hover:text-signal font-semibold cursor-pointer"
               >
                 Quitar madre
               </button>
@@ -376,20 +376,20 @@ export default function AnimalFamilySection({
 
           {/* Father slot */}
           <div className="flex flex-col items-center gap-2">
-            <span className="text-sm font-semibold text-gray-600">Padre</span>
+            <span className="text-sm font-semibold text-ink/70">Padre</span>
             {father ? (
               <div className="w-48">
                 <Card animal={father} href={`/plam-admin/animales/${father.id}`} adminView />
               </div>
             ) : (
-              <div className="w-48 h-48 flex items-center justify-center border-2 border-dashed border-gray-300 rounded-xl text-gray-400 text-sm text-center p-2">
+              <div className="w-48 h-48 flex items-center justify-center border-2 border-dashed border-ink/15 rounded-sticker text-ink/50 text-sm text-center p-2">
                 Sin padre asociado
               </div>
             )}
             <button
               type="button"
               onClick={() => setFatherModalOpen(true)}
-              className="text-sm bg-green-forest text-white px-3 py-1.5 rounded-lg hover:bg-green-dark transition cursor-pointer"
+              className="text-sm bg-green-forest text-paper-light px-3 py-1.5 rounded-2xl hover:bg-green-dark transition cursor-pointer"
             >
               {animal.fatherId ? 'Cambiar padre' : 'Asociar padre'}
             </button>
@@ -397,7 +397,7 @@ export default function AnimalFamilySection({
               <button
                 type="button"
                 onClick={() => handleParentChange('father', '')}
-                className="text-xs text-red-600 hover:text-red-700 font-semibold cursor-pointer"
+                className="text-xs text-signal hover:text-signal font-semibold cursor-pointer"
               >
                 Quitar padre
               </button>
@@ -410,14 +410,14 @@ export default function AnimalFamilySection({
       {animal.litterId && (
         <div className="w-full">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xl font-semibold text-green-dark">
+            <h3 className="text-xl font-semibold text-ink">
               🐾 Hermanos de camada ({animal.litterName || 'Camada'})
             </h3>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setSiblingMenuOpen((prev) => !prev)}
-                className="text-sm bg-amber-500 text-white px-3 py-1.5 rounded-lg hover:bg-amber-600 transition flex items-center gap-1 cursor-pointer"
+                className="text-sm bg-sun text-ink px-3 py-1.5 rounded-2xl hover:bg-sun/90 transition flex items-center gap-1 cursor-pointer"
               >
                 + Agregar hermano
               </button>
@@ -428,10 +428,10 @@ export default function AnimalFamilySection({
                     onClick={() => setSiblingMenuOpen(false)}
                     aria-label="Cerrar menú"
                   />
-                  <div className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border z-50 min-w-[180px] overflow-hidden">
+                  <div className="absolute right-0 top-full mt-1 bg-paper-light rounded-2xl shadow-sticker-lg border-2 z-50 min-w-[180px] overflow-hidden">
                     <Link
                       href={`/plam-admin/animales/crear?litterId=${encodeURIComponent(animal.litterId)}&litterName=${encodeURIComponent(animal.litterName || '')}&motherId=${encodeURIComponent(animal.motherId || '')}&fatherId=${encodeURIComponent(animal.fatherId || '')}`}
-                      className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-paper transition"
+                      className="block px-4 py-2.5 text-sm text-ink/80 hover:bg-paper transition"
                       onClick={() => setSiblingMenuOpen(false)}
                     >
                       🆕 Crear nuevo
@@ -442,7 +442,7 @@ export default function AnimalFamilySection({
                         setSiblingMenuOpen(false);
                         setSiblingModalOpen(true);
                       }}
-                      className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-paper transition cursor-pointer"
+                      className="w-full text-left px-4 py-2.5 text-sm text-ink/80 hover:bg-paper transition cursor-pointer"
                     >
                       🔗 Asociar existente
                     </button>
@@ -463,7 +463,7 @@ export default function AnimalFamilySection({
               ))}
             </div>
           ) : (
-            <p className="text-gray-500 text-center py-4">No hay otros hermanos en esta camada</p>
+            <p className="text-ink/60 text-center py-4">No hay otros hermanos en esta camada</p>
           )}
         </div>
       )}
@@ -471,7 +471,7 @@ export default function AnimalFamilySection({
       {/* Offspring */}
       {offspring.length > 0 && (
         <div className="w-full">
-          <h3 className="text-xl font-semibold text-green-dark mb-3">Hijos ({offspring.length})</h3>
+          <h3 className="text-xl font-semibold text-ink mb-3">Hijos ({offspring.length})</h3>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 w-full">
             {offspring.map((child) => (
               <Card
@@ -486,7 +486,7 @@ export default function AnimalFamilySection({
       )}
 
       {!hasFamily && !animal.litterId && (
-        <p className="text-gray-400 text-center py-2">
+        <p className="text-ink/50 text-center py-2">
           Este animal no tiene relaciones familiares registradas
         </p>
       )}

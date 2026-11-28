@@ -276,16 +276,16 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="plam-admin">
-      <section className=" bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
+      <section className="admin-page paper-section flex flex-col items-center gap-4">
         <div className="flex flex-col sm:flex-row gap-2 items-center justify-between w-full ">
-          <div className="flex  bg-paper p-3 rounded  justify-center-safe">
-            <div className="flex items-center gap-2 rounded p-2 bg-sun">
-              <FilterIcon size="md" className="text-gray-600" title="Filtros activos" />
+          <div className="flex  bg-paper p-3 rounded-2xl  justify-center-safe">
+            <div className="flex items-center gap-2 rounded-2xl p-2 bg-sun">
+              <FilterIcon size="md" className="text-ink/70" title="Filtros activos" />
               <h3 className=" text-2xl font-bold underline">Casos</h3>
             </div>
             <Link
               href={'/plam-admin/animales/linea-tiempo'}
-              className="flex items-center gap-2 px-2 text-gray-400"
+              className="flex items-center gap-2 px-2 text-ink/50"
             >
               <CalendarIcon size="md" title="Calendario de adopciones" />
               <h4 className="text-2xl font-bold underline">Eventos</h4>
@@ -294,19 +294,17 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
 
           <Link
             href="/plam-admin/animales/crear"
-            className=" hidden  sm:flex items-center gap-2 text-2xl bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors shadow-sm  font-semibold"
+            className=" hidden  sm:flex items-center gap-2 text-2xl bg-green-forest text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition-colors shadow-sticker-sm  font-semibold"
           >
             + Nuevo Caso
           </Link>
 
           {/* View Toggle Buttons */}
-          <div className="flex items-center gap-1 bg-paper rounded-lg p-1 shadow-sm">
+          <div className="flex items-center gap-1 bg-paper rounded-2xl p-1 shadow-sticker-sm">
             <button
               onClick={() => setInfoModeRender('grid')}
-              className={`p-2 rounded transition-colors ${
-                infoModeRender === 'grid'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+              className={`p-2 rounded-2xl transition-colors ${
+                infoModeRender === 'grid' ? 'bg-ink text-paper-light' : 'text-ink/70 hover:bg-paper'
               }`}
               title="Vista de cuadrícula"
             >
@@ -314,10 +312,10 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
             </button>
             <button
               onClick={() => setInfoModeRender('table')}
-              className={`p-2 rounded transition-colors ${
+              className={`p-2 rounded-2xl transition-colors ${
                 infoModeRender === 'table'
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'bg-ink text-paper-light'
+                  : 'text-ink/70 hover:bg-paper'
               }`}
               title="Vista de tabla"
             >
@@ -342,49 +340,49 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
           </div>
         )}
         {infoModeRender === 'table' && (
-          <div className="  w-full relative overflow-x-auto shadow-md rounded-lg ">
-            <table className="w-full text-sm text-left rtl:text-right text-gray-500">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+          <div className="  w-full relative overflow-x-auto shadow-sticker rounded-2xl ">
+            <table className="w-full text-sm text-left rtl:text-right text-ink/60">
+              <thead className="text-xs text-ink/80 uppercase bg-paper">
                 <tr>
                   <th className="w-fit" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'id' })}
                     >{`ID ${renderDirection('id')}`}</button>
                   </th>
                   <th className="w-fit" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'name' })}
                     >{`NOMBRE ${renderDirection('name')}`}</button>
                   </th>
                   <th className="w-fit hidden sm:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'gender' })}
                     >{`GENERO ${renderDirection('gender')}`}</button>
                   </th>
                   <th className="w-fit hidden md:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'species' })}
                     >{`ESPECIE ${renderDirection('species')}`}</button>
                   </th>
                   <th className="w-fit hidden md:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'lifeStage' })}
                     >{`EDAD ${renderDirection('lifeStage')}`}</button>
                   </th>
                   <th className="w-fit" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'status' })}
                     >{`SITUACIÓN ${renderDirection('status')}`}</button>
                   </th>
                   <th className="w-fit hidden sm:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'isAvailable' })}
                     >{`VISIBLE ${renderDirection('isAvailable')}`}</button>
                   </th>
@@ -402,41 +400,41 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
               <tbody>
                 {filteredAnimals.length > 0 &&
                   sortedAnimals?.map((animal) => (
-                    <tr key={animal.id} className="bg-white border-b hover:bg-gray-50">
+                    <tr key={animal.id} className="bg-paper-light border-b-2 hover:bg-paper">
                       <th
                         scope="row"
-                        className="px-2 py-4 outline-1 outline-slate-200 font-medium text-gray-900 whitespace-nowrap text-center"
+                        className="px-2 py-4 outline-1 outline-ink/10 font-medium text-ink whitespace-nowrap text-center"
                       >
                         {animal.id}
                       </th>
-                      <td className="px-2 py-4 outline-1 outline-slate-200">
+                      <td className="px-2 py-4 outline-1 outline-ink/10">
                         {animal.name}
                         {animal.litterId && (
-                          <span className="ml-1 bg-amber-100 text-amber-800 text-xs px-1.5 py-0.5 rounded">
+                          <span className="ml-1 bg-sun/25 text-ink text-xs px-1.5 py-0.5 rounded-2xl">
                             🐾 {animal.litterName || 'Camada'}
                           </span>
                         )}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 hidden sm:table-cell">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 hidden sm:table-cell">
                         {animal.gender}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 hidden md:table-cell ">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 hidden md:table-cell ">
                         {animal.species}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 hidden md:table-cell">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 hidden md:table-cell">
                         {animal.lifeStage}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 text-nowrap">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 text-nowrap">
                         {animal.status}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 text-nowrap ">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 text-nowrap ">
                         {animal.isVisible ? 'Sí' : 'No'}
                       </td>
                       <td className="px-2 py-4 text-right">
                         <Link
                           href={`/plam-admin/animales/${animal.id}`}
                           prefetch={false}
-                          className="font-medium text-green-600 hover:underline flex items-center justify-end gap-1"
+                          className="font-medium text-green-forest hover:underline flex items-center justify-end gap-1"
                         >
                           <EyeIcon size={16} title="Ver detalles" />
                           <span className="hidden lg:inline">Ver Detalles</span>
@@ -446,7 +444,7 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
                         <Link
                           href={`/plam-admin/animales/editar/${animal.id}`}
                           prefetch={false}
-                          className="font-medium text-blue-600 hover:underline flex items-center justify-end gap-1"
+                          className="font-medium text-green-forest hover:underline flex items-center justify-end gap-1"
                         >
                           <EditIcon size={16} title="Editar animal" />
                           <span className="hidden lg:inline">Editar</span>
@@ -461,14 +459,14 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
         {filteredAnimals.length < 1 && <p className="text-center">No hay animales que mostar</p>}
 
         <Link
-          className="bg-green-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300 flex items-center gap-2"
+          className="bg-green-forest text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300 flex items-center gap-2"
           href="/plam-admin/animales/casos-cerrados"
         >
           <HeartIcon size={20} title="Ver animales adoptados" color="white" />
           Casos Cerrados
         </Link>
         <Link
-          className="bg-red-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300 flex items-center gap-2"
+          className="bg-signal text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-signal/80 transition duration-300 flex items-center gap-2"
           href="/plam-admin/animales/papelera"
         >
           <TrashIcon size={20} title="Ver papelera" color="white" />

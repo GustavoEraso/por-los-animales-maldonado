@@ -77,7 +77,7 @@ interface UploadImagesProps {
  *         <img
  *           src={img.imgUrl}
  *           alt={img.imgAlt}
- *           className="w-full h-full object-cover rounded-lg"
+ *           className="w-full h-full object-cover rounded-2xl"
  *         />
  *       </div>
  *     ))}
@@ -156,7 +156,7 @@ export default function UploadImages({
           <button
             type="button"
             onClick={() => open?.()}
-            className="bg-signal text-white px-4 py-2 rounded hover:bg-sun flex items-center gap-2"
+            className="bg-signal text-paper-light px-4 py-2 rounded-2xl hover:bg-sun flex items-center gap-2"
           >
             {enableCropping ? (
               <CropIcon size={20} title="Cortar y subir" color="white" />

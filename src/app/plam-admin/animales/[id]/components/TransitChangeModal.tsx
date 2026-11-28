@@ -116,7 +116,7 @@ export default function TransitChangeModal({
 
   return (
     <Modal
-      buttonStyles="bg-purple-600 text-white text-3xl px-4 py-2 rounded hover:bg-purple-700 transition duration-300"
+      buttonStyles="bg-ink text-paper-light text-3xl px-4 py-2 rounded-2xl hover:bg-ink/90 transition duration-300"
       buttonText={
         <div className="flex flex-row gap-2 justify-center items-center">
           <SwapIcon size={24} />
@@ -127,19 +127,17 @@ export default function TransitChangeModal({
       setIsOpen={setTransitChangeModalOpen}
     >
       <section className="flex flex-col items-center justify-start bg-paper w-full h-full p-6 gap-4 text-left overflow-y-auto">
-        <h2 className="font-extrabold text-4xl sm:text-5xl text-green-dark text-center">
+        <h2 className="font-extrabold text-4xl sm:text-5xl text-ink text-center">
           Cambiar Tránsito
         </h2>
 
         <div className="w-full max-w-2xl space-y-4">
           {/* Contact Name */}
           <div>
-            <label className="block text-green-dark font-semibold mb-2">
-              Nombre del Nuevo Transitorio *
-            </label>
+            <label className="admin-label mb-2">Nombre del Nuevo Transitorio *</label>
             <input
               type="text"
-              className="w-full p-2 border-2 border-green-dark bg-white rounded-lg"
+              className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
               placeholder="Nombre completo"
               value={transitChangeData.contactName}
               onChange={(e) =>
@@ -150,7 +148,7 @@ export default function TransitChangeModal({
 
           {/* Contacts */}
           <div>
-            <label className="block text-green-dark font-semibold mb-2">Contactos *</label>
+            <label className="admin-label mb-2">Contactos *</label>
             <datalist id="contact-label-suggestions">
               <option value="Familiar" />
               <option value="Pareja" />
@@ -163,7 +161,7 @@ export default function TransitChangeModal({
             {transitChangeData.contacts.map((contact, index) => (
               <div key={index} className="flex flex-wrap gap-2 mb-2">
                 <select
-                  className="p-2 border-2 border-green-dark bg-white rounded-lg"
+                  className="p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                   value={contact.type}
                   onChange={(e) => {
                     const newContacts = [...transitChangeData.contacts];
@@ -177,7 +175,7 @@ export default function TransitChangeModal({
                 </select>
                 <input
                   type="text"
-                  className="p-2 border-2 border-green-dark bg-white rounded-lg w-28"
+                  className="p-2 border-2 border-green-dark bg-paper-light rounded-2xl w-28"
                   placeholder="Etiqueta"
                   list="contact-label-suggestions"
                   value={contact.label || ''}
@@ -189,7 +187,7 @@ export default function TransitChangeModal({
                 />
                 <input
                   type="text"
-                  className="flex-1 min-w-[120px] p-2 border-2 border-green-dark bg-white rounded-lg"
+                  className="flex-1 min-w-[120px] p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
                   placeholder="Valor del contacto"
                   value={contact.value}
                   onChange={(e) => {
@@ -200,7 +198,7 @@ export default function TransitChangeModal({
                 />
                 {transitChangeData.contacts.length > 1 && (
                   <button
-                    className="bg-red-500 text-white px-3 py-2 rounded-lg hover:bg-red-600"
+                    className="bg-signal text-paper-light px-3 py-2 rounded-2xl hover:bg-signal/90"
                     onClick={() => {
                       const newContacts = transitChangeData.contacts.filter((_, i) => i !== index);
                       setTransitChangeData((prev) => ({ ...prev, contacts: newContacts }));
@@ -211,12 +209,12 @@ export default function TransitChangeModal({
                 )}
               </div>
             ))}
-            <p className="text-xs text-gray-500 mt-1 mb-2">
+            <p className="text-xs text-ink/60 mt-1 mb-2">
               Las etiquetas son opcionales. Sirven para identificar de quién es cada contacto (ej:
               familiar, pareja).
             </p>
             <button
-              className="bg-green-dark text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300 mt-2"
+              className="bg-green-dark text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300 mt-2"
               onClick={() => {
                 setTransitChangeData((prev) => ({
                   ...prev,
@@ -230,9 +228,9 @@ export default function TransitChangeModal({
 
           {/* Note */}
           <div>
-            <label className="block text-green-dark font-semibold mb-2">Nota del Cambio *</label>
+            <label className="admin-label mb-2">Nota del Cambio *</label>
             <textarea
-              className="w-full h-32 p-2 border-2 border-green-dark bg-white rounded-lg field-sizing-content"
+              className="w-full h-32 p-2 border-2 border-green-dark bg-paper-light rounded-2xl field-sizing-content"
               placeholder="Escribe información sobre el cambio de tránsito..."
               value={transitChangeData.note}
               onChange={(e) => setTransitChangeData((prev) => ({ ...prev, note: e.target.value }))}
@@ -240,7 +238,7 @@ export default function TransitChangeModal({
           </div>
 
           <button
-            className="w-full bg-green-dark text-white text-xl px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-green-dark text-paper-light text-xl px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={
               !transitChangeData.contactName.trim() ||
               !transitChangeData.note.trim() ||

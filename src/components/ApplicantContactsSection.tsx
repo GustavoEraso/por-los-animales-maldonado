@@ -26,9 +26,9 @@ const STATUS_ORDER = {
 } as const;
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  confirmed: 'bg-green-100 text-green-700',
-  discarded: 'bg-gray-100 text-gray-500',
+  pending: 'bg-sun/25 text-ink',
+  confirmed: 'bg-green-forest/15 text-green-forest',
+  discarded: 'bg-paper text-ink/60',
 };
 
 const CONTACT_KIND_LABELS: Record<ApplicantContactKind, string> = {
@@ -372,11 +372,11 @@ export default function ApplicantContactsSection({
   };
 
   return (
-    <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
+    <section className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-6">
       <div className="flex items-center gap-2 flex-wrap">
-        <h2 className="text-xl font-bold text-green-dark">Contactos</h2>
+        <h2 className="text-xl font-bold text-ink">Contactos</h2>
         {pendingCount > 0 && (
-          <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800">
+          <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-sun/25 text-ink">
             {pendingCount} sin confirmar
           </span>
         )}
@@ -384,13 +384,13 @@ export default function ApplicantContactsSection({
           <button
             type="button"
             onClick={onAddContact}
-            className="ml-auto px-3 py-1.5 rounded-lg bg-green-forest hover:bg-green-dark text-xs font-semibold text-white"
+            className="ml-auto px-3 py-1.5 rounded-2xl bg-green-forest hover:bg-green-dark text-xs font-semibold text-paper-light"
           >
             + Agregar contacto
           </button>
         )}
       </div>
-      <p className="text-xs text-gray-400 mt-1">
+      <p className="text-xs text-ink/50 mt-1">
         El email automático de Google se confirma solo. Los contactos Celular se indexan al
         confirmarlos; los de tipo Otro son solo visibles.
       </p>
@@ -412,17 +412,17 @@ export default function ApplicantContactsSection({
             return (
               <li
                 key={`${contact.type}-${contact.value}-${status}-${index}`}
-                className="bg-gray-50 rounded-lg border border-gray-200 p-3"
+                className="bg-paper rounded-2xl border-2 border-ink/10 p-3"
               >
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium">
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-paper text-ink/70 font-medium">
                     {CONTACT_KIND_LABELS[kind]}
                   </span>
                   {contact.label && (
-                    <span className="text-sm font-semibold text-gray-800">{contact.label}</span>
+                    <span className="text-sm font-semibold text-ink">{contact.label}</span>
                   )}
                   <span
-                    className={`text-sm ${status === 'discarded' ? 'text-gray-400 line-through' : 'text-gray-800'}`}
+                    className={`text-sm ${status === 'discarded' ? 'text-ink/50 line-through' : 'text-ink'}`}
                   >
                     {contact.value}
                   </span>
@@ -441,20 +441,20 @@ export default function ApplicantContactsSection({
                   kind !== 'other' &&
                   contact.normalizedValue &&
                   contact.normalizedValue !== contact.value && (
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="text-xs text-ink/50 mt-0.5">
                       Normalizado: {contact.normalizedValue}
                     </p>
                   )}
 
                 {conflicts.length > 0 && (
-                  <p className="text-xs text-amber-700 mt-1">
+                  <p className="text-xs text-ink/80 mt-1">
                     ⚠ También está en{' '}
                     {conflicts.map((other, otherIndex) => (
                       <span key={other.applicantId}>
                         {otherIndex > 0 ? ', ' : ''}
                         <Link
                           href={`/plam-admin/postulantes/${other.applicantId}`}
-                          className="underline hover:text-amber-900"
+                          className="underline hover:text-ink"
                         >
                           {other.name}
                         </Link>
@@ -463,7 +463,7 @@ export default function ApplicantContactsSection({
                   </p>
                 )}
 
-                <p className="text-xs text-gray-400 mt-1">
+                <p className="text-xs text-ink/50 mt-1">
                   Visto en {contact.sourceFormIds.length}{' '}
                   {contact.sourceFormIds.length === 1 ? 'formulario' : 'formularios'}
                   {contact.labels?.includes('manual') ? ' · agregado manualmente' : ''}
@@ -478,7 +478,7 @@ export default function ApplicantContactsSection({
                           <button
                             type="button"
                             onClick={() => openReview(contact)}
-                            className="px-3 py-1.5 rounded-lg bg-green-forest hover:bg-green-dark text-xs font-semibold text-white"
+                            className="px-3 py-1.5 rounded-2xl bg-green-forest hover:bg-green-dark text-xs font-semibold text-paper-light"
                           >
                             Revisar y confirmar
                           </button>
@@ -486,7 +486,7 @@ export default function ApplicantContactsSection({
                         <button
                           type="button"
                           onClick={() => handleDiscard(contact)}
-                          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                          className="px-3 py-1.5 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
                         >
                           Descartar
                         </button>
@@ -497,14 +497,14 @@ export default function ApplicantContactsSection({
                         <button
                           type="button"
                           onClick={() => openEdit(contact)}
-                          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                          className="px-3 py-1.5 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
                         >
                           Editar
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRemove(contact)}
-                          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                          className="px-3 py-1.5 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
                         >
                           Quitar
                         </button>
@@ -515,14 +515,14 @@ export default function ApplicantContactsSection({
                         <button
                           type="button"
                           onClick={() => handleRestore(contact)}
-                          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                          className="px-3 py-1.5 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
                         >
                           Restaurar
                         </button>
                         <button
                           type="button"
                           onClick={() => handleRemove(contact)}
-                          className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                          className="px-3 py-1.5 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
                         >
                           Quitar
                         </button>
@@ -531,7 +531,7 @@ export default function ApplicantContactsSection({
                   </div>
                 )}
                 {isProtected && (
-                  <p className="text-xs text-gray-400 mt-2">
+                  <p className="text-xs text-ink/50 mt-2">
                     Email automático de Google: siempre confirmado y no se puede quitar.
                   </p>
                 )}
@@ -540,17 +540,17 @@ export default function ApplicantContactsSection({
           })}
         </ul>
       ) : (
-        <p className="text-sm text-gray-400 mt-3">Sin contactos registrados.</p>
+        <p className="text-sm text-ink/50 mt-3">Sin contactos registrados.</p>
       )}
 
       {reviewing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg bg-white rounded-xl p-6 flex flex-col gap-4">
-            <h2 className="text-lg font-bold text-green-dark">Confirmar contacto</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+          <div className="w-full max-w-lg bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+            <h2 className="text-lg font-bold text-ink">Confirmar contacto</h2>
 
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-              <p className="text-xs text-gray-500">El postulante escribió:</p>
-              <p className="text-sm text-gray-800 whitespace-pre-wrap break-words mt-1">
+            <div className="bg-paper border-2 border-ink/10 rounded-2xl p-3">
+              <p className="text-xs text-ink/60">El postulante escribió:</p>
+              <p className="text-sm text-ink whitespace-pre-wrap break-words mt-1">
                 {reviewing.value}
               </p>
             </div>
@@ -561,7 +561,7 @@ export default function ApplicantContactsSection({
               ))}
             </datalist>
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-ink/60">
               Revisá los datos. Elegí Celular u Otro, agregá una etiqueta si hace falta (ej. Pareja)
               y usá una fila por número.
             </p>
@@ -570,7 +570,7 @@ export default function ApplicantContactsSection({
               {draftValues.map((draft, index) => (
                 <div
                   key={`draft-${index}`}
-                  className="flex flex-wrap items-center gap-2 bg-gray-50 border border-gray-200 rounded-lg p-2"
+                  className="flex flex-wrap items-center gap-2 bg-paper border-2 border-ink/10 rounded-2xl p-2"
                 >
                   <select
                     value={draft.kind}
@@ -584,7 +584,7 @@ export default function ApplicantContactsSection({
                       )
                     }
                     aria-label={`Tipo ${index + 1}`}
-                    className="px-2 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                    className="px-2 py-2 rounded-2xl border-2 border-ink/10 bg-paper-light text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                   >
                     <option value="celular">Celular</option>
                     <option value="other">Otro</option>
@@ -602,7 +602,7 @@ export default function ApplicantContactsSection({
                     list="applicant-contact-label-suggestions"
                     placeholder="Etiqueta"
                     aria-label={`Etiqueta ${index + 1}`}
-                    className="w-28 px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                    className="w-28 px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                   />
                   <input
                     type={
@@ -618,7 +618,7 @@ export default function ApplicantContactsSection({
                     }
                     placeholder="Valor del contacto"
                     aria-label={`Valor ${index + 1}`}
-                    className="flex-1 min-w-[140px] px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                    className="flex-1 min-w-[140px] px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                   />
                   {draftValues.length > 1 && (
                     <button
@@ -628,7 +628,7 @@ export default function ApplicantContactsSection({
                           current.filter((_, entryIndex) => entryIndex !== index)
                         )
                       }
-                      className="px-2 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+                      className="px-2 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
                       aria-label={`Quitar valor ${index + 1}`}
                     >
                       Quitar
@@ -643,19 +643,19 @@ export default function ApplicantContactsSection({
               onClick={() =>
                 setDraftValues((current) => [...current, { value: '', kind: 'celular', label: '' }])
               }
-              className="self-start px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700"
+              className="self-start px-3 py-1.5 rounded-2xl bg-paper hover:bg-ink/10 text-xs font-semibold text-ink/80"
             >
               Agregar otro
             </button>
 
-            {error && <p className="text-sm text-red-600">{error}</p>}
+            {error && <p className="text-sm text-signal">{error}</p>}
 
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={closeReview}
                 disabled={saving}
-                className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80 disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -663,7 +663,7 @@ export default function ApplicantContactsSection({
                 type="button"
                 onClick={handleConfirm}
                 disabled={saving}
-                className="px-4 py-2 rounded-lg bg-green-forest hover:bg-green-dark text-sm font-semibold text-white disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-green-forest hover:bg-green-dark text-sm font-semibold text-paper-light disabled:opacity-50"
               >
                 Confirmar
               </button>
@@ -673,9 +673,9 @@ export default function ApplicantContactsSection({
       )}
 
       {editingContact && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md bg-white rounded-xl p-6 flex flex-col gap-4">
-            <h2 className="text-lg font-bold text-green-dark">Editar contacto</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+          <div className="w-full max-w-md bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+            <h2 className="text-lg font-bold text-ink">Editar contacto</h2>
 
             <div className="flex flex-col gap-2">
               <select
@@ -687,7 +687,7 @@ export default function ApplicantContactsSection({
                   }
                 }}
                 aria-label="Tipo de contacto"
-                className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                className="px-3 py-2 rounded-2xl border-2 border-ink/10 bg-paper-light text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
               >
                 <option value="celular">Celular</option>
                 <option value="email">Email</option>
@@ -700,7 +700,7 @@ export default function ApplicantContactsSection({
                 list="applicant-contact-label-suggestions-edit"
                 placeholder="Etiqueta (opcional, ej. Pareja)"
                 aria-label="Etiqueta del contacto"
-                className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
               />
               <datalist id="applicant-contact-label-suggestions-edit">
                 {LABEL_SUGGESTIONS.map((suggestion) => (
@@ -713,21 +713,21 @@ export default function ApplicantContactsSection({
                 onChange={(event) => setEditValue(event.target.value)}
                 placeholder="Valor del contacto"
                 aria-label="Valor del contacto"
-                className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
               />
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink/60">
                 Los contactos de tipo Otro son solo visibles: no se usan para coincidencias.
               </p>
             </div>
 
-            {editError && <p className="text-sm text-red-600">{editError}</p>}
+            {editError && <p className="text-sm text-signal">{editError}</p>}
 
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={closeEdit}
                 disabled={savingEdit}
-                className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80 disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -735,7 +735,7 @@ export default function ApplicantContactsSection({
                 type="button"
                 onClick={handleEditSave}
                 disabled={savingEdit}
-                className="px-4 py-2 rounded-lg bg-green-forest hover:bg-green-dark text-sm font-semibold text-white disabled:opacity-50"
+                className="px-4 py-2 rounded-2xl bg-green-forest hover:bg-green-dark text-sm font-semibold text-paper-light disabled:opacity-50"
               >
                 Guardar
               </button>

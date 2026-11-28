@@ -852,23 +852,21 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
           <Loader />
         </div>
       ) : (
-        <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
+        <section className="admin-page paper-section flex min-h-screen flex-col items-center gap-6">
           {/* Header */}
           <div className="w-full max-w-7xl">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-green-dark">
-                  Confirmar Matches
-                </h1>
-                <p className="text-sm text-gray-500 mt-1">
+                <h1 className="admin-title">Confirmar Matches</h1>
+                <p className="text-sm text-ink/60 mt-1">
                   Revisa y asocia las entradas del CSV con animales en Firestore
                 </p>
               </div>
               <div className="flex gap-2 text-sm">
-                <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-medium">
+                <span className="bg-green-forest/15 text-ink px-3 py-1 rounded-full font-medium">
                   {matchCount} con match
                 </span>
-                <span className="bg-red-100 text-red-800 px-3 py-1 rounded-full font-medium">
+                <span className="bg-signal/15 text-signal px-3 py-1 rounded-full font-medium">
                   {unmatchedCount} sin match
                 </span>
                 {confirmedCount > 0 && (
@@ -876,8 +874,8 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     onClick={() => setFilterMatch('confirmados')}
                     className={`px-3 py-1 rounded-full font-medium transition-colors ${
                       filterMatch === 'confirmados'
-                        ? 'bg-blue-100 text-blue-800'
-                        : 'bg-gray-100 text-gray-500 hover:bg-blue-100 hover:text-blue-800'
+                        ? 'bg-sun/25 text-ink'
+                        : 'bg-paper text-ink/60 hover:bg-sun/25 hover:text-ink'
                     }`}
                     title="Ver confirmados"
                   >
@@ -889,14 +887,14 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
           </div>
 
           <div className="w-full max-w-7xl">
-            <div className="flex flex-wrap items-center gap-4 p-4 bg-white rounded-xl shadow-sm">
+            <div className="flex flex-wrap items-center gap-4 p-4 bg-paper-light rounded-sticker shadow-sticker-sm">
               <div className="flex flex-col gap-1">
-                <label htmlFor="match-filter" className="text-sm font-semibold text-green-dark">
+                <label htmlFor="match-filter" className="admin-label">
                   Estado
                 </label>
                 <select
                   id="match-filter"
-                  className="p-2 border border-gray-300 rounded-lg text-sm"
+                  className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
                   value={filterMatch}
                   onChange={(e) => setFilterMatch(e.target.value as FilterMatch)}
                 >
@@ -908,13 +906,13 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
               </div>
 
               <div className="flex flex-col gap-1 flex-1 min-w-[200px]">
-                <label htmlFor="search-match" className="text-sm font-semibold text-green-dark">
+                <label htmlFor="search-match" className="admin-label">
                   Buscar
                 </label>
                 <input
                   id="search-match"
                   type="text"
-                  className="p-2 border border-gray-300 rounded-lg text-sm"
+                  className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
                   placeholder="Nombre adoptante, animal, teléfono..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -926,7 +924,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
           {/* Cards grid */}
           <div className="w-full max-w-7xl">
             {filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-gray-500 bg-white rounded-xl">
+              <div className="flex flex-col items-center justify-center py-16 text-ink/60 bg-paper-light rounded-sticker">
                 <PetsIcon
                   size={64}
                   color="currentColor"
@@ -946,10 +944,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                   const confidence = entry.all_candidates[0]?.confidence ?? 0;
                   const confidenceColor =
                     confidence >= 0.8
-                      ? 'bg-green-100 text-green-800'
+                      ? 'bg-green-forest/15 text-ink'
                       : confidence >= 0.5
-                        ? 'bg-yellow-100 text-yellow-800'
-                        : 'bg-gray-100 text-gray-600';
+                        ? 'bg-sun/25 text-ink'
+                        : 'bg-paper text-ink/70';
                   const matchLabel = isMatched
                     ? `${getAnimalNameFromId(entry.primary_match_id!)} · ${labelForLevel(entry.match_level)}`
                     : 'sin match';
@@ -957,12 +955,12 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                   return (
                     <div
                       key={entry.csv_row}
-                      className={`bg-white rounded-xl shadow-sm border-2 p-4 flex flex-col gap-3 ${
+                      className={`bg-paper-light rounded-sticker shadow-sticker-sm border-2 p-4 flex flex-col gap-3 ${
                         isConfirmed
-                          ? 'border-blue-300'
+                          ? 'border-sun'
                           : isMatched
-                            ? 'border-green-300'
-                            : 'border-red-200'
+                            ? 'border-green-forest/30'
+                            : 'border-signal/20'
                       }`}
                     >
                       {/* Match status badge */}
@@ -970,10 +968,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                         <span
                           className={`text-xs font-semibold px-2 py-1 rounded-full truncate max-w-[60%] ${
                             isConfirmed
-                              ? 'bg-blue-100 text-blue-800'
+                              ? 'bg-sun/25 text-ink'
                               : isMatched
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-red-100 text-red-800'
+                                ? 'bg-green-forest/15 text-ink'
+                                : 'bg-signal/15 text-signal'
                           }`}
                         >
                           {isConfirmed
@@ -986,7 +984,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                           </span>
                         )}
                         {isConfirmed && (
-                          <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                          <span className="text-xs bg-sun/25 text-green-dark px-2 py-1 rounded-full">
                             {new Date((entry as ConfirmedEntry).migratedAt).toLocaleDateString(
                               'es-UY',
                               {
@@ -1004,15 +1002,15 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                           <img
                             src={(entry as ConfirmedEntry).animalImageUrl}
                             alt={getAnimalNameFromId((entry as ConfirmedEntry).migratedTo)}
-                            className="w-16 h-16 rounded-lg object-cover border border-gray-200"
+                            className="w-16 h-16 rounded-2xl object-cover border-2 border-ink/10"
                           />
-                          <span className="text-xs text-gray-500">Animal asignado</span>
+                          <span className="text-xs text-ink/60">Animal asignado</span>
                         </div>
                       )}
 
                       {/* Adopter info */}
                       <div>
-                        <p className="text-sm font-semibold text-green-dark truncate">
+                        <p className="text-sm font-semibold text-ink truncate">
                           {d.nombre_adoptante || 'Sin nombre'}
                         </p>
                         {d.telefonos && (
@@ -1020,7 +1018,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                             href={`https://wa.me/${formatPhone(d.telefonos)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs text-green-600 flex items-center gap-1 hover:underline"
+                            className="text-xs text-green-forest flex items-center gap-1 hover:underline"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <PhoneIcon size={12} />
@@ -1030,7 +1028,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                       </div>
 
                       {/* Animal info */}
-                      <div className="text-xs text-gray-500 space-y-1">
+                      <div className="text-xs text-ink/60 space-y-1">
                         {d.nombre_actual && (
                           <p>
                             <span className="font-medium">Animal:</span> {d.nombre_actual}
@@ -1051,7 +1049,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                       {/* Match info or Migration info */}
                       {isConfirmed ? (
-                        <div className="text-xs bg-blue-50 text-blue-800 p-2 rounded flex items-center justify-between">
+                        <div className="text-xs bg-sun/15 text-ink p-2 rounded-2xl flex items-center justify-between">
                           <div>
                             <p className="font-medium">
                               Migrado a {getAnimalNameFromId((entry as ConfirmedEntry).migratedTo)}
@@ -1062,7 +1060,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                             href={`/plam-admin/animales/${(entry as ConfirmedEntry).migratedTo}`}
                             prefetch={false}
                             target="_blank"
-                            className="p-1 rounded hover:bg-blue-100 transition-colors text-blue-500 hover:text-blue-700 shrink-0 flex items-center gap-0.5"
+                            className="p-1 rounded-2xl hover:bg-sun/25 transition-colors text-green-forest hover:text-ink shrink-0 flex items-center gap-0.5"
                             title="Ver ficha completa"
                           >
                             <EyeIcon size={14} />
@@ -1070,7 +1068,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                           </Link>
                         </div>
                       ) : isMatched ? (
-                        <div className="text-xs bg-blue-50 text-blue-800 p-2 rounded">
+                        <div className="text-xs bg-sun/15 text-ink p-2 rounded-2xl">
                           <p className="font-medium">{labelForLevel(entry.match_level)}</p>
                           {entry.all_matched_ids.length > 1 && (
                             <p className="truncate">
@@ -1080,7 +1078,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                                 .join(', ')}
                             </p>
                           )}
-                          <p className="text-blue-600 mt-1 text-xs">{entry.match_reason}</p>
+                          <p className="text-green-forest mt-1 text-xs">{entry.match_reason}</p>
                         </div>
                       ) : null}
 
@@ -1088,10 +1086,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                       {!isConfirmed && (
                         <button
                           onClick={() => openAssociateModal(entry)}
-                          className={`w-full mt-auto py-2 rounded-lg text-sm font-semibold transition-colors ${
+                          className={`w-full mt-auto py-2 rounded-2xl text-sm font-semibold transition-colors ${
                             isMatched
-                              ? 'bg-green-dark text-white hover:bg-green-700'
-                              : 'bg-red-600 text-white hover:bg-red-700'
+                              ? 'bg-green-dark text-paper-light hover:bg-green-dark'
+                              : 'bg-signal text-paper-light hover:bg-signal/80'
                           }`}
                         >
                           Asociar a animal
@@ -1101,7 +1099,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                       {/* Row reference */}
                       <button
                         onClick={() => openDetailModal(entry)}
-                        className="text-[10px] text-gray-400 hover:text-green-dark hover:underline mt-auto pt-1 text-left transition-colors"
+                        className="text-[10px] text-ink/50 hover:text-ink hover:underline mt-auto pt-1 text-left transition-colors"
                       >
                         Ver datos de la hoja
                       </button>
@@ -1112,7 +1110,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
             )}
           </div>
 
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-ink/50">
             Mostrando {filtered.length} de{' '}
             {filterMatch === 'confirmados' ? confirmedCount : matchesData.length} entradas
           </p>
@@ -1121,7 +1119,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
           {selectedEntry && (
             <Modal isOpen={modalOpen} setIsOpen={setModalOpen} buttonStyles="hidden" buttonText="">
               <section className="flex flex-col items-center justify-start bg-paper w-full p-6 gap-4 text-left pb-28 min-h-full">
-                <h2 className="font-extrabold text-2xl sm:text-3xl text-green-dark text-center ">
+                <h2 className="font-extrabold text-2xl sm:text-3xl text-ink text-center ">
                   {selectedAnimal ? 'Comparar y migrar datos' : 'Asociar entrada CSV'}
                 </h2>
 
@@ -1129,7 +1127,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                 {!selectedAnimal && (
                   <>
                     {/* CSV data summary */}
-                    <div className="w-full max-w-2xl bg-white rounded-lg p-4 border border-gray-200 text-sm space-y-2">
+                    <div className="w-full max-w-2xl bg-paper-light rounded-2xl p-4 border-2 border-ink/10 text-sm space-y-2">
                       <p>
                         <span className="font-semibold">Adoptante:</span>{' '}
                         {selectedEntry.csv_data.nombre_adoptante || '—'}
@@ -1148,12 +1146,12 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                         <span className="font-semibold">Responsable:</span>{' '}
                         {selectedEntry.csv_data.responsable || '—'}
                       </p>
-                      <p className="text-gray-500 text-xs">
+                      <p className="text-ink/60 text-xs">
                         {labelForLevel(selectedEntry.match_level)}: {selectedEntry.match_reason}
                       </p>
                       <button
                         onClick={() => openDetailModal(selectedEntry)}
-                        className="text-xs text-green-dark hover:underline w-full text-left"
+                        className="text-xs text-ink hover:underline w-full text-left"
                       >
                         Ver todos los datos de la hoja
                       </button>
@@ -1163,11 +1161,11 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     <div className="w-full max-w-2xl">
                       <button
                         onClick={() => openCreateForm(selectedEntry)}
-                        className="w-full py-2 rounded-lg text-sm font-semibold transition-colors bg-sun text-white hover:bg-amber-600"
+                        className="w-full py-2 rounded-2xl text-sm font-semibold transition-colors bg-sun text-ink hover:bg-sun/90"
                       >
                         Crear animal básico (sin match en la web)
                       </button>
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-ink/50 mt-1">
                         Abre un formulario pre-rellenado con los datos del CSV para revisar y
                         confirmar
                       </p>
@@ -1176,14 +1174,14 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     {/* Suggested matches */}
                     {suggestedAnimals.length > 0 && (
                       <div className="w-full max-w-2xl">
-                        <h3 className="text-sm font-semibold text-green-dark mb-2">
+                        <h3 className="text-sm font-semibold text-ink mb-2">
                           Coincidencias sugeridas
                         </h3>
                         <div className="flex flex-col gap-2 max-h-64 overflow-y-auto">
                           {suggestedAnimals.map((animal) => (
                             <div
                               key={animal.id}
-                              className="flex items-center gap-3 bg-white border border-green-300 rounded-lg p-3"
+                              className="flex items-center gap-3 bg-paper-light border-2 border-green-forest/30 rounded-2xl p-3"
                             >
                               {animal.images?.[0]?.imgUrl ? (
                                 <img
@@ -1192,7 +1190,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                                   className="w-12 h-12 rounded-full object-cover"
                                 />
                               ) : (
-                                <div className="w-12 h-12 rounded-full bg-green-forest flex items-center justify-center text-white">
+                                <div className="w-12 h-12 rounded-full bg-green-forest flex items-center justify-center text-paper-light">
                                   <PetsIcon size={24} />
                                 </div>
                               )}
@@ -1203,20 +1201,20 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                                     href={`/plam-admin/animales/${animal.id}`}
                                     prefetch={false}
                                     target="_blank"
-                                    className="p-0.5 rounded hover:bg-gray-100 transition-colors text-gray-400 hover:text-green-dark shrink-0 flex items-center gap-0.5"
+                                    className="p-0.5 rounded-2xl hover:bg-paper transition-colors text-ink/50 hover:text-ink shrink-0 flex items-center gap-0.5"
                                     title="Ver ficha completa"
                                   >
                                     <EyeIcon size={14} />
                                     <span className="hidden sm:inline text-xs">ver ficha</span>
                                   </Link>
                                 </div>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-ink/60">
                                   {animal.id} · {animal.status} · {animal.species}
                                 </p>
                               </div>
                               <button
                                 onClick={() => handleSelectAnimal(animal)}
-                                className="bg-green-dark text-white text-xs px-3 py-1.5 rounded-lg hover:bg-green-700 transition-colors shrink-0"
+                                className="bg-green-dark text-paper-light text-xs px-3 py-1.5 rounded-2xl hover:bg-green-dark transition-colors shrink-0"
                               >
                                 Seleccionar
                               </button>
@@ -1228,21 +1226,21 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                     {suggestedAnimals.length > 0 && (
                       <div className="w-full max-w-2xl flex items-center gap-3">
-                        <div className="flex-1 border-t border-gray-300" />
-                        <span className="text-xs text-gray-400">o buscar otro</span>
-                        <div className="flex-1 border-t border-gray-300" />
+                        <div className="flex-1 border-t-2 border-ink/15" />
+                        <span className="text-xs text-ink/50">o buscar otro</span>
+                        <div className="flex-1 border-t-2 border-ink/15" />
                       </div>
                     )}
 
                     <div className="w-full max-w-2xl">
-                      <label className="block text-sm font-semibold text-green-dark mb-1">
+                      <label className="block text-sm font-semibold text-ink mb-1">
                         {suggestedAnimals.length === 0
                           ? 'Buscar animal'
                           : 'Buscar entre todos los animales'}
                       </label>
                       <input
                         type="text"
-                        className="w-full p-2 border-2 border-green-dark bg-white rounded-lg text-sm"
+                        className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-sm"
                         placeholder="Nombre o ID del animal..."
                         value={animalSearch}
                         onChange={(e) => setAnimalSearch(e.target.value)}
@@ -1260,7 +1258,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                         {searchedAnimals.map((animal) => (
                           <div
                             key={animal.id}
-                            className="flex items-center gap-3 bg-white border border-gray-200 rounded-lg p-3"
+                            className="flex items-center gap-3 bg-paper-light border-2 border-ink/10 rounded-2xl p-3"
                           >
                             {animal.images?.[0]?.imgUrl ? (
                               <img
@@ -1269,7 +1267,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                                 className="w-12 h-12 rounded-full object-cover"
                               />
                             ) : (
-                              <div className="w-12 h-12 rounded-full bg-green-forest flex items-center justify-center text-white">
+                              <div className="w-12 h-12 rounded-full bg-green-forest flex items-center justify-center text-paper-light">
                                 <PetsIcon size={24} />
                               </div>
                             )}
@@ -1280,20 +1278,20 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                                   href={`/plam-admin/animales/${animal.id}`}
                                   prefetch={false}
                                   target="_blank"
-                                  className="p-0.5 rounded hover:bg-gray-100 transition-colors text-gray-400 hover:text-green-dark shrink-0 flex items-center gap-0.5"
+                                  className="p-0.5 rounded-2xl hover:bg-paper transition-colors text-ink/50 hover:text-ink shrink-0 flex items-center gap-0.5"
                                   title="Ver ficha completa"
                                 >
                                   <EyeIcon size={14} />
                                   <span className="hidden sm:inline text-xs">ver ficha</span>
                                 </Link>
                               </div>
-                              <p className="text-xs text-gray-500">
+                              <p className="text-xs text-ink/60">
                                 {animal.id} · {animal.status} · {animal.species}
                               </p>
                             </div>
                             <button
                               onClick={() => handleSelectAnimal(animal)}
-                              className="bg-green-dark text-white text-xs px-3 py-1.5 rounded-lg hover:bg-green-700 transition-colors shrink-0"
+                              className="bg-green-dark text-paper-light text-xs px-3 py-1.5 rounded-2xl hover:bg-green-dark transition-colors shrink-0"
                             >
                               Seleccionar
                             </button>
@@ -1303,12 +1301,12 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     )}
 
                     {animalSearch.trim() && !loadingAnimals && searchedAnimals.length === 0 && (
-                      <p className="text-sm text-gray-400">No se encontraron animales</p>
+                      <p className="text-sm text-ink/50">No se encontraron animales</p>
                     )}
 
                     {!animalSearch.trim() && suggestedAnimals.length === 0 && !loadingAnimals && (
                       <div className="w-full max-w-2xl">
-                        <p className="text-sm text-gray-500 mb-2">
+                        <p className="text-sm text-ink/60 mb-2">
                           Escribe para buscar entre {animals.length} animales
                         </p>
                       </div>
@@ -1320,7 +1318,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                 {selectedAnimal && selectedEntry && (
                   <>
                     {/* Animal header */}
-                    <div className="w-full max-w-2xl flex items-center gap-3 bg-green-50 border border-green-300 rounded-lg p-3">
+                    <div className="w-full max-w-2xl flex items-center gap-3 bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl p-3">
                       {selectedAnimal.images?.[0]?.imgUrl ? (
                         <img
                           src={selectedAnimal.images?.[0]?.imgUrl ?? '/logo300.webp'}
@@ -1328,19 +1326,19 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                           className="w-14 h-14 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="w-14 h-14 rounded-full bg-green-forest flex items-center justify-center text-white">
+                        <div className="w-14 h-14 rounded-full bg-green-forest flex items-center justify-center text-paper-light">
                           <PetsIcon size={28} />
                         </div>
                       )}
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-lg">{selectedAnimal.name}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-ink/60">
                           {selectedAnimal.id} · {selectedAnimal.status} · {selectedAnimal.species}
                         </p>
                       </div>
                       <button
                         onClick={handleBackToSearch}
-                        className="text-xs text-gray-500 hover:text-red-600 underline shrink-0"
+                        className="text-xs text-ink/60 hover:text-signal underline shrink-0"
                       >
                         Cambiar animal
                       </button>
@@ -1348,25 +1346,25 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                     <button
                       onClick={() => openDetailModal(selectedEntry)}
-                      className="w-full max-w-2xl text-xs text-green-dark hover:underline text-left"
+                      className="w-full max-w-2xl text-xs text-ink hover:underline text-left"
                     >
                       Ver todos los datos de la hoja
                     </button>
 
                     {/* Comparison table */}
-                    <div className="w-full max-w-2xl bg-white rounded-lg border border-gray-200 overflow-hidden max-h-[320px] overflow-y-auto">
-                      <div className="grid grid-cols-[24px_1fr_1fr_1fr] gap-2 p-3 bg-gray-100 text-xs font-semibold text-gray-600">
+                    <div className="w-full max-w-2xl bg-paper-light rounded-2xl border-2 border-ink/10 overflow-hidden max-h-[320px] overflow-y-auto">
+                      <div className="grid grid-cols-[24px_1fr_1fr_1fr] gap-2 p-3 bg-paper text-xs font-semibold text-ink/70">
                         <span></span>
                         <span className="truncate">Campo</span>
                         <span className="truncate">CSV (origen) →</span>
                         <span className="truncate">Firestore (destino)</span>
                       </div>
-                      <div className="divide-y divide-gray-100">
+                      <div className="divide-y divide-ink/5">
                         {comparisonFields.map((field) => (
                           <div
                             key={field.key}
                             className={`grid grid-cols-[24px_1fr_1fr_1fr] gap-2 p-3 text-xs ${
-                              field.hasChanged ? 'bg-yellow-50' : ''
+                              field.hasChanged ? 'bg-sun/15' : ''
                             }`}
                           >
                             <input
@@ -1380,15 +1378,13 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                                 field.key !== 'notas_plam'
                               }
                             />
-                            <span className="font-medium text-gray-700 truncate">
-                              {field.label}
-                            </span>
+                            <span className="font-medium text-ink/80 truncate">{field.label}</span>
                             <input
                               type="text"
-                              className={`w-full text-xs p-1 rounded border ${
+                              className={`w-full text-xs p-1 rounded-2xl border-2 ${
                                 field.hasChanged
-                                  ? 'border-green-400 bg-green-50 text-green-800'
-                                  : 'border-gray-200 bg-gray-50 text-gray-400'
+                                  ? 'border-green-forest/40 bg-green-forest/10 text-ink'
+                                  : 'border-ink/10 bg-paper text-ink/50'
                               } truncate`}
                               value={editableValues[field.key] || ''}
                               onChange={(e) =>
@@ -1400,12 +1396,12 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                               title={editableValues[field.key] || ''}
                             />
                             <span
-                              className={`truncate text-xs ${field.currentValue === '(vacío)' ? 'text-gray-400 italic' : 'text-gray-600'}`}
+                              className={`truncate text-xs ${field.currentValue === '(vacío)' ? 'text-ink/50 italic' : 'text-ink/70'}`}
                               title={field.currentValue}
                             >
                               {field.currentValue}
                               {field.hasChanged && (
-                                <span className="ml-1 text-green-600 font-bold">←</span>
+                                <span className="ml-1 text-green-forest font-bold">←</span>
                               )}
                             </span>
                           </div>
@@ -1414,7 +1410,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     </div>
 
                     {/* Selected count */}
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-ink/60">
                       {fieldsToMigrate.size} campo{fieldsToMigrate.size !== 1 ? 's' : ''}{' '}
                       seleccionado
                       {fieldsToMigrate.size !== 1 ? 's' : ''} para migrar
@@ -1424,7 +1420,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     <button
                       onClick={handleMigrate}
                       disabled={fieldsToMigrate.size === 0 || migrating}
-                      className="w-full max-w-2xl bg-green-dark text-white text-lg px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full max-w-2xl bg-green-dark text-paper-light text-lg px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {migrating
                         ? 'Migrando…'
@@ -1445,12 +1441,12 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
               buttonText=""
             >
               <section className="flex flex-col items-center justify-start bg-paper w-full p-6 gap-4 text-left overflow-hidden max-h-full">
-                <h2 className="font-extrabold text-2xl sm:text-3xl text-green-dark text-center shrink-0">
+                <h2 className="font-extrabold text-2xl sm:text-3xl text-ink text-center shrink-0">
                   Datos de la hoja de Google
                 </h2>
 
                 <div className="w-full max-w-lg flex flex-col gap-4 overflow-y-auto flex-1 min-h-0 pr-1">
-                  <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100 shrink-0">
+                  <div className="bg-paper-light rounded-sticker border-2 border-ink/10 divide-y divide-ink/5 shrink-0">
                     {(
                       [
                         ['Responsable', detailEntry.csv_data.responsable],
@@ -1477,9 +1473,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                       ] as [string, string][]
                     ).map(([label, value]) => (
                       <div key={label} className="grid grid-cols-[140px_1fr] gap-3 p-3 text-sm">
-                        <span className="font-semibold text-green-dark shrink-0">{label}</span>
+                        <span className="font-semibold text-ink shrink-0">{label}</span>
                         <span
-                          className={`break-all ${value ? 'text-gray-700' : 'text-gray-400 italic'}`}
+                          className={`break-all ${value ? 'text-ink/80' : 'text-ink/50 italic'}`}
                         >
                           {value || '(vacío)'}
                         </span>
@@ -1488,19 +1484,19 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                   </div>
 
                   {/* Match info */}
-                  <div className="w-full max-w-lg bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm space-y-1">
+                  <div className="w-full max-w-lg bg-sun/15 border-2 border-sun rounded-sticker p-4 text-sm space-y-1">
                     <p>
-                      <span className="font-semibold text-blue-800">Nivel de match:</span>{' '}
+                      <span className="font-semibold text-ink">Nivel de match:</span>{' '}
                       {labelForLevel(detailEntry.match_level)}
                     </p>
                     {detailEntry.primary_match_id && (
                       <p>
-                        <span className="font-semibold text-blue-800">Animal asignado:</span>{' '}
+                        <span className="font-semibold text-ink">Animal asignado:</span>{' '}
                         {getAnimalNameFromId(detailEntry.primary_match_id)}
                       </p>
                     )}
                     <p>
-                      <span className="font-semibold text-blue-800">Razón:</span>{' '}
+                      <span className="font-semibold text-ink">Razón:</span>{' '}
                       {detailEntry.match_reason || '—'}
                     </p>
                   </div>
@@ -1518,10 +1514,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
               buttonText=""
             >
               <section className="flex flex-col items-center justify-start bg-paper w-full p-6 gap-4 text-left overflow-hidden max-h-full">
-                <h2 className="font-extrabold text-2xl sm:text-3xl text-green-dark text-center shrink-0">
+                <h2 className="font-extrabold text-2xl sm:text-3xl text-ink text-center shrink-0">
                   Crear animal desde hoja de Google
                 </h2>
-                <p className="text-sm text-gray-500 text-center -mt-2">
+                <p className="text-sm text-ink/60 text-center -mt-2">
                   Revisá los datos antes de crear. Los campos de info privada se guardan
                   automáticamente.
                 </p>
@@ -1529,18 +1525,18 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                 <div className="w-full max-w-lg flex flex-col gap-4 overflow-y-auto flex-1 min-h-0 pr-1">
                   {/* Name — required */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">
-                      Nombre <span className="text-red-500">*</span>
+                    <span className="font-semibold text-ink text-sm">
+                      Nombre <span className="text-signal">*</span>
                     </span>
                     {createFormNameError && (
-                      <span className="bg-red-500 text-white text-xs rounded px-2 py-0.5">
+                      <span className="bg-signal text-paper-light text-xs rounded-2xl px-2 py-0.5">
                         El nombre es obligatorio
                       </span>
                     )}
                     <input
                       type="text"
-                      className={`outline-2 bg-white rounded p-2 text-sm border ${
-                        createFormNameError ? 'border-red-500 outline-red-500' : 'outline-gray-200'
+                      className={`outline-2 bg-paper-light rounded-2xl p-2 text-sm border-2 ${
+                        createFormNameError ? 'border-signal outline-signal' : 'outline-ink/10'
                       }`}
                       value={createFormData.name}
                       onChange={(e) => {
@@ -1553,9 +1549,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Species */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Especie</span>
+                    <span className="font-semibold text-ink text-sm">Especie</span>
                     <select
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.species}
                       onChange={(e) =>
                         setCreateFormField('species', e.target.value as 'perro' | 'gato' | 'otros')
@@ -1569,9 +1565,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Gender */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Género</span>
+                    <span className="font-semibold text-ink text-sm">Género</span>
                     <select
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.gender}
                       onChange={(e) =>
                         setCreateFormField('gender', e.target.value as 'macho' | 'hembra')
@@ -1584,9 +1580,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Description */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Descripción</span>
+                    <span className="font-semibold text-ink text-sm">Descripción</span>
                     <textarea
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm field-sizing-content"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm field-sizing-content"
                       rows={3}
                       value={createFormData.description}
                       onChange={(e) => setCreateFormField('description', e.target.value)}
@@ -1596,9 +1592,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Castrado */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Castrado</span>
+                    <span className="font-semibold text-ink text-sm">Castrado</span>
                     <select
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.castrado}
                       onChange={(e) =>
                         setCreateFormField('castrado', e.target.value as 'si' | 'no' | 'no_se')
@@ -1612,10 +1608,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Contact name */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Nombre adoptante</span>
+                    <span className="font-semibold text-ink text-sm">Nombre adoptante</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.adoptante}
                       onChange={(e) => setCreateFormField('adoptante', e.target.value)}
                       placeholder="Nombre del adoptante"
@@ -1624,10 +1620,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Phone */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Teléfono</span>
+                    <span className="font-semibold text-ink text-sm">Teléfono</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.telefono}
                       onChange={(e) => setCreateFormField('telefono', e.target.value)}
                       placeholder="Teléfono de contacto"
@@ -1636,10 +1632,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Address */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Dirección</span>
+                    <span className="font-semibold text-ink text-sm">Dirección</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.direccion}
                       onChange={(e) => setCreateFormField('direccion', e.target.value)}
                       placeholder="Dirección"
@@ -1648,12 +1644,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Responsable */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">
-                      Responsable seguimiento
-                    </span>
+                    <span className="font-semibold text-ink text-sm">Responsable seguimiento</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.responsable}
                       onChange={(e) => setCreateFormField('responsable', e.target.value)}
                       placeholder="Persona responsable"
@@ -1662,10 +1656,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Adoption date */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Fecha adopción</span>
+                    <span className="font-semibold text-ink text-sm">Fecha adopción</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.fechaAdopcion}
                       onChange={(e) => setCreateFormField('fechaAdopcion', e.target.value)}
                       placeholder="DD/MM/AAAA o vacío"
@@ -1674,9 +1668,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Notas PLAM */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Notas PLAM</span>
+                    <span className="font-semibold text-ink text-sm">Notas PLAM</span>
                     <textarea
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm field-sizing-content"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm field-sizing-content"
                       rows={2}
                       value={createFormData.notasPlam}
                       onChange={(e) => setCreateFormField('notasPlam', e.target.value)}
@@ -1686,9 +1680,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Notas seguimiento */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Notas seguimiento</span>
+                    <span className="font-semibold text-ink text-sm">Notas seguimiento</span>
                     <textarea
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm field-sizing-content"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm field-sizing-content"
                       rows={2}
                       value={createFormData.notasSeguimiento}
                       onChange={(e) => setCreateFormField('notasSeguimiento', e.target.value)}
@@ -1698,9 +1692,9 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Notas Natalia */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Notas Natalia</span>
+                    <span className="font-semibold text-ink text-sm">Notas Natalia</span>
                     <textarea
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm field-sizing-content"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm field-sizing-content"
                       rows={2}
                       value={createFormData.notasNatalia}
                       onChange={(e) => setCreateFormField('notasNatalia', e.target.value)}
@@ -1710,10 +1704,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Fecha castración */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Fecha castración</span>
+                    <span className="font-semibold text-ink text-sm">Fecha castración</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.fechaCastracion}
                       onChange={(e) => setCreateFormField('fechaCastracion', e.target.value)}
                     />
@@ -1721,10 +1715,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Estado */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Estado</span>
+                    <span className="font-semibold text-ink text-sm">Estado</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.estado}
                       onChange={(e) => setCreateFormField('estado', e.target.value)}
                     />
@@ -1732,10 +1726,10 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
 
                   {/* Foto URL */}
                   <label className="flex flex-col gap-1">
-                    <span className="font-semibold text-green-dark text-sm">Foto URL</span>
+                    <span className="font-semibold text-ink text-sm">Foto URL</span>
                     <input
                       type="text"
-                      className="outline-2 bg-white outline-gray-200 rounded p-2 text-sm"
+                      className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 text-sm"
                       value={createFormData.fotoUrl}
                       onChange={(e) => setCreateFormField('fotoUrl', e.target.value)}
                       placeholder="URL de la foto del CSV"
@@ -1743,13 +1737,13 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                   </label>
                   <button
                     onClick={() => openDetailModal(createFormEntry)}
-                    className="text-green-dark hover:underline mt-1 text-xs"
+                    className="text-ink hover:underline mt-1 text-xs"
                   >
                     Ver todos los datos de la hoja
                   </button>
 
                   {/* Info */}
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800">
+                  <div className="bg-sun/15 border-2 border-sun rounded-2xl p-3 text-xs text-ink">
                     El animal se creará como <strong>adoptado</strong> y <strong>no visible</strong>{' '}
                     en la web.
                   </div>
@@ -1759,7 +1753,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                 <button
                   onClick={handleConfirmCreateAnimal}
                   disabled={createFormSaving}
-                  className="w-full max-w-lg bg-green-dark text-white text-lg px-6 py-3 rounded-lg hover:bg-green-700 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                  className="w-full max-w-lg bg-green-dark text-paper-light text-lg px-6 py-3 rounded-2xl hover:bg-green-dark transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                 >
                   {createFormSaving ? 'Creando…' : 'Crear animal y continuar'}
                 </button>

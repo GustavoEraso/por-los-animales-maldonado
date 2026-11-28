@@ -237,15 +237,15 @@ function PostulantesList() {
   ];
 
   return (
-    <main className="flex flex-col min-h-screen p-4 md:px-16 pb-24 gap-6">
+    <main className="admin-page flex flex-col gap-6">
       <div className="flex items-baseline justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-3xl font-bold">Postulantes</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h1 className="admin-title">Postulantes</h1>
+          <p className="text-sm text-ink/60 mt-1">
             Fichas de personas que completaron formularios de adopción
           </p>
         </div>
-        <span className="text-sm text-gray-500 font-medium">
+        <span className="text-sm text-ink/60 font-medium">
           {isSearchActive
             ? `${displayedProfiles.length} resultado${displayedProfiles.length === 1 ? '' : 's'}`
             : `${displayedProfiles.length} cargado${displayedProfiles.length === 1 ? '' : 's'}`}
@@ -260,12 +260,12 @@ function PostulantesList() {
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Buscar por nombre, teléfono o email..."
             aria-label="Buscar postulantes"
-            className="flex-1 min-w-[240px] max-w-md px-4 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+            className="flex-1 min-w-[240px] max-w-md px-4 py-2 rounded-2xl border-2 border-ink/10 bg-paper-light text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
           />
           <button
             type="submit"
             disabled={searching || !searchInput.trim()}
-            className="px-4 py-2 rounded-lg bg-green-forest hover:bg-green-dark text-sm font-semibold text-white disabled:opacity-50"
+            className="px-4 py-2 rounded-2xl bg-green-forest hover:bg-green-dark text-sm font-semibold text-paper-light disabled:opacity-50"
           >
             {searching ? 'Buscando...' : 'Buscar'}
           </button>
@@ -273,14 +273,14 @@ function PostulantesList() {
             <button
               type="button"
               onClick={handleClearSearch}
-              className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700"
+              className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-semibold text-ink/80"
             >
               Limpiar
             </button>
           )}
         </form>
 
-        {searchError && <p className="text-sm text-red-600">{searchError}</p>}
+        {searchError && <p className="text-sm text-signal">{searchError}</p>}
 
         <div className="flex items-center gap-2 flex-wrap">
           {filterOptions.map((option) => (
@@ -290,8 +290,8 @@ function PostulantesList() {
               onClick={() => setFilter(option.value)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 filter === option.value
-                  ? 'bg-green-forest text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? 'bg-green-forest text-paper-light'
+                  : 'bg-paper text-ink/70 hover:bg-ink/10'
               }`}
             >
               {option.label}
@@ -302,11 +302,11 @@ function PostulantesList() {
 
       {isSearchActive && (
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink/70">
             Resultados para <span className="font-semibold">«{submittedSearch}»</span>
           </p>
           {searchHasMore && (
-            <p className="text-xs text-amber-700">
+            <p className="text-xs text-ink/80">
               Mostrando los primeros resultados. Refiná la búsqueda para ver menos.
             </p>
           )}
@@ -329,45 +329,45 @@ function PostulantesList() {
               <li key={profile.id}>
                 <Link
                   href={`/plam-admin/postulantes/${profile.id}`}
-                  className="flex items-center gap-4 bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow p-4"
+                  className="flex items-center gap-4 bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm hover:shadow-sticker transition-shadow p-4"
                 >
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="font-semibold text-green-dark truncate">
+                      <p className="font-semibold text-ink truncate">
                         {profile.canonicalName ?? 'Sin nombre'}
                       </p>
                       {isBlacklisted && (
-                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-800 shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-signal/15 text-signal shrink-0">
                           Lista negra
                         </span>
                       )}
                       {profile.identityStatus === 'needs_review' && (
-                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-800 shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-sun/25 text-ink shrink-0">
                           Revisión
                         </span>
                       )}
                       {profile.identityStatus === 'merged' && (
-                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-gray-200 text-gray-600 shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-ink/10 text-ink/70 shrink-0">
                           Fusionado
                         </span>
                       )}
                       {adoptionCount > 0 && (
-                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-green-100 text-green-800 shrink-0">
+                        <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-green-forest/15 text-ink shrink-0">
                           {adoptionCount} adop.
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-gray-500 mt-1 truncate">
+                    <p className="text-xs text-ink/60 mt-1 truncate">
                       {emails?.join(', ') || 'sin email'}{' '}
                       {phones?.length ? `· ${phones.join(', ')}` : ''}
                     </p>
                   </div>
                   <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-sm font-medium text-gray-700">
+                    <span className="text-sm font-medium text-ink/80">
                       {profile.formsCount ?? 0} formulario
                       {(profile.formsCount ?? 0) === 1 ? '' : 's'}
                     </span>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-ink/50">
                       {profile.lastSeenAt
                         ? new Date(profile.lastSeenAt).toLocaleDateString('es-UY', {
                             day: '2-digit',
@@ -383,7 +383,7 @@ function PostulantesList() {
           })}
         </ul>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-4 py-24 text-gray-400">
+        <div className="flex flex-col items-center justify-center gap-4 py-24 text-ink/50">
           <p className="text-lg font-medium">
             {isSearchActive ? 'No se encontraron postulantes' : 'No hay postulantes'}
           </p>
@@ -400,7 +400,7 @@ function PostulantesList() {
           type="button"
           onClick={handleLoadMore}
           disabled={loadingMore}
-          className="self-center px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700 disabled:opacity-50"
+          className="self-center px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-semibold text-ink/80 disabled:opacity-50"
         >
           {loadingMore ? 'Cargando...' : 'Cargar más'}
         </button>

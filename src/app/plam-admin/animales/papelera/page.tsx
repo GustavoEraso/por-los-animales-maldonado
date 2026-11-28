@@ -307,46 +307,46 @@ export default function AnimalsPage() {
       <section className=" flex flex-col gap-2  items-center pb-28">
         {loading && <Loader />}
         <div className="flex items-center gap-2">
-          <TrashIcon size="md" className="text-red-600" title="Papelera" />
+          <TrashIcon size="md" className="text-signal" title="Papelera" />
           <h3 className="text-2xl font-bold underline">Papelera</h3>
         </div>
-        <div className="relative overflow-x-auto shadow-md rounded-lg ">
-          <table className="w-full text-sm text-left rtl:text-right text-gray-500">
-            <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+        <div className="relative overflow-x-auto shadow-sticker rounded-2xl ">
+          <table className="w-full text-sm text-left rtl:text-right text-ink/60">
+            <thead className="text-xs text-ink/80 uppercase bg-paper">
               <tr>
                 <th className="w-fit" scope="col">
                   <button
-                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-gray-300"
+                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-ink/15"
                     onClick={() => sortAnimalBy({ reference: 'id' })}
                   >{`ID ${renderDirection('id')}`}</button>
                 </th>
                 <th className="w-fit" scope="col">
                   <button
-                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                     onClick={() => sortAnimalBy({ reference: 'name' })}
                   >{`NOMBRE ${renderDirection('name')}`}</button>
                 </th>
                 <th className="w-fit hidden sm:table-cell" scope="col">
                   <button
-                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                     onClick={() => sortAnimalBy({ reference: 'gender' })}
                   >{`GENERO ${renderDirection('gender')}`}</button>
                 </th>
                 <th className="w-fit hidden md:table-cell" scope="col">
                   <button
-                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                     onClick={() => sortAnimalBy({ reference: 'species' })}
                   >{`ESPECIE ${renderDirection('species')}`}</button>
                 </th>
                 <th className="w-fit hidden md:table-cell" scope="col">
                   <button
-                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                     onClick={() => sortAnimalBy({ reference: 'lifeStage' })}
                   >{`EDAD ${renderDirection('lifeStage')}`}</button>
                 </th>
                 <th className="w-fit" scope="col">
                   <button
-                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                    className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                     onClick={() => sortAnimalBy({ reference: 'status' })}
                   >{`SITUACIÓN ${renderDirection('status')}`}</button>
                 </th>
@@ -364,24 +364,24 @@ export default function AnimalsPage() {
             <tbody>
               {animalsToShow.length > 0 &&
                 sortedAnimals?.map((animal) => (
-                  <tr key={animal.id} className="bg-white border-b hover:bg-gray-50">
+                  <tr key={animal.id} className="bg-paper-light border-b-2 hover:bg-paper">
                     <th
                       scope="row"
-                      className="px-2 py-4 outline-1 outline-slate-200 font-medium text-gray-900 whitespace-nowrap text-center"
+                      className="px-2 py-4 outline-1 outline-ink/10 font-medium text-ink whitespace-nowrap text-center"
                     >
                       {animal.id}
                     </th>
-                    <td className="px-2 py-4 outline-1 outline-slate-200">{animal.name}</td>
-                    <td className="px-2 py-4 outline-1 outline-slate-200 hidden sm:table-cell">
+                    <td className="px-2 py-4 outline-1 outline-ink/10">{animal.name}</td>
+                    <td className="px-2 py-4 outline-1 outline-ink/10 hidden sm:table-cell">
                       {animal.gender}
                     </td>
-                    <td className="px-2 py-4 outline-1 outline-slate-200 hidden md:table-cell ">
+                    <td className="px-2 py-4 outline-1 outline-ink/10 hidden md:table-cell ">
                       {animal.species}
                     </td>
-                    <td className="px-2 py-4 outline-1 outline-slate-200 hidden md:table-cell">
+                    <td className="px-2 py-4 outline-1 outline-ink/10 hidden md:table-cell">
                       {animal.lifeStage}
                     </td>
-                    <td className="px-2 py-4 outline-1 outline-slate-200 text-nowrap">
+                    <td className="px-2 py-4 outline-1 outline-ink/10 text-nowrap">
                       {animal.status}
                     </td>
 
@@ -389,7 +389,7 @@ export default function AnimalsPage() {
                       <Link
                         href={`/plam-admin/animales/${animal.id}`}
                         prefetch={false}
-                        className="font-medium text-green-600 hover:underline flex items-center justify-end gap-1"
+                        className="font-medium text-green-forest hover:underline flex items-center justify-end gap-1"
                       >
                         <EyeIcon size={16} title="Ver detalles" />
                         <span className="hidden sm:inline">Ver Detalles</span>
@@ -398,7 +398,7 @@ export default function AnimalsPage() {
 
                     <td className="px-2 py-4 text-right hidden sm:table-cell">
                       <Modal
-                        buttonStyles="font-medium text-green-600 hover:underline cursor-pointer flex items-center justify-end gap-1"
+                        buttonStyles="font-medium text-green-forest hover:underline cursor-pointer flex items-center justify-end gap-1"
                         buttonText={
                           <>
                             <ArrowLeftIcon size={16} title="Restaurar animal" />
@@ -406,14 +406,14 @@ export default function AnimalsPage() {
                           </>
                         }
                       >
-                        <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center text-black ">
+                        <section className="flex flex-col items-center justify-around bg-paper-light w-full min-h-full p-4 gap-1 text-center text-ink ">
                           <h2 className="text-2xl font-bold">
                             ¿Estás seguro de que quieres restaurar?
                           </h2>
-                          <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
+                          <article className="grid grid-rows-[1fr_auto] rounded-sticker overflow-hidden shadow-sticker-lg bg-paper w-3/5 h-auto">
                             <div className="aspect-square">
                               <Image
-                                className="w-full h-full object-cover bg-white"
+                                className="w-full h-full object-cover bg-paper-light"
                                 src={animal.images?.[0]?.imgUrl ?? '/logo300.webp'}
                                 alt={animal.images?.[0]?.imgAlt ?? animal.name}
                                 width={300}
@@ -429,7 +429,7 @@ export default function AnimalsPage() {
                               </span>
                               <button
                                 onClick={() => handleRestore(animal.id)}
-                                className="bg-green-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-green-700 transition duration-300 flex items-center gap-2"
+                                className="bg-green-forest text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-green-dark transition duration-300 flex items-center gap-2"
                               >
                                 <ArrowLeftIcon size={20} title="Restaurar" color="white" />
                                 Sí, Restaurar
@@ -441,7 +441,7 @@ export default function AnimalsPage() {
                     </td>
                     <td className="px-2 py-4 text-right hidden sm:table-cell">
                       <Modal
-                        buttonStyles="font-medium text-red-600 hover:underline cursor-pointer flex items-center justify-end gap-1"
+                        buttonStyles="font-medium text-signal hover:underline cursor-pointer flex items-center justify-end gap-1"
                         buttonText={
                           <>
                             <TrashIcon size={16} title="Eliminar definitivamente" />
@@ -449,14 +449,14 @@ export default function AnimalsPage() {
                           </>
                         }
                       >
-                        <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center text-black ">
+                        <section className="flex flex-col items-center justify-around bg-paper-light w-full min-h-full p-4 gap-1 text-center text-ink ">
                           <h2 className="text-2xl font-bold">
                             ¿Estás seguro de que quieres eliminar definitivamente este animal?
                           </h2>
-                          <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
+                          <article className="grid grid-rows-[1fr_auto] rounded-sticker overflow-hidden shadow-sticker-lg bg-paper w-3/5 h-auto">
                             <div className="aspect-square">
                               <Image
-                                className="w-full h-full object-cover bg-white"
+                                className="w-full h-full object-cover bg-paper-light"
                                 src={animal.images?.[0]?.imgUrl ?? '/logo300.webp'}
                                 alt={animal.images?.[0]?.imgAlt ?? animal.name}
                                 width={300}
@@ -472,7 +472,7 @@ export default function AnimalsPage() {
                               </span>
                               <button
                                 onClick={() => handleHardDeleteSingleAnimal({ animal })}
-                                className="bg-red-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300 flex items-center gap-2"
+                                className="bg-signal text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-signal/80 transition duration-300 flex items-center gap-2"
                               >
                                 <TrashIcon
                                   size={20}
@@ -500,9 +500,9 @@ export default function AnimalsPage() {
               <span>Vaciar Papelera</span>
             </>
           }
-          buttonStyles="font-medium text-red-600 hover:underline cursor-pointer flex items-center gap-2"
+          buttonStyles="font-medium text-signal hover:underline cursor-pointer flex items-center gap-2"
         >
-          <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center text-black ">
+          <section className="flex flex-col items-center justify-around bg-paper-light w-full min-h-full p-4 gap-1 text-center text-ink ">
             <h2 className="text-2xl font-bold">¿Estás seguro de que quieres vaciar la apelera?</h2>
 
             <p className="text-2xl font-bold">Se eliminaran los siguientes id</p>
@@ -515,7 +515,7 @@ export default function AnimalsPage() {
             </ul>
             <button
               onClick={handleAllHardDelete}
-              className="bg-red-600 text-white text-xl px-4 py-2 rounded-lg hover:bg-red-700 transition duration-300 flex items-center gap-2"
+              className="bg-signal text-paper-light text-xl px-4 py-2 rounded-2xl hover:bg-signal/80 transition duration-300 flex items-center gap-2"
             >
               <TrashIcon size={20} title="Eliminar todo" color="white" />
               Eliminar definitivamente

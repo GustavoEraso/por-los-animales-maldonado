@@ -228,7 +228,7 @@ export default function ClosedCasesPage() {
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
+      <section className="paper-section w-full px-4 py-6 sm:px-6 lg:px-8 flex flex-col gap-2  items-center pb-28">
         {loading && <Loader />}
         <div className="w-full flex justify-between items-center px-4">
           <h3 className="text-2xl font-bold underline">Casos Cerrados</h3>
@@ -237,10 +237,10 @@ export default function ClosedCasesPage() {
           <div className="flex gap-2">
             <button
               onClick={() => setInfoModeRender('table')}
-              className={`p-2 rounded transition ${
+              className={`p-2 rounded-2xl transition ${
                 infoModeRender === 'table'
-                  ? 'bg-green-forest text-white'
-                  : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                  ? 'bg-green-forest text-paper-light'
+                  : 'bg-ink/10 text-ink/70 hover:bg-ink/15'
               }`}
               title="Vista de tabla"
             >
@@ -248,10 +248,10 @@ export default function ClosedCasesPage() {
             </button>
             <button
               onClick={() => setInfoModeRender('grid')}
-              className={`p-2 rounded transition ${
+              className={`p-2 rounded-2xl transition ${
                 infoModeRender === 'grid'
-                  ? 'bg-green-forest text-white'
-                  : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                  ? 'bg-green-forest text-paper-light'
+                  : 'bg-ink/10 text-ink/70 hover:bg-ink/15'
               }`}
               title="Vista de cuadrícula"
             >
@@ -275,43 +275,43 @@ export default function ClosedCasesPage() {
 
         {/* Table View */}
         {infoModeRender === 'table' && (
-          <div className="  w-full relative overflow-x-auto shadow-md rounded-lg ">
-            <table className="w-full text-sm text-left rtl:text-right text-gray-500">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+          <div className="  w-full relative overflow-x-auto shadow-sticker rounded-2xl ">
+            <table className="w-full text-sm text-left rtl:text-right text-ink/60">
+              <thead className="text-xs text-ink/80 uppercase bg-paper">
                 <tr>
                   <th className="w-fit" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'id' })}
                     >{`ID ${renderDirection('id')}`}</button>
                   </th>
                   <th className="w-fit" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'name' })}
                     >{`NOMBRE ${renderDirection('name')}`}</button>
                   </th>
                   <th className="w-fit hidden sm:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'gender' })}
                     >{`GENERO ${renderDirection('gender')}`}</button>
                   </th>
                   <th className="w-fit hidden md:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'species' })}
                     >{`ESPECIE ${renderDirection('species')}`}</button>
                   </th>
                   <th className="w-fit hidden md:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'lifeStage' })}
                     >{`EDAD ${renderDirection('lifeStage')}`}</button>
                   </th>
                   <th className="w-fit hidden md:table-cell" scope="col">
                     <button
-                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-gray-300"
+                      className=" py-3 px-2 md:px-4 lg:px-6 w-full text-start  hover:bg-ink/15"
                       onClick={() => sortAnimalBy({ reference: 'status' })}
                     >{`SITUACIÓN ${renderDirection('status')}`}</button>
                   </th>
@@ -329,31 +329,31 @@ export default function ClosedCasesPage() {
               <tbody>
                 {animalsToShow.length > 0 &&
                   sortedAnimals?.map((animal) => (
-                    <tr key={animal.id} className="bg-white border-b hover:bg-gray-50">
+                    <tr key={animal.id} className="bg-paper-light border-b-2 hover:bg-paper">
                       <th
                         scope="row"
-                        className="px-2 py-4 outline-1 outline-slate-200 font-medium text-gray-900 whitespace-nowrap text-center"
+                        className="px-2 py-4 outline-1 outline-ink/10 font-medium text-ink whitespace-nowrap text-center"
                       >
                         {animal.id}
                       </th>
-                      <td className="px-2 py-4 outline-1 outline-slate-200">{animal.name}</td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 hidden sm:table-cell">
+                      <td className="px-2 py-4 outline-1 outline-ink/10">{animal.name}</td>
+                      <td className="px-2 py-4 outline-1 outline-ink/10 hidden sm:table-cell">
                         {animal.gender}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 hidden md:table-cell ">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 hidden md:table-cell ">
                         {animal.species}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 hidden md:table-cell">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 hidden md:table-cell">
                         {animal.lifeStage}
                       </td>
-                      <td className="px-2 py-4 outline-1 outline-slate-200 text-nowrap hidden md:table-cell">
+                      <td className="px-2 py-4 outline-1 outline-ink/10 text-nowrap hidden md:table-cell">
                         {animal.status}
                       </td>
                       <td className="px-2 py-4 text-right">
                         <Link
                           href={`/plam-admin/animales/${animal.id}`}
                           prefetch={false}
-                          className="font-medium text-green-600 hover:underline flex items-center justify-end gap-1"
+                          className="font-medium text-green-forest hover:underline flex items-center justify-end gap-1"
                         >
                           <EyeIcon size={16} title="Ver detalles" />
                           <span className="hidden lg:inline">Ver Detalles</span>
@@ -363,7 +363,7 @@ export default function ClosedCasesPage() {
                         <Link
                           href={`/plam-admin/animales/editar/${animal.id}`}
                           prefetch={false}
-                          className="font-medium text-blue-600 hover:underline flex items-center justify-end gap-1"
+                          className="font-medium text-green-forest hover:underline flex items-center justify-end gap-1"
                         >
                           <EditIcon size={16} title="Editar animal" />
                           <span className="hidden lg:inline">Editar</span>
@@ -372,7 +372,7 @@ export default function ClosedCasesPage() {
                       <td className="px-2 py-4 text-center ">
                         <button
                           onClick={() => handleDelete(animal.id)}
-                          className="font-medium text-red-600 hover:underline cursor-pointer"
+                          className="font-medium text-signal hover:underline cursor-pointer"
                         >
                           <TrashIcon size={18} />
                         </button>

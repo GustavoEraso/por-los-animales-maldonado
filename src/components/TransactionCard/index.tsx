@@ -85,7 +85,7 @@ export default memo(function TransactionCard({
     <>
       <article
         ref={cardRef}
-        className="relative flex flex-col border border-green-dark/15 rounded bg-white shadow-md p-4"
+        className="relative flex flex-col border-2 border-green-dark/15 rounded-2xl bg-paper-light shadow-sticker p-4"
       >
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-2 pb-2">
           {showImg && (
@@ -122,7 +122,7 @@ export default memo(function TransactionCard({
                     alt={img.imgAlt || 'Imagen del evento'}
                     width={96}
                     height={96}
-                    className="w-full aspect-square object-cover rounded-lg border border-gray-200"
+                    className="w-full aspect-square object-cover rounded-2xl border-2 border-ink/10"
                     onError={(e) => {
                       const imgEl = e.currentTarget as HTMLImageElement;
                       if (!imgEl.dataset.fallback) {
@@ -136,8 +136,8 @@ export default memo(function TransactionCard({
             </div>
           )}
           {transaction.eventPdfs && transaction.eventPdfs.length > 0 && (
-            <div className="flex shrink-0 flex-col gap-2 rounded-lg border border-red-200 bg-red-50 p-2">
-              <span className="font-semibold text-red-800">Documentos PDF:</span>
+            <div className="flex shrink-0 flex-col gap-2 rounded-2xl border-2 border-signal/20 bg-signal/10 p-2">
+              <span className="font-semibold text-signal">Documentos PDF:</span>
               {/* max-w-64 = exactly three w-20 columns plus two gap-2 gutters, so up
                   to three thumbnails share one row and extra ones wrap below */}
               <div className="flex max-w-64 flex-wrap items-center justify-center gap-2">
@@ -148,7 +148,7 @@ export default memo(function TransactionCard({
                       target="_blank"
                       rel="noopener noreferrer"
                       title={`Abrir ${pdf.fileName}`}
-                      className="block overflow-hidden rounded-lg border border-red-200 bg-white transition-opacity hover:opacity-80"
+                      className="block overflow-hidden rounded-2xl border-2 border-signal/20 bg-paper-light transition-opacity hover:opacity-80"
                     >
                       <Image
                         src={getPdfThumbnailUrl(pdf.secureUrl)}
@@ -171,9 +171,9 @@ export default memo(function TransactionCard({
                       target="_blank"
                       rel="noopener noreferrer"
                       download={pdf.fileName}
-                      className="flex min-w-0 items-center gap-1.5 text-sm text-red-700 underline hover:text-red-900"
+                      className="flex min-w-0 items-center gap-1.5 text-sm text-signal underline hover:text-signal"
                     >
-                      <span className="shrink-0 rounded bg-red-200 px-1.5 py-0.5 text-xs font-bold">
+                      <span className="shrink-0 rounded-2xl bg-signal/20 px-1.5 py-0.5 text-xs font-bold">
                         PDF
                       </span>
                       <span className="truncate">{pdf.fileName}</span>
@@ -183,7 +183,7 @@ export default memo(function TransactionCard({
               </div>
             </div>
           )}
-          <ul className=" text-xl text-start font-semibold flex flex-col gap- p-2 bg-white ">
+          <ul className=" text-xl text-start font-semibold flex flex-col gap- p-2 bg-paper-light ">
             <li className="font-semibold">
               {' '}
               Fecha: <span className="font-normal">{formatedDate(transaction.date)} hs</span>
@@ -202,7 +202,7 @@ export default memo(function TransactionCard({
             {transaction.cost !== undefined && (
               <li className="font-semibold">
                 El evento tuvo un costo de:{' '}
-                <span className="font-semibold text-red-500">${transaction.cost}</span>
+                <span className="font-semibold text-signal">${transaction.cost}</span>
               </li>
             )}
             {transaction.transactionType === 'adoption' &&
@@ -212,7 +212,7 @@ export default memo(function TransactionCard({
                   Formulario:{' '}
                   <Link
                     href={`/plam-admin/formularios/${(transaction as AnimalTransactionType & { adoptionFormId?: string }).adoptionFormId}`}
-                    className="text-green-600 hover:text-green-800 underline font-normal"
+                    className="text-green-forest hover:text-ink underline font-normal"
                   >
                     {(transaction as AnimalTransactionType & { adoptionFormName?: string })
                       .adoptionFormName ?? 'Ver formulario'}{' '}
@@ -227,7 +227,7 @@ export default memo(function TransactionCard({
                 <Link
                   href={`/plam-admin/animales/${transaction.id}`}
                   prefetch={false}
-                  className="text-green-600 hover:text-green-800 underline font-normal"
+                  className="text-green-forest hover:text-ink underline font-normal"
                 >
                   Ver animal →
                 </Link>
@@ -236,7 +236,7 @@ export default memo(function TransactionCard({
             {transaction.isExternal && (
               <li className="font-semibold">
                 {' '}
-                <span className="px-2 py-0.5 bg-gray-700 text-white text-xs font-bold rounded-full">
+                <span className="px-2 py-0.5 bg-ink/75 text-paper-light text-xs font-bold rounded-full">
                   Caso externo
                 </span>
               </li>
@@ -244,12 +244,12 @@ export default memo(function TransactionCard({
           </ul>
 
           {transaction.transactionType && (
-            <span className="absolute -top-3 -left-8 px-4 p-1 bg-sun text-white font-bold  rounded-full text-center w-fit shadow">
+            <span className="absolute -top-3 -left-8 px-4 p-1 bg-sun text-ink font-bold  rounded-full text-center w-fit shadow">
               {getTransactionLabel(transaction.transactionType)}
             </span>
           )}
           {!transaction.transactionType && (
-            <span className="absolute -top-3 -left-8 px-10 p-4 bg-sun text-white font-bold  rounded-full text-center w-fit shadow">
+            <span className="absolute -top-3 -left-8 px-10 p-4 bg-sun text-ink font-bold  rounded-full text-center w-fit shadow">
               {'        '}
             </span>
           )}
@@ -281,7 +281,7 @@ export default memo(function TransactionCard({
       </article>
       {fullscreenImg && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-ink/80 flex items-center justify-center p-4"
           onClick={() => setFullscreenImg(null)}
         >
           <div className="relative max-w-[90vw] max-h-[90vh]">
@@ -290,17 +290,17 @@ export default memo(function TransactionCard({
               alt={fullscreenImg.imgAlt || 'Imagen del evento'}
               width={1200}
               height={900}
-              className="max-w-full max-h-[90vh] object-contain rounded-lg"
+              className="max-w-full max-h-[90vh] object-contain rounded-2xl"
             />
             <button
               type="button"
               onClick={() => setFullscreenImg(null)}
-              className="absolute -top-3 -right-3 bg-white rounded-full p-1 shadow-lg hover:bg-gray-200 transition-colors"
+              className="absolute -top-3 -right-3 bg-paper-light rounded-full p-1 shadow-sticker-lg hover:bg-ink/10 transition-colors"
               title="Cerrar"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 text-gray-700"
+                className="h-6 w-6 text-ink/80"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -409,7 +409,7 @@ function ChangeList({
   const hasTitle = title !== undefined;
   return (
     <ul
-      className={`w-full ${format === 'before' ? 'bg-red-500/40' : 'bg-green-500/40'} p-2 rounded text-start`}
+      className={`w-full ${format === 'before' ? 'bg-signal/40' : 'bg-green-forest/40'} p-2 rounded-2xl text-start`}
     >
       <h3 className="font-extrabold text-2xl text-start">
         {hasTitle ? title : format === 'before' ? 'Antes:' : 'Después:'}
@@ -470,7 +470,7 @@ function ChangeList({
         <li className="font-semibold flex flex-col">
           Descripción:{' '}
           <textarea
-            className="text-green-dark text-normal font-normal field-sizing-content resize-none bg-white p-2 rounded"
+            className="text-ink text-normal font-normal field-sizing-content resize-none bg-paper-light p-2 rounded-2xl"
             value={list.description}
             readOnly
             aria-label="Descripción del animal"
@@ -593,7 +593,7 @@ function ChangeList({
               key={index}
               value={note}
               disabled
-              className="font-normal bg-white field-sizing-content resize-none py-2 px-4 rounded "
+              className="font-normal bg-paper-light field-sizing-content resize-none py-2 px-4 rounded-2xl "
             />
           ))}
         </li>
@@ -618,7 +618,7 @@ function ChangeList({
           {list.adoptionFormId ? (
             <Link
               href={`/plam-admin/formularios/${list.adoptionFormId}`}
-              className="text-green-600 hover:text-green-800 underline font-normal"
+              className="text-green-forest hover:text-ink underline font-normal"
             >
               {list.adoptionFormName || 'Ver formulario'} →
             </Link>
@@ -631,7 +631,7 @@ function ChangeList({
         <li className="font-semibold">
           {' '}
           Costo total acumulado:{' '}
-          <span className="font-semibold text-red-500">${list.totalCost}</span>
+          <span className="font-semibold text-signal">${list.totalCost}</span>
         </li>
       )}
       {list.mainImageUrl !== undefined && (
@@ -641,7 +641,7 @@ function ChangeList({
           <img
             src={list.mainImageUrl || '/logo300.webp'}
             alt="Imagen principal"
-            className="w-16 h-16 object-cover rounded border"
+            className="w-16 h-16 object-cover rounded-2xl border-2"
             onError={(e) => {
               const img = e.currentTarget as HTMLImageElement;
               if (!img.dataset.fallback) {
@@ -669,7 +669,7 @@ function ChangeList({
                 alt={image.imgAlt}
                 width={64}
                 height={64}
-                className="w-16 h-16 object-cover rounded border"
+                className="w-16 h-16 object-cover rounded-2xl border-2"
                 onError={(e) => {
                   const img = e.currentTarget as HTMLImageElement;
                   if (!img.dataset.fallback) {

@@ -43,7 +43,7 @@ export default function DateStatusFields({
       <label className="flex flex-col font-bold">
         Edad:
         <select
-          className="outline-2 bg-white outline-gray-200 rounded p-2 max-h-48 overflow-y-auto"
+          className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 max-h-48 overflow-y-auto"
           name="aproxBirthDate"
           defaultValue={DATE_OPTIONS[0].value}
           size={1}
@@ -60,7 +60,7 @@ export default function DateStatusFields({
       <label className="flex flex-col font-bold">
         Esperando desde:
         <input
-          className="outline-2 bg-white outline-gray-200 rounded p-2"
+          className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
           type="date"
           name="waitingSince"
           value={animal.waitingSince ? formatMillisForInputDate(animal.waitingSince) : ''}
@@ -76,7 +76,7 @@ export default function DateStatusFields({
       <label className="flex flex-col font-bold">
         Situación actual:
         <select
-          className="outline-2 bg-white outline-gray-200 rounded p-2"
+          className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
           name="status"
           value={animal.status}
           onChange={(e) => {
@@ -93,12 +93,12 @@ export default function DateStatusFields({
       <label className="flex flex-col font-bold gap-1">
         Motivo del rescate:
         {formErrors.rescueReason && (
-          <div className="bg-red-500 text-white text-sm rounded px-2">
+          <div className="bg-signal text-paper-light text-sm rounded-2xl px-2">
             {FIELD_ERROR_MESSAGES.rescueReason}
           </div>
         )}
         <select
-          className="outline-2 bg-white outline-gray-200 rounded p-2"
+          className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
           name="rescueReason"
           value={privateInfo.rescueReason || ''}
           onChange={handlePrivateInfoChange}
@@ -124,7 +124,7 @@ export default function DateStatusFields({
           name="isAvailable"
           onChange={(e) => setIsAvailable(e.target.checked)}
         />
-        <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+        <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
       </label>
       <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
         <span>Mostar:</span>
@@ -135,7 +135,7 @@ export default function DateStatusFields({
           name="isVisible"
           onChange={(e) => setIsVisible(e.target.checked)}
         />
-        <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+        <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-paper   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
       </label>
     </>
   );
