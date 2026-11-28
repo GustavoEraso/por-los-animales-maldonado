@@ -5,7 +5,7 @@ import { logger } from '@/lib/logger';
 import { getButtonClass, type ButtonVariant } from '@/lib/uiStyles';
 
 type ShareButtonStyleProps = {
-  /** Predefined neo-brutalist button variant. */
+  /** Predefined cartoon sticker button variant. */
   variant?: ButtonVariant;
   /** Extra classes appended after the variant styles. */
   className?: string;
@@ -41,7 +41,7 @@ type ShareButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'cla
  *
  * @param {ShareButtonProps} props - Component props (extends all standard button HTML attributes)
  * @param {boolean} [props.animate=false] - Whether to apply bounce animation to the button
- * @param {keyof typeof BUTTON_VARIANTS} [props.variant='primary'] - Neo-brutalist button variant
+ * @param {keyof typeof BUTTON_VARIANTS} [props.variant='primary'] - Cartoon sticker button variant
  * @param {string} [props.className] - Extra classes appended after the variant styles
  * @param {string} [props.urlToShare] - Custom URL to share (defaults to current page URL)
  * @param {string} [props.shareTitle] - Custom title for the shared content (defaults to 'Por Los Animales Maldonado')

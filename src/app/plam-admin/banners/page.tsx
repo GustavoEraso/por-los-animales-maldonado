@@ -143,7 +143,7 @@ export default function PlamAdminBanners() {
                       }
                       buttonStyles="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                     >
-                      <div className="flex flex-col gap-4 p-4 min-h-full w-full bg-cream-light">
+                      <div className="flex flex-col gap-4 p-4 min-h-full w-full bg-paper">
                         <h2 className="text-2xl font-bold text-red-600">Confirmar Eliminación</h2>
                         <div className="relative w-full h-48">
                           <Image

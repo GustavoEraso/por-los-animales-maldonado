@@ -165,7 +165,7 @@ export default function RevealSection({
         {/* Image container */}
         <div className="relative order-2 lg:order-1">
           <div className="rotate-1 rounded-sticker-lg border-4 border-paper-light bg-paper-light p-2 shadow-sticker">
-            <div className="aspect-square overflow-hidden rounded-sticker bg-cream-light">
+            <div className="aspect-square overflow-hidden rounded-sticker bg-paper">
               <img src={imgSrc} alt={imgAlt} className="img h-full w-full object-cover" />
             </div>
           </div>

@@ -127,7 +127,7 @@ export default function SharePreview({
             backgroundColor: selectedColorScheme.secondary,
             color: selectedColorScheme.secondaryText,
           }}
-          className=" relative grid grid-cols-7 bg-green-forest text-cream-light w-full overflow-hidden flex-1 min-h-0"
+          className=" relative grid grid-cols-7 bg-green-forest text-paper w-full overflow-hidden flex-1 min-h-0"
         >
           <div
             className={`col-span-3  flex flex-col items-stretch justify-around p-1 relative overflow-hidden ${selectedFormat.key === 'story' ? 'py-8' : ''}`}
@@ -226,7 +226,7 @@ export default function SharePreview({
 
                 return (
                   <div key={contact.phone} className="flex flex-col gap-0.5 items-center">
-                    <p className="text-green-dark text-sm text-center font-bold bg-cream-light px-1 rounded">
+                    <p className="text-green-dark text-sm text-center font-bold bg-paper px-1 rounded">
                       {formatPhone({
                         countryCode: contact.countryCode,
                         phone: contact.phone,
@@ -243,7 +243,7 @@ export default function SharePreview({
             level="H"
           />
         </div>
-        <p className="text-xs text-cream-light text-center">
+        <p className="text-xs text-paper text-center">
           {`www.porlosanimalesmaldonado.org/adopta/${animal.id}`}
         </p>
       </footer>

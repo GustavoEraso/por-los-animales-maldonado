@@ -195,7 +195,7 @@ export default function ReportSection({
                   <div className="flex items-center gap-2">
                     <h3 className="text-xl font-bold text-green-dark">Informe de Impacto</h3>
                     {reportVersions.length > 1 && (
-                      <div className="flex items-center gap-1 rounded-lg border border-green-dark/20 bg-cream-light px-2 py-1">
+                      <div className="flex items-center gap-1 rounded-lg border border-green-dark/20 bg-paper px-2 py-1">
                         <button
                           onClick={showPreviousReportVersion}
                           disabled={currentReportIndex <= 0 || isRefiningReport}
@@ -223,7 +223,7 @@ export default function ReportSection({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={handleCopyReport}
-                      className="rounded-lg px-4 py-2 bg-amber-sunset text-white font-semibold hover:bg-caramel-deep transition"
+                      className="rounded-lg px-4 py-2 bg-sun text-white font-semibold hover:bg-signal transition"
                     >
                       Copiar
                     </button>
@@ -240,7 +240,7 @@ export default function ReportSection({
                   readOnly
                   value={report}
                   rows={14}
-                  className="w-full bg-cream-light border border-green-dark/20 rounded-lg p-3 text-sm leading-relaxed resize-y focus:outline-none"
+                  className="w-full bg-paper border border-green-dark/20 rounded-lg p-3 text-sm leading-relaxed resize-y focus:outline-none"
                 />
                 <div className="flex flex-col gap-2 border-t border-gray-200 pt-4">
                   <label

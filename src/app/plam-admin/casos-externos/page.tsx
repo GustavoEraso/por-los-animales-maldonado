@@ -130,7 +130,7 @@ export default function CasosExternosPage(): React.ReactElement {
   };
 
   return (
-    <section className="bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28">
+    <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28">
       {loading && <Loader />}
       <div className="w-full flex justify-start">
         <Link href={'/plam-admin'} className="flex items-center gap-2 px-2 text-gray-400">

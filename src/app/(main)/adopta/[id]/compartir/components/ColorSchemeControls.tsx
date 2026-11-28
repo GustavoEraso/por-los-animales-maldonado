@@ -27,7 +27,7 @@ export default function ColorSchemeControls({
   onSelectColorScheme,
 }: ColorSchemeControlsProps) {
   return (
-    <section className="flex flex-col gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm bg-amber-50">
+    <section className="flex flex-col gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm bg-amber-50">
       <div className="space-y-3">
         <h3 className="leading-none font-semibold text-2xl">Selector de colores</h3>
         {colorSchemes.map((scheme) => (

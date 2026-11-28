@@ -543,7 +543,7 @@ export default function AnimalPrivateInfoSection({
     <>
       <section className="w-full flex flex-col gap-1 max-w-7xl shrink-0 p-4">
         {caseManager && caseManager.length > 0 && (
-          <div className="bg-amber-sunset p-3 rounded-lg flex items-center justify-between">
+          <div className="bg-sun p-3 rounded-lg flex items-center justify-between">
             <p className="text-xl font-semibold text-green-dark">
               Responsable del caso:{' '}
               <span className="font-normal">{getManagerNames(normalizeManager(caseManager))}</span>
@@ -567,7 +567,7 @@ export default function AnimalPrivateInfoSection({
             </button>
           </div>
         )}
-        <div className="bg-amber-sunset p-3 rounded-lg flex items-center justify-between">
+        <div className="bg-sun p-3 rounded-lg flex items-center justify-between">
           <p className="text-xl font-semibold text-green-dark">
             Responsable del seguimiento:{' '}
             <span className="font-normal">
@@ -590,7 +590,7 @@ export default function AnimalPrivateInfoSection({
           </button>
         </div>
         {rescueReason && (
-          <div className="bg-cream-light p-3 rounded-lg">
+          <div className="bg-paper p-3 rounded-lg">
             <p className="text-xl font-semibold text-green-dark">
               Motivo del caso:{' '}
               <span className="font-normal">{getRescueReasonLabel(rescueReason)}</span>
@@ -606,7 +606,7 @@ export default function AnimalPrivateInfoSection({
         {(medicalConditions ||
           (vaccinations && vaccinations.length > 0) ||
           privateInfo.totalCost) && (
-          <div className="bg-cream-light p-3 rounded-lg flex flex-col gap-2">
+          <div className="bg-paper p-3 rounded-lg flex flex-col gap-2">
             <h3 className="text-xl font-bold text-green-dark">Información Médica:</h3>
             {medicalConditions && (
               <p className="text-lg font-semibold text-green-dark">
@@ -630,7 +630,7 @@ export default function AnimalPrivateInfoSection({
             )}
           </div>
         )}
-        <ul className="list-none p bg-cream-light flex flex-col gap-2 px-2 rounded-lg">
+        <ul className="list-none p bg-paper flex flex-col gap-2 px-2 rounded-lg">
           {privateInfo.adoptionFormId && (
             <li key="adoption-form" className="text-xl font-semibold">
               Formulario de adopción:{' '}
@@ -752,7 +752,7 @@ export default function AnimalPrivateInfoSection({
               isOpen={addNoteModalOpen}
               setIsOpen={setAddNoteModalOpen}
             >
-              <section className="flex flex-col items-center justify-center bg-cream-light w-full h-full p-4 gap-4 text-center ">
+              <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-4 gap-4 text-center ">
                 <h2 className="font-extrabold text-4xl sm:text-5xl  text-green-dark">
                   Agregar nota
                 </h2>
@@ -788,7 +788,7 @@ export default function AnimalPrivateInfoSection({
         isOpen={editCaseManagerOpen}
         setIsOpen={setEditCaseManagerOpen}
       >
-        <section className="flex flex-col items-center justify-center bg-cream-light w-full h-full p-6 gap-4 text-left">
+        <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-6 gap-4 text-left">
           <h2 className="font-extrabold text-3xl text-green-dark text-center">
             Cambiar responsable del caso
           </h2>
@@ -921,7 +921,7 @@ export default function AnimalPrivateInfoSection({
         isOpen={editFollowUpManagerOpen}
         setIsOpen={setEditFollowUpManagerOpen}
       >
-        <section className="flex flex-col items-center justify-center bg-cream-light w-full h-full p-6 gap-4 text-left">
+        <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-6 gap-4 text-left">
           <h2 className="font-extrabold text-3xl text-green-dark text-center">
             Cambiar responsable del seguimiento
           </h2>

@@ -117,7 +117,7 @@ function getLevelBadge(level: string): string {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-gray-300 px-2 sm:px-3 py-2 text-xs sm:text-sm focus:border-amber-sunset focus:ring-1 focus:ring-amber-sunset outline-none';
+  'w-full rounded-lg border border-gray-300 px-2 sm:px-3 py-2 text-xs sm:text-sm focus:border-sun focus:ring-1 focus:ring-sun outline-none';
 
 export default function LogsClient() {
   const { firebaseUser, isLoadingAuth } = useAuth();
@@ -465,7 +465,7 @@ export default function LogsClient() {
             <button
               onClick={handleFetch}
               disabled={loading || showLoading}
-              className="flex items-center gap-2 rounded-full bg-gradient-to-b from-amber-sunset to-caramel-deep px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 rounded-full bg-gradient-to-b from-sun to-signal px-4 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {showLoading ? (
                 <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -604,7 +604,7 @@ export default function LogsClient() {
                                   onClick={() =>
                                     setSelectedData(d.changes as Record<string, unknown>)
                                   }
-                                  className="text-xs font-semibold text-amber-sunset hover:text-caramel-deep underline transition-colors whitespace-nowrap"
+                                  className="text-xs font-semibold text-sun hover:text-signal underline transition-colors whitespace-nowrap"
                                 >
                                   Ver
                                 </button>
@@ -701,7 +701,7 @@ export default function LogsClient() {
                               {hasData ? (
                                 <button
                                   onClick={() => setSelectedData({ data: d.data })}
-                                  className="text-xs font-semibold text-amber-sunset hover:text-caramel-deep underline transition-colors whitespace-nowrap"
+                                  className="text-xs font-semibold text-sun hover:text-signal underline transition-colors whitespace-nowrap"
                                 >
                                   Ver
                                 </button>

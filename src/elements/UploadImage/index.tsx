@@ -156,7 +156,7 @@ export default function UploadImages({
           <button
             type="button"
             onClick={() => open?.()}
-            className="bg-caramel-deep text-white px-4 py-2 rounded hover:bg-amber-sunset flex items-center gap-2"
+            className="bg-signal text-white px-4 py-2 rounded hover:bg-sun flex items-center gap-2"
           >
             {enableCropping ? (
               <CropIcon size={20} title="Cortar y subir" color="white" />

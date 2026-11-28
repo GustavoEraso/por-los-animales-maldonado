@@ -383,28 +383,28 @@ function CompartirContain({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-cream-light to-amber-sunset">
+      <div className="min-h-screen bg-gradient-to-br from-paper to-sun">
         <Loader />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
           <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm ">
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
+            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm ">
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
             </section>
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm ">
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
+            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm ">
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded outline outline-sun" />
             </section>
           </aside>
 
-          <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-amber-sunset shadow-sm  p-16">
+          <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-sun shadow-sm  p-16">
             <section className="flex flex-col gap-3 items-center sticky top-2">
-              <div className="skeleton flex flex-col items-center w-80 h-96 overflow-hidden select-none outline outline-amber-sunset rounded" />
+              <div className="skeleton flex flex-col items-center w-80 h-96 overflow-hidden select-none outline outline-sun rounded" />
               <div className="skeleton text-transparent px-4 py-2 rounded">cargando...</div>
             </section>
           </main>
@@ -421,7 +421,7 @@ function CompartirContain({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cream-light to-amber-sunset">
+    <div className="min-h-screen bg-gradient-to-br from-paper to-sun">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
         <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
           <LitterModeControls
@@ -481,7 +481,7 @@ function CompartirContain({
             onItemsSizeChange={setItemsSize}
             onInfoTextChange={setInfoText}
           />
-          {/* <section className="flex flex-col gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm bg-amber-50">
+          {/* <section className="flex flex-col gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm bg-amber-50">
             <div className="space-y-3">
               <h3 className="leading-none font-semibold text-2xl">Contactos a mostrar</h3>
               <p className="text-sm text-gray-600">
@@ -536,7 +536,7 @@ function CompartirContain({
           </section> */}
         </aside>
 
-        <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-amber-sunset  shadow-sm bg-amber-50 p-16">
+        <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-sun  shadow-sm bg-amber-50 p-16">
           <section className="flex flex-col gap-3 items-center sticky top-2 ">
             {/* Área que se captura */}
             <SharePreview

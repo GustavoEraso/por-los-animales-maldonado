@@ -112,7 +112,7 @@ export default function AnimalInfoSection({
             </li>
           </ul>
         </div>
-        <div className="w-full md:w-1/2 h-auto max-h-[650px] rounded-lg bg-amber-sunset shrink-0">
+        <div className="w-full md:w-1/2 h-auto max-h-[650px] rounded-lg bg-sun shrink-0">
           <PhotoCarrousel images={images} eventImages={eventImages} />
         </div>
       </div>

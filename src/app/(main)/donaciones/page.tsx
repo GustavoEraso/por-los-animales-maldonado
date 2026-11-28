@@ -158,43 +158,43 @@ export default async function Donaciones() {
               <section className="grid grid-cols-1 md:grid-cols-2 gap-3 w-full place-items-center">
                 <SmartLink
                   href="https://mpago.la/1wGBy73"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $50
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/2rEweLb"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $100
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/2CwawDF"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $200
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/1NDdWeX"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $500
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/16nU73n"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $1000
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/2L5g2xM"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
                 >
                   $1500
                 </SmartLink>
                 <SmartLink
                   href="https://mpago.la/31eZYyd"
-                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none md:col-span-2"
+                  className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-3 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none md:col-span-2"
                 >
                   $2000
                 </SmartLink>
@@ -211,7 +211,7 @@ export default async function Donaciones() {
               </p>
               <SmartLink
                 href="https://www.mercadopago.com.uy/subscriptions/checkout?preapproval_plan_id=2c9380848dc7c6e8018dd0ac13f8052e"
-                className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-4 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-amber-sunset hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="flex w-full items-center justify-center rounded-full border-2 border-ink/10 bg-sun px-6 py-4 font-display text-sm font-extrabold uppercase tracking-wide text-ink shadow-sticker transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-sun hover:shadow-sticker-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
               >
                 Suscripción mensual
               </SmartLink>
@@ -439,10 +439,10 @@ export default async function Donaciones() {
                 Podés donar medicamentos e insumos y dejarlos en la veterinaria a nuestro nombre
               </p>
               <p className="text-sm text-ink">
-                Siempre necesitamos: <mark className="bg-amber-sunset/30 px-1">pipetas</mark>,{' '}
-                <mark className="bg-amber-sunset/30 px-1">collares antipulgas</mark>,{' '}
-                <mark className="bg-amber-sunset/30 px-1">pastillas antiparasitarias</mark> y más.
-                ¡Todo suma!
+                Siempre necesitamos: <mark className="bg-sun/30 px-1">pipetas</mark>,{' '}
+                <mark className="bg-sun/30 px-1">collares antipulgas</mark>,{' '}
+                <mark className="bg-sun/30 px-1">pastillas antiparasitarias</mark> y más. ¡Todo
+                suma!
               </p>
             </footer>
           </article>
@@ -481,7 +481,7 @@ export default async function Donaciones() {
               <p className="text-base font-semibold text-ink mb-2">🙌 Donación a precio de costo</p>
               <p className="text-sm text-ink">
                 Podés donar ración a través de Raciones La Coronilla,
-                <mark className="bg-amber-sunset/30 px-1 ml-1">nos deja a precio de costo</mark>
+                <mark className="bg-sun/30 px-1 ml-1">nos deja a precio de costo</mark>
               </p>
             </footer>
           </article>
@@ -517,9 +517,9 @@ export default async function Donaciones() {
               <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
                 <p className="text-base text-ink leading-relaxed">
                   Prestás un espacio seguro mientras nosotros nos encargamos de{' '}
-                  <mark className="bg-amber-sunset/30 px-1">alimento</mark>,{' '}
-                  <mark className="bg-amber-sunset/30 px-1">atención veterinaria</mark> y{' '}
-                  <mark className="bg-amber-sunset/30 px-1">búsqueda de hogar definitivo</mark>
+                  <mark className="bg-sun/30 px-1">alimento</mark>,{' '}
+                  <mark className="bg-sun/30 px-1">atención veterinaria</mark> y{' '}
+                  <mark className="bg-sun/30 px-1">búsqueda de hogar definitivo</mark>
                 </p>
               </section>
             </main>
@@ -552,8 +552,8 @@ export default async function Donaciones() {
             <main className="w-full flex flex-col items-center gap-4">
               <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center">
                 <p className="text-base text-ink leading-relaxed mb-3">
-                  ¿Tenés <mark className="bg-amber-sunset/30 px-1">auto</mark> y un{' '}
-                  <mark className="bg-amber-sunset/30 px-1">rato libre</mark>?
+                  ¿Tenés <mark className="bg-sun/30 px-1">auto</mark> y un{' '}
+                  <mark className="bg-sun/30 px-1">rato libre</mark>?
                 </p>
                 <p className="text-base text-ink leading-relaxed">
                   Podés ayudarnos llevando animalitos a la veterinaria o a su hogar de tránsito. ¡Es
@@ -585,10 +585,10 @@ export default async function Donaciones() {
               <section className="rounded-2xl border-2 border-ink/10 bg-paper p-4 text-center max-w-2xl">
                 <p className="text-base text-ink leading-relaxed">
                   Si querés colaborar con otro tipo de donaciones, como{' '}
-                  <mark className="bg-amber-sunset/30 px-1">mantas</mark>,{' '}
-                  <mark className="bg-amber-sunset/30 px-1">cuchas</mark> u{' '}
-                  <mark className="bg-amber-sunset/30 px-1">otros elementos útiles</mark>, no dudes
-                  en escribirnos. ¡Gracias por tu ayuda!
+                  <mark className="bg-sun/30 px-1">mantas</mark>,{' '}
+                  <mark className="bg-sun/30 px-1">cuchas</mark> u{' '}
+                  <mark className="bg-sun/30 px-1">otros elementos útiles</mark>, no dudes en
+                  escribirnos. ¡Gracias por tu ayuda!
                 </p>
               </section>
             </main>

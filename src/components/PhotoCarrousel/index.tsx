@@ -143,7 +143,7 @@ export default function PhotoCarrousel({
   return (
     <div
       ref={carrouselRef}
-      className={`${carrouselFullSize ? 'fixed z-50 top-0 bottom-0 left-0 right-0 bg-cream-light flex felx-col items-center justify-center' : 'w-full h-full aspect-[3/4] relative'}  `}
+      className={`${carrouselFullSize ? 'fixed z-50 top-0 bottom-0 left-0 right-0 bg-paper flex felx-col items-center justify-center' : 'w-full h-full aspect-[3/4] relative'}  `}
     >
       {/* Close button */}
       {carrouselFullSize && (
@@ -237,8 +237,8 @@ export default function PhotoCarrousel({
         type="button"
         className="absolute top-0 left-0 flex items-center justify-center h-full px-4 z-20"
       >
-        <span className="w-10 h-10 rounded-full bg-caramel-deep/30 hover:bg-white/50 flex items-center justify-center">
-          <ChevronLeftIcon size={16} className="w-4 h-4 text-caramel-deep" title="Anterior" />
+        <span className="w-10 h-10 rounded-full bg-signal/30 hover:bg-white/50 flex items-center justify-center">
+          <ChevronLeftIcon size={16} className="w-4 h-4 text-signal" title="Anterior" />
         </span>
       </button>
       <button
@@ -246,8 +246,8 @@ export default function PhotoCarrousel({
         type="button"
         className="absolute top-0 right-0 flex items-center justify-center h-full px-4 z-20"
       >
-        <span className="w-10 h-10 rounded-full bg-caramel-deep/30 hover:bg-white/50 flex items-center justify-center">
-          <ChevronRightIcon size={16} className="w-4 h-4 text-caramel-deep" title="Siguiente" />
+        <span className="w-10 h-10 rounded-full bg-signal/30 hover:bg-white/50 flex items-center justify-center">
+          <ChevronRightIcon size={16} className="w-4 h-4 text-signal" title="Siguiente" />
         </span>
       </button>
     </div>

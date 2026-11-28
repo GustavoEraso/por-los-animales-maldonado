@@ -525,9 +525,7 @@ export default function FormularioDetailContent({
                 <>
                   <h2 className="font-semibold text-gray-800">
                     Evaluación de{' '}
-                    <span className="text-cream-light bg-caramel-deep rounded-2xl px-2 py-1">
-                      sof-IA
-                    </span>
+                    <span className="text-paper bg-signal rounded-2xl px-2 py-1">sof-IA</span>
                   </h2>
 
                   {/* Score + recommendation */}

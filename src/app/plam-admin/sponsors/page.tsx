@@ -480,7 +480,7 @@ export default function PlamAdminSponsors() {
                         buttonText={<TrashIcon size={14} />}
                         buttonStyles="flex items-center px-3 py-1.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
                       >
-                        <div className="flex flex-col gap-4 p-6 bg-cream-light min-h-full">
+                        <div className="flex flex-col gap-4 p-6 bg-paper min-h-full">
                           <h3 className="text-xl font-bold text-red-600">Eliminar carrusel</h3>
                           <p className="text-gray-600 text-sm">
                             ¿Eliminar <strong>{carousel.name}</strong>? Esta acción no se puede
@@ -598,7 +598,7 @@ export default function PlamAdminSponsors() {
                         }
                         buttonStyles="flex items-center gap-1.5 px-3 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm"
                       >
-                        <div className="flex flex-col justify-between items-center gap-4 p-4 w-full min-h-full bg-cream-light">
+                        <div className="flex flex-col justify-between items-center gap-4 p-4 w-full min-h-full bg-paper">
                           <h2 className="text-xl font-bold text-red-600">Confirmar Eliminación</h2>
                           <div className="w-full flex flex-col items-center justify-center gap-2">
                             <div className="flex items-center gap-4 bg-white rounded-lg p-3 border border-gray-100">

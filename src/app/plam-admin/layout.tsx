@@ -70,7 +70,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               className={` transition-all duration-300 ${!showMenu ? 'w-0' : 'w-full px-2'} overflow-hidden pt-2`}
             >
               <Link
-                className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 text-xl  hover:bg-cream-light hover:text-green-dark "
+                className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 text-xl  hover:bg-paper hover:text-green-dark "
                 href={'/plam-admin/'}
                 prefetch={false}
               >
@@ -79,7 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
               <ul className="flex flex-col gap-1">
                 <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/animales'}
@@ -92,7 +92,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/casos-externos'}
@@ -105,7 +105,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/seguimientos'}
@@ -119,7 +119,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     .split(',')
                     .filter(Boolean)
                     .includes(firebaseUser?.email || '') && (
-                    <li className="rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                    <li className="rounded-2xl flex hover:bg-paper hover:text-green-dark">
                       <Link
                         className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1"
                         href={'/plam-admin/seguimientos/confirmar'}
@@ -133,7 +133,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="admin">
-                  <li className="rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className="rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/usuarios'}
@@ -146,7 +146,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/contactos'}
@@ -159,7 +159,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/formularios'}
@@ -172,7 +172,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="rescatista">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/postulantes'}
@@ -185,7 +185,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="admin">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/banners'}
@@ -198,7 +198,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="admin">
-                  <li className=" rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className=" rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className=" rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1 "
                       href={'/plam-admin/sponsors'}
@@ -211,7 +211,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </RoleGuard>
 
                 <RoleGuard requiredRole="superadmin">
-                  <li className="rounded-2xl flex hover:bg-cream-light hover:text-green-dark">
+                  <li className="rounded-2xl flex hover:bg-paper hover:text-green-dark">
                     <Link
                       className="rounded-2xl flex gap-1 items-center justify-between w-full px-2 py-1"
                       href={'/plam-admin/logs'}
@@ -270,7 +270,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </button>
           </section>
         </section>
-        <section className="flex justify-center w-full overflow-x-clip bg-cream-light">
+        <section className="flex justify-center w-full overflow-x-clip bg-paper">
           {children}
         </section>
       </section>

@@ -594,7 +594,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <section className="bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
+      <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
         {/* Filters */}
         <div className="w-full max-w-7xl">
           <div className="flex flex-wrap items-center gap-4 p-4 bg-white rounded-xl shadow-sm">
@@ -826,7 +826,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                   <th className="px-4 py-3 font-semibold relative">
                     <button
                       onClick={() => handleSort('animalName')}
-                      className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                      className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                     >
                       <span className="truncate">Mascota </span>
                       <span className="text-xs opacity-70 shrink-0">
@@ -834,7 +834,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                       </span>
                     </button>
                     <div
-                      className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                      className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                       onMouseDown={(e) => handleResizeStart('animalName', e)}
                     />
                   </th>
@@ -842,7 +842,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden sm:table-cell relative">
                       <button
                         onClick={() => handleSort('litterName')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">Camada </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -850,7 +850,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('camada', e)}
                       />
                     </th>
@@ -859,7 +859,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden md:table-cell relative">
                       <button
                         onClick={() => handleSort('newName')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">N. Adoptante </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -867,7 +867,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('newName', e)}
                       />
                     </th>
@@ -876,7 +876,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden sm:table-cell relative">
                       <button
                         onClick={() => handleSort('animalId')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">ID </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -884,7 +884,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('id', e)}
                       />
                     </th>
@@ -893,7 +893,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden md:table-cell relative">
                       <button
                         onClick={() => handleSort('contactName')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">Adoptante </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -901,7 +901,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('adoptante', e)}
                       />
                     </th>
@@ -910,7 +910,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden lg:table-cell relative">
                       <button
                         onClick={() => handleSort('caseManager')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">Responsable </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -918,7 +918,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('responsable', e)}
                       />
                     </th>
@@ -927,7 +927,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden lg:table-cell relative">
                       <button
                         onClick={() => handleSort('followUpManager')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">Resp. Seguimiento </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -935,7 +935,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('seguimiento', e)}
                       />
                     </th>
@@ -944,7 +944,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold hidden lg:table-cell relative">
                       <button
                         onClick={() => handleSort('adoptionDate')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">Adopción </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -952,7 +952,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('adopcion', e)}
                       />
                     </th>
@@ -961,7 +961,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold text-center relative">
                       <button
                         onClick={() => handleSort('isSterilized')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full justify-center min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full justify-center min-w-0"
                       >
                         <span className="truncate">Castrado </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -969,7 +969,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('castrado', e)}
                       />
                     </th>
@@ -978,7 +978,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold text-center hidden sm:table-cell relative">
                       <button
                         onClick={() => handleSort('vaccinations')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full justify-center min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full justify-center min-w-0"
                       >
                         <span className="truncate">Vacunas </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -986,7 +986,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('vacunas', e)}
                       />
                     </th>
@@ -995,7 +995,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     <th className="px-4 py-3 font-semibold relative">
                       <button
                         onClick={() => handleSort('nextFollowUpDate')}
-                        className="flex items-center gap-1 hover:text-amber-sunset transition-colors cursor-pointer w-full text-left min-w-0"
+                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                       >
                         <span className="truncate">Próx. Seguimiento </span>
                         <span className="text-xs opacity-70 shrink-0">
@@ -1003,7 +1003,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         </span>
                       </button>
                       <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                         onMouseDown={(e) => handleResizeStart('proxSeguimiento', e)}
                       />
                     </th>
@@ -1011,7 +1011,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
                   <th className="px-4 py-3 font-semibold text-center relative">
                     <span className="truncate">Acciones</span>
                     <div
-                      className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-amber-sunset/40 z-10"
+                      className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
                       onMouseDown={(e) => handleResizeStart('acciones', e)}
                     />
                   </th>

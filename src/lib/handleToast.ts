@@ -15,9 +15,9 @@ interface ToastButton {
 
 const BUTTON_VARIANTS: Record<string, string> = {
   primary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-6 py-1.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
+    'w-fit inline-flex items-center justify-center text-center rounded-full border border-sun bg-gradient-to-b from-sun to-signal px-6 py-1.5 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
   secondary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-amber-sunset bg-cream-light px-6 py-1.5 text-sm font-semibold text-caramel-deep shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
+    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-sun bg-paper px-6 py-1.5 text-sm font-semibold text-signal shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
 };
 
 /**

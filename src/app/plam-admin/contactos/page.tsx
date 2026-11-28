@@ -50,7 +50,12 @@ export default function ContactsPage() {
         });
         setContacts(data as WpContactType[]);
       } catch (error) {
-        logger({ level: 'error', code: 'FETCH_CONTACTS_ERROR', message: 'Error fetching contacts:', data: error });
+        logger({
+          level: 'error',
+          code: 'FETCH_CONTACTS_ERROR',
+          message: 'Error fetching contacts:',
+          data: error,
+        });
       } finally {
         const elapsed = Date.now() - start;
         const remaining = MIN_LOADING_TIME - elapsed;
@@ -128,7 +133,12 @@ export default function ContactsPage() {
       setRefresh(!refresh);
       setShowCacheInfoDialog(true);
     } catch (error) {
-      logger({ level: 'error', code: 'DELETE_CONTACT_ERROR', message: 'Error deleting contact:', data: error });
+      logger({
+        level: 'error',
+        code: 'DELETE_CONTACT_ERROR',
+        message: 'Error deleting contact:',
+        data: error,
+      });
     } finally {
       const elapsed = Date.now() - start;
       const remaining = MIN_LOADING_TIME - elapsed;
@@ -235,7 +245,12 @@ export default function ContactsPage() {
       setRefresh(!refresh);
       setShowCacheInfoDialog(true);
     } catch (error) {
-      logger({ level: 'error', code: 'SAVE_CONTACT_ERROR', message: 'Error saving contact:', data: error });
+      logger({
+        level: 'error',
+        code: 'SAVE_CONTACT_ERROR',
+        message: 'Error saving contact:',
+        data: error,
+      });
     } finally {
       const elapsed = Date.now() - start;
       const remaining = MIN_LOADING_TIME - elapsed;
@@ -287,7 +302,7 @@ export default function ContactsPage() {
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <section className="bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
+      <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
         <div className="w-full flex justify-between items-center px-4">
           <h1 className="text-3xl font-bold text-green-dark">Contactos de WhatsApp</h1>
         </div>

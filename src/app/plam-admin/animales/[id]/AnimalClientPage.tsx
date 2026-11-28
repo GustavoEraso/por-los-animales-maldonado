@@ -560,12 +560,12 @@ export default function AnimalClientPage({
         {isDeleted && (
           <section className="flex flex-col sm:flex-row gap-4 px-9 py-4 w-full max-w-7xl items-center justify-center">
             <Modal
-              buttonStyles="bg-caramel-deep text-white text-3xl px-4 py-2 rounded hover:bg-amber-sunset transition duration-300"
+              buttonStyles="bg-signal text-white text-3xl px-4 py-2 rounded hover:bg-sun transition duration-300"
               buttonText="Restaurar"
             >
               <section className="flex flex-col items-center justify-around bg-white w-full min-h-full p-4 gap-1 text-center text-black">
                 <h2 className="text-2xl font-bold">¿Estás seguro de que quieres restaurar?</h2>
-                <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-cream-light w-3/5 h-auto">
+                <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
                   <div className="aspect-square">
                     <Image
                       className="w-full h-full object-cover bg-white"
@@ -600,7 +600,7 @@ export default function AnimalClientPage({
                 <h2 className="text-2xl font-bold">
                   ¿Estás seguro de que quieres eliminar definitivamente este animal?
                 </h2>
-                <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-cream-light w-3/5 h-auto">
+                <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
                   <div className="aspect-square">
                     <Image
                       className="w-full h-full object-cover bg-white"
@@ -646,7 +646,7 @@ export default function AnimalClientPage({
               <section className="flex flex-col sm:flex-row gap-4 px-9 py-4 w-full max-w-7xl items-center justify-center">
                 {/* Visible Toggle */}
                 {!isCaseClosed && (
-                  <div className="flex items-center gap-3 bg-cream-light px-4 py-3 rounded-lg shadow-sm">
+                  <div className="flex items-center gap-3 bg-paper px-4 py-3 rounded-lg shadow-sm">
                     <EyeIcon size={20} className="text-green-dark" />
                     <span className="text-sm font-semibold text-green-dark">Visible:</span>
                     <label className="flex items-center cursor-pointer" title="Cambiar visibilidad">
@@ -663,7 +663,7 @@ export default function AnimalClientPage({
 
                 {/* Available Toggle */}
                 {!isCaseClosed && (
-                  <div className="flex items-center gap-3 bg-cream-light px-4 py-3 rounded-lg shadow-sm">
+                  <div className="flex items-center gap-3 bg-paper px-4 py-3 rounded-lg shadow-sm">
                     <CheckIcon size={20} className="text-green-dark" />
                     <span className="text-sm font-semibold text-green-dark">Disponible:</span>
                     <label
@@ -684,7 +684,7 @@ export default function AnimalClientPage({
                 <Link
                   href={`/plam-admin/animales/editar/${animal.id}`}
                   prefetch={false}
-                  className="bg-caramel-deep text-white text-3xl px-4 py-2 rounded hover:bg-amber-sunset transition duration-300 flex items-center gap-2"
+                  className="bg-signal text-white text-3xl px-4 py-2 rounded hover:bg-sun transition duration-300 flex items-center gap-2"
                 >
                   <EditIcon size={24} />
                   Editar
@@ -703,7 +703,7 @@ export default function AnimalClientPage({
                     <h2 className="text-2xl font-bold">
                       ¿Estás seguro de que quieres enviarlo a la papelera de reciclaje?
                     </h2>
-                    <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-cream-light w-3/5 h-auto">
+                    <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
                       <div className="aspect-square">
                         <Image
                           className="w-full h-full object-cover bg-white"

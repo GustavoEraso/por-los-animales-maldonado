@@ -244,12 +244,12 @@ export default memo(function TransactionCard({
           </ul>
 
           {transaction.transactionType && (
-            <span className="absolute -top-3 -left-8 px-4 p-1 bg-amber-sunset text-white font-bold  rounded-full text-center w-fit shadow">
+            <span className="absolute -top-3 -left-8 px-4 p-1 bg-sun text-white font-bold  rounded-full text-center w-fit shadow">
               {getTransactionLabel(transaction.transactionType)}
             </span>
           )}
           {!transaction.transactionType && (
-            <span className="absolute -top-3 -left-8 px-10 p-4 bg-amber-sunset text-white font-bold  rounded-full text-center w-fit shadow">
+            <span className="absolute -top-3 -left-8 px-10 p-4 bg-sun text-white font-bold  rounded-full text-center w-fit shadow">
               {'        '}
             </span>
           )}

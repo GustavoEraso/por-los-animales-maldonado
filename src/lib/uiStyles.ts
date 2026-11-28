@@ -39,7 +39,7 @@ export const CARD_INTERACTIVE =
 export const BADGE_BASE =
   'inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper-light px-2.5 py-0.5 text-[11px] font-extrabold uppercase leading-tight tracking-wide';
 
-export const INPUT_BASE = 'brutal-input';
+export const INPUT_BASE = 'sticker-input';
 export const LABEL_BASE = 'text-xs font-extrabold uppercase tracking-wide text-ink';
 
 export const SECTION_PADDING = 'px-4 py-16 sm:px-6 lg:px-8';

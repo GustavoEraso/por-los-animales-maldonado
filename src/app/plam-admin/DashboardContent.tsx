@@ -20,9 +20,9 @@ import SmartLink from '@/lib/SmartLink';
 // ─── Preset configuration ────────────────────────────────
 const variantStyles = {
   primary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-4 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
+    'w-fit inline-flex items-center justify-center text-center rounded-full border border-sun bg-gradient-to-b from-sun to-signal px-4 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0',
   secondary:
-    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-amber-sunset bg-cream-light px-4 py-2 text-lg font-semibold text-caramel-deep shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
+    'w-fit inline-flex items-center justify-center text-center rounded-full border-2 border-sun bg-paper px-4 py-2 text-lg font-semibold text-signal shadow-sm transition-all duration-300 hover:bg-white hover:scale-[1.02]',
 } as const;
 
 /** Available time period preset keys */
@@ -291,9 +291,9 @@ export default function DashboardContent({
           <div className="bg-green-dark rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Total Animales</h3>
             <p className="text-7xl text-white">{totalAnimals}</p>
-            <p className="text-sm text-cream-light mt-1">En el período seleccionado</p>
+            <p className="text-sm text-paper mt-1">En el período seleccionado</p>
           </div>
-          <div className="bg-amber-sunset rounded-3xl p-6 pb-2 shadow-lg">
+          <div className="bg-sun rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-green-dark mb-2">Adoptados</h3>
             <p className="text-7xl text-green-dark">{adoptedAnimals}</p>
             <p className="text-sm text-green-dark mt-1">Con familia en este período</p>
@@ -301,7 +301,7 @@ export default function DashboardContent({
           <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Disponibles</h3>
             <p className="text-7xl text-white">{availableAnimals}</p>
-            <p className="text-sm text-cream-light mt-1">Buscando hogar actualmente</p>
+            <p className="text-sm text-paper mt-1">Buscando hogar actualmente</p>
           </div>
         </div>
 
@@ -373,7 +373,7 @@ export default function DashboardContent({
                             <p className="font-semibold text-2xl text-gray-800">{tx.name}</p>
                           </div>
                           {tx.transactionType && (
-                            <p className="text-sm px-3 py-1 bg-amber-sunset text-white rounded-3xl">
+                            <p className="text-sm px-3 py-1 bg-sun text-white rounded-3xl">
                               {getTransactionLabel(tx.transactionType)}
                             </p>
                           )}
@@ -382,7 +382,7 @@ export default function DashboardContent({
                               Caso externo
                             </p>
                           )}
-                          <span className="font-normal text-sm text-amber-sunset text-center text-balance">
+                          <span className="font-normal text-sm text-sun text-center text-balance">
                             Modificado por {user?.name ?? tx.modifiedBy.split('@')[0]}
                           </span>
                         </div>

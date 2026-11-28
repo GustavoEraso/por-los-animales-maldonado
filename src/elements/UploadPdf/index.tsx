@@ -106,7 +106,7 @@ export default function UploadPdf({ onPdfsAdd, maxFiles }: UploadPdfProps): Reac
           <button
             type="button"
             onClick={() => open?.()}
-            className="flex items-center gap-2 rounded bg-caramel-deep px-4 py-2 text-white hover:bg-amber-sunset"
+            className="flex items-center gap-2 rounded bg-signal px-4 py-2 text-white hover:bg-sun"
           >
             <UploadIcon size={20} title="Subir PDF" color="white" />
             Subir PDF

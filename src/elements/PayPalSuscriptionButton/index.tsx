@@ -62,8 +62,10 @@ export default function SubscriptionButton({
 
   return (
     <>
-      <div className="flex flex-row gap-4 sm:gap-2 sm:flex-col items-center justify-center w-full h-full border-2 border-ink bg-paper-light p-3 shadow-brutal-sm z-0">
-        <h4 className="text-center text-sm font-bold uppercase tracking-wide text-ink">Suscribite por USD {label}</h4>
+      <div className="flex flex-row gap-4 sm:gap-2 sm:flex-col items-center justify-center w-full h-full border-2 border-ink bg-paper-light p-3 shadow-sticker-sm z-0">
+        <h4 className="text-center text-sm font-bold uppercase tracking-wide text-ink">
+          Suscribite por USD {label}
+        </h4>
 
         {isPending && <div>Cargando boton de suscripción...</div>}
         <PayPalButtons

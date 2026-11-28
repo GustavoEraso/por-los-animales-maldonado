@@ -381,7 +381,7 @@ export default function SponsorCard({
 
       <main className="w-full flex flex-col items-center gap-4">
         {showLegacyContent && (
-          <section className="bg-cream-light p-6 rounded-2xl border-2 border-ink/10 text-center w-full">
+          <section className="bg-paper p-6 rounded-2xl border-2 border-ink/10 text-center w-full">
             <p className="text-base leading-relaxed whitespace-pre-line text-ink">
               {legacyDescription}
             </p>

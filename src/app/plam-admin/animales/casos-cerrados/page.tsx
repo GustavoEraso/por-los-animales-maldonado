@@ -228,7 +228,7 @@ export default function ClosedCasesPage() {
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <section className="bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
+      <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
         {loading && <Loader />}
         <div className="w-full flex justify-between items-center px-4">
           <h3 className="text-2xl font-bold underline">Casos Cerrados</h3>

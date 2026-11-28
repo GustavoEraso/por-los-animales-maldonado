@@ -132,9 +132,7 @@ export default function ParentSelectorModal({
                     type="button"
                     onClick={() => handleSelect(animal.id)}
                     className={`flex flex-col items-center rounded-xl overflow-hidden shadow cursor-pointer transition hover:scale-105 ${
-                      isSelected
-                        ? 'ring-4 ring-green-600 bg-green-50'
-                        : 'bg-cream-light hover:shadow-md'
+                      isSelected ? 'ring-4 ring-green-600 bg-green-50' : 'bg-paper hover:shadow-md'
                     }`}
                   >
                     <div className="aspect-square w-full">

@@ -181,7 +181,7 @@ export default function ImagesSection({
                     }}
                     className={`absolute top-1 left-1 rounded-full w-8 h-8 shadow z-10 flex items-center justify-center transition-opacity ${
                       isBanner
-                        ? 'bg-amber-sunset opacity-100'
+                        ? 'bg-sun opacity-100'
                         : 'bg-white opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
                     }`}
                   >
@@ -191,7 +191,7 @@ export default function ImagesSection({
                 {brokenImages.has(img.imgId) ? (
                   <div
                     className={`w-40 h-40 flex items-center justify-center bg-gray-100 text-gray-400 text-xs text-center px-2 rounded mb-2 ${
-                      isBanner ? 'ring-4 ring-amber-sunset' : ''
+                      isBanner ? 'ring-4 ring-sun' : ''
                     }`}
                   >
                     Imagen no disponible
@@ -202,7 +202,7 @@ export default function ImagesSection({
                     alt={img.imgAlt}
                     onError={() => handleImageError(img.imgId)}
                     className={`w-40 h-40 object-cover rounded mb-2 pointer-events-none ${
-                      isBanner ? 'ring-4 ring-amber-sunset' : ''
+                      isBanner ? 'ring-4 ring-sun' : ''
                     }`}
                     draggable={false}
                   />

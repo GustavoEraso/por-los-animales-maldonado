@@ -566,7 +566,7 @@ export default function ReturnModal({
       isOpen={returnModalOpen}
       setIsOpen={setReturnModalOpen}
     >
-      <section className="flex flex-col items-center justify-start bg-cream-light w-full h-full p-6 gap-4 text-left overflow-y-auto">
+      <section className="flex flex-col items-center justify-start bg-paper w-full h-full p-6 gap-4 text-left overflow-y-auto">
         {viewMode === 'search' ? (
           <>
             {/* ── Search view header ── */}

@@ -276,10 +276,10 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="plam-admin">
-      <section className=" bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
+      <section className=" bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
         <div className="flex flex-col sm:flex-row gap-2 items-center justify-between w-full ">
-          <div className="flex  bg-cream-light p-3 rounded  justify-center-safe">
-            <div className="flex items-center gap-2 rounded p-2 bg-amber-sunset">
+          <div className="flex  bg-paper p-3 rounded  justify-center-safe">
+            <div className="flex items-center gap-2 rounded p-2 bg-sun">
               <FilterIcon size="md" className="text-gray-600" title="Filtros activos" />
               <h3 className=" text-2xl font-bold underline">Casos</h3>
             </div>
@@ -300,7 +300,7 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
           </Link>
 
           {/* View Toggle Buttons */}
-          <div className="flex items-center gap-1 bg-cream-light rounded-lg p-1 shadow-sm">
+          <div className="flex items-center gap-1 bg-paper rounded-lg p-1 shadow-sm">
             <button
               onClick={() => setInfoModeRender('grid')}
               className={`p-2 rounded transition-colors ${

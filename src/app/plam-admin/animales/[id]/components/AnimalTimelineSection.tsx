@@ -12,7 +12,7 @@ export default function AnimalTimelineSection({
   allAnimalTransactions,
 }: AnimalTimelineSectionProps): React.ReactElement {
   return (
-    <section className="flex flex-col items-center bg-cream-light w-full p-4 gap-1 text-center">
+    <section className="flex flex-col items-center bg-paper w-full p-4 gap-1 text-center">
       <h4 id="linea-del-tiempo" className="font-extrabold text-4xl sm:text-7xl text-green-dark">
         Linea del tiempo
       </h4>

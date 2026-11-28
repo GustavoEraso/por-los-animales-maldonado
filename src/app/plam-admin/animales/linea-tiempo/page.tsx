@@ -239,11 +239,11 @@ export default function LineaTiempoPage() {
   );
 
   return (
-    <section className=" bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
+    <section className=" bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-2  items-center pb-28">
       {loading && <Loader />}
       <div className="w-full flex flex-col gap-4 items-center justify-start ">
         <div className="w-full flex justify-start">
-          <div className="flex   bg-cream-light p-3 rounded">
+          <div className="flex   bg-paper p-3 rounded">
             <Link
               href={'/plam-admin/animales'}
               className="flex items-center gap-2 px-2 text-gray-400 "
@@ -251,17 +251,17 @@ export default function LineaTiempoPage() {
               <FilterIcon size="md" title="Filtros activos" />
               <h3 className="text-2xl font-bold underline">Casos</h3>
             </Link>
-            <div className="flex items-center gap-2 rounded p-2 bg-amber-sunset">
+            <div className="flex items-center gap-2 rounded p-2 bg-sun">
               <CalendarIcon size="md" className="text-gray-600" title="Calendario de adopciones" />
               <h4 className="text-2xl font-bold underline">Eventos</h4>
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-2 items-center justify-center bg-cream-light p-4 rounded">
+        <div className="flex flex-col gap-2 items-center justify-center bg-paper p-4 rounded">
           <h1 className="text-4xl font-bold underline">Linea del tiempo</h1>
           <div className="flex gap-4">
             <input
-              className="bg-white px-2 rounded outline focus:outline-3 focus:outline-amber-sunset"
+              className="bg-white px-2 rounded outline focus:outline-3 focus:outline-sun"
               type="date"
               value={formatToLocalDateString(pendingDateFilter.startDate)}
               onChange={(e) => {
@@ -283,7 +283,7 @@ export default function LineaTiempoPage() {
               }}
             />
             <input
-              className="bg-white px-2 rounded outline focus:outline-3 focus:outline-amber-sunset"
+              className="bg-white px-2 rounded outline focus:outline-3 focus:outline-sun"
               type="date"
               value={formatToLocalDateString(pendingDateFilter.endDate)}
               onChange={(e) => {
@@ -324,25 +324,25 @@ export default function LineaTiempoPage() {
           <div className="bg-green-dark rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Total de Eventos</h3>
             <p className="text-7xl text-white">{transactions.length}</p>
-            <p className="text-sm text-cream-light mt-1">Transacciones registradas</p>
+            <p className="text-sm text-paper mt-1">Transacciones registradas</p>
           </div>
           <div className="bg-green-dark rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Total de animales ingresados</h3>
             <p className="text-7xl text-white">{stats.createCount}</p>
-            <p className="text-sm text-cream-light mt-1">Casos nuevos</p>
+            <p className="text-sm text-paper mt-1">Casos nuevos</p>
             {dateFilter.startDate < new Date('2025-12-01').getTime() && (
-              <p className="text-xs text-cream-light mt-1">
+              <p className="text-xs text-paper mt-1">
                 (no incluye ingresos anteriores al 01/12/25)
               </p>
             )}
           </div>
-          <div className="bg-caramel-deep rounded-3xl p-6 pb-2 shadow-lg">
+          <div className="bg-signal rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Casos Atendidos</h3>
             <p className="text-7xl text-white">{stats.uniqueAnimalCount}</p>
-            <p className="text-sm text-cream-light mt-1">Animales únicos</p>
+            <p className="text-sm text-paper mt-1">Animales únicos</p>
           </div>
 
-          <div className="bg-amber-sunset rounded-3xl p-6 pb-2 shadow-lg ">
+          <div className="bg-sun rounded-3xl p-6 pb-2 shadow-lg ">
             <h3 className="text-lg text-black mb-2">Adopciones</h3>
             <p className="text-7xl text-black">{stats.adoptionCount}</p>
             <p className="text-sm text-green-dark mt-1">Con familia nueva</p>
@@ -350,41 +350,41 @@ export default function LineaTiempoPage() {
           <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Vacunaciones</h3>
             <p className="text-7xl text-white">{stats.vaccinationCount}</p>
-            <p className="text-sm text-cream-light mt-1">Eventos registrados</p>
+            <p className="text-sm text-paper mt-1">Eventos registrados</p>
           </div>
-          <div className="bg-caramel-deep rounded-3xl p-6 pb-2 shadow-lg">
+          <div className="bg-signal rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Castraciones</h3>
             <p className="text-7xl text-white">{stats.sterilizationCount}</p>
-            <p className="text-sm text-cream-light mt-1">Procedimientos registrados</p>
+            <p className="text-sm text-paper mt-1">Procedimientos registrados</p>
           </div>
-          <div className="bg-amber-sunset rounded-3xl p-6 pb-2 shadow-lg">
+          <div className="bg-sun rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-black mb-2">Consultas médicas</h3>
             <p className="text-7xl text-black">{stats.medicalCount}</p>
             <p className="text-sm text-green-dark mt-1">Eventos médicos registrados</p>
           </div>
-          <div className="bg-caramel-deep rounded-3xl p-6 pb-2 shadow-lg">
+          <div className="bg-signal rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Emergencias</h3>
             <p className="text-7xl text-white">{stats.emergencyCount}</p>
-            <p className="text-sm text-cream-light mt-1">Casos de urgencia</p>
+            <p className="text-sm text-paper mt-1">Casos de urgencia</p>
           </div>
           <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Traslados</h3>
             <p className="text-7xl text-white">{stats.transferCount}</p>
-            <p className="text-sm text-cream-light mt-1">Traslados sanitarios</p>
+            <p className="text-sm text-paper mt-1">Traslados sanitarios</p>
           </div>
           <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Devoluciones</h3>
             <p className="text-7xl text-white">{stats.returnCount}</p>
-            <p className="text-sm text-cream-light mt-1">
+            <p className="text-sm text-paper mt-1">
               {stats.returnRate}% de las adopciones del período
             </p>
           </div>
           <div className="bg-green-dark rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-white mb-2">Seguimientos de adopción</h3>
             <p className="text-7xl text-white">{stats.followUpCount}</p>
-            <p className="text-sm text-cream-light mt-1">Contactos post-adopción</p>
+            <p className="text-sm text-paper mt-1">Contactos post-adopción</p>
           </div>
-          <div className="bg-amber-sunset rounded-3xl p-6 pb-2 shadow-lg">
+          <div className="bg-sun rounded-3xl p-6 pb-2 shadow-lg">
             <h3 className="text-lg text-black mb-2">Seguimiento médico prolongado</h3>
             <p className="text-7xl text-black">{stats.prolongedMedicalCount}</p>
             <p className="text-sm text-green-dark mt-1">Animales con ≥2 atenciones o patología</p>
@@ -397,15 +397,13 @@ export default function LineaTiempoPage() {
                   .sort((a, b) => b[1] - a[1])
                   .map(([reason, count]) => (
                     <li key={reason} className="flex items-center justify-between text-white">
-                      <span className="text-sm text-cream-light">
-                        {getRescueReasonLabel(reason)}
-                      </span>
+                      <span className="text-sm text-paper">{getRescueReasonLabel(reason)}</span>
                       <span className="font-bold text-2xl">{count}</span>
                     </li>
                   ))}
               </ul>
             ) : (
-              <p className="text-sm text-cream-light">Sin registros en el período</p>
+              <p className="text-sm text-paper">Sin registros en el período</p>
             )}
           </div>
           <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg">
@@ -414,23 +412,21 @@ export default function LineaTiempoPage() {
               <ul className="flex flex-col gap-1.5">
                 {stats.costBreakdown.map((item) => (
                   <li key={item.label} className="flex items-center justify-between text-white">
-                    <span className="text-sm text-cream-light">{item.label}</span>
+                    <span className="text-sm text-paper">{item.label}</span>
                     <span className="font-bold">${item.amount}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-cream-light">Sin gastos en el período</p>
+              <p className="text-sm text-paper">Sin gastos en el período</p>
             )}
           </div>
           <div className="bg-green-forest rounded-3xl p-6 pb-2 shadow-lg sm:col-span-2">
             <h3 className="text-lg text-white mb-2">Deuda Generada</h3>
             <p className="text-7xl text-white">${stats.totalCost}</p>
-            <p className="text-sm text-cream-light mt-1">Total en gastos</p>
+            <p className="text-sm text-paper mt-1">Total en gastos</p>
             {dateFilter.startDate < new Date('2025-12-01').getTime() && (
-              <p className="text-xs text-cream-light mt-1">
-                (no incluye gastos anteriores al 01/12/25)
-              </p>
+              <p className="text-xs text-paper mt-1">(no incluye gastos anteriores al 01/12/25)</p>
             )}
           </div>
         </div>

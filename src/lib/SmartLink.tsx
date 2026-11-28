@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { BUTTON_VARIANTS, type ButtonVariant } from '@/lib/uiStyles';
 
 type SmartLinkStyleProps = {
-  /** Predefined neo-brutalist button variant. */
+  /** Predefined cartoon sticker button variant. */
   variant?: ButtonVariant;
   /** Extra classes appended after the variant styles. */
   className?: string;

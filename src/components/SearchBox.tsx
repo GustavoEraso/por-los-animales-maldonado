@@ -317,7 +317,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                     value={id}
                     onChange={(e) => setId(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                    className="brutal-input"
+                    className="sticker-input"
                   />
                 </div>
               )}
@@ -336,7 +336,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  className="brutal-input"
+                  className="sticker-input"
                 />
               </div>
 
@@ -557,7 +557,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   <select
                     value={ordenarPor}
                     onChange={(e) => setOrdenarPor(e.target.value)}
-                    className="brutal-input"
+                    className="sticker-input"
                   >
                     <option value="">Sin ordenar</option>
                     <option value="name">Nombre</option>
@@ -577,7 +577,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                     <select
                       value={orden}
                       onChange={(e) => setOrden(e.target.value)}
-                      className="brutal-input"
+                      className="sticker-input"
                     >
                       <option value="asc">{orderLabels.asc}</option>
                       <option value="desc">{orderLabels.desc}</option>
@@ -598,7 +598,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   <select
                     value={esVisible}
                     onChange={(e) => setEsVisible(e.target.value)}
-                    className="brutal-input"
+                    className="sticker-input"
                   >
                     <option value="">Todos</option>
                     <option value="si">Sí</option>
@@ -614,7 +614,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   <select
                     value={estaDisponible}
                     onChange={(e) => setEstaDisponible(e.target.value)}
-                    className="brutal-input"
+                    className="sticker-input"
                   >
                     <option value="">Todos</option>
                     <option value="si">Sí</option>
@@ -630,7 +630,7 @@ export default function SearchBox({ targetPath, dashboardMode = false }: SearchB
                   <select
                     value={estaCastrado}
                     onChange={(e) => setEstaCastrado(e.target.value)}
-                    className="brutal-input"
+                    className="sticker-input"
                   >
                     <option value="">Todos</option>
                     <option value="si">Sí</option>

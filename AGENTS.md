@@ -45,8 +45,14 @@
 
 - Use Tailwind CSS for all styling
 - Follow mobile-first responsive design
-- Use custom colors from tailwind.config.js:
-  - `green-forest`, `green-dark`, `cream-light`, `amber-sunset`
+- Design tokens live in `src/app/globals.css` under Tailwind v4's `@theme` block — see `DESIGN.md` for the full cartoon sticker system
+- Core palette: `ink`, `paper`, `paper-light`, `signal`, `sun`, `pink`, `green-forest`, `green-dark`
+- Fonts: Nunito (`font-sans`), Baloo 2 (`font-display`), Caveat (`font-handwritten`)
+- Use the shared sticker utilities and recipes instead of one-off CSS:
+  - `sticker-card`, `sticker-card-interactive`, `sticker-label`, `sticker-input`
+  - `rounded-sticker`, `rounded-sticker-lg`
+  - `shadow-sticker-sm`, `shadow-sticker`, `shadow-sticker-lg`
+  - `getButtonClass()` from `src/lib/uiStyles.ts`
 - Prefer utility classes over custom CSS
 
 ## Project-Specific Patterns

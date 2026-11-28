@@ -852,7 +852,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
           <Loader />
         </div>
       ) : (
-        <section className="bg-gradient-to-tr from-cream-light to-amber-sunset w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
+        <section className="bg-gradient-to-tr from-paper to-sun w-full p-2 sm:px-6 md:px-10 lg:px-20 flex flex-col gap-4 items-center pb-28 min-h-screen">
           {/* Header */}
           <div className="w-full max-w-7xl">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -1120,7 +1120,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
           {/* ─── Modal: Step 1 (pick animal) → Step 2 (compare & migrate) ─── */}
           {selectedEntry && (
             <Modal isOpen={modalOpen} setIsOpen={setModalOpen} buttonStyles="hidden" buttonText="">
-              <section className="flex flex-col items-center justify-start bg-cream-light w-full p-6 gap-4 text-left pb-28 min-h-full">
+              <section className="flex flex-col items-center justify-start bg-paper w-full p-6 gap-4 text-left pb-28 min-h-full">
                 <h2 className="font-extrabold text-2xl sm:text-3xl text-green-dark text-center ">
                   {selectedAnimal ? 'Comparar y migrar datos' : 'Asociar entrada CSV'}
                 </h2>
@@ -1163,7 +1163,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
                     <div className="w-full max-w-2xl">
                       <button
                         onClick={() => openCreateForm(selectedEntry)}
-                        className="w-full py-2 rounded-lg text-sm font-semibold transition-colors bg-amber-sunset text-white hover:bg-amber-600"
+                        className="w-full py-2 rounded-lg text-sm font-semibold transition-colors bg-sun text-white hover:bg-amber-600"
                       >
                         Crear animal básico (sin match en la web)
                       </button>
@@ -1444,7 +1444,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
               buttonStyles="hidden"
               buttonText=""
             >
-              <section className="flex flex-col items-center justify-start bg-cream-light w-full p-6 gap-4 text-left overflow-hidden max-h-full">
+              <section className="flex flex-col items-center justify-start bg-paper w-full p-6 gap-4 text-left overflow-hidden max-h-full">
                 <h2 className="font-extrabold text-2xl sm:text-3xl text-green-dark text-center shrink-0">
                   Datos de la hoja de Google
                 </h2>
@@ -1517,7 +1517,7 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
               buttonStyles="hidden"
               buttonText=""
             >
-              <section className="flex flex-col items-center justify-start bg-cream-light w-full p-6 gap-4 text-left overflow-hidden max-h-full">
+              <section className="flex flex-col items-center justify-start bg-paper w-full p-6 gap-4 text-left overflow-hidden max-h-full">
                 <h2 className="font-extrabold text-2xl sm:text-3xl text-green-dark text-center shrink-0">
                   Crear animal desde hoja de Google
                 </h2>

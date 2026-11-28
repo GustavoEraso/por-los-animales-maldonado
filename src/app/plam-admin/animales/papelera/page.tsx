@@ -410,7 +410,7 @@ export default function AnimalsPage() {
                           <h2 className="text-2xl font-bold">
                             ¿Estás seguro de que quieres restaurar?
                           </h2>
-                          <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-cream-light w-3/5 h-auto">
+                          <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
                             <div className="aspect-square">
                               <Image
                                 className="w-full h-full object-cover bg-white"
@@ -453,7 +453,7 @@ export default function AnimalsPage() {
                           <h2 className="text-2xl font-bold">
                             ¿Estás seguro de que quieres eliminar definitivamente este animal?
                           </h2>
-                          <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-cream-light w-3/5 h-auto">
+                          <article className="grid grid-rows-[1fr_auto] rounded-xl overflow-hidden shadow-lg bg-paper w-3/5 h-auto">
                             <div className="aspect-square">
                               <Image
                                 className="w-full h-full object-cover bg-white"

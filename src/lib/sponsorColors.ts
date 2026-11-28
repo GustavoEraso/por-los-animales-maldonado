@@ -10,9 +10,9 @@ export interface SponsorHighlightOption {
 /** Available background tones for sections, groups and text blocks. */
 export const SPONSOR_HIGHLIGHT_OPTIONS: SponsorHighlightOption[] = [
   { value: 'none', label: 'Sin fondo', swatchClass: 'bg-white border-dashed' },
-  { value: 'cream', label: 'Crema', swatchClass: 'bg-cream-light' },
-  { value: 'amber', label: 'Ámbar', swatchClass: 'bg-amber-sunset' },
-  { value: 'caramel', label: 'Caramelo', swatchClass: 'bg-caramel-deep' },
+  { value: 'cream', label: 'Crema', swatchClass: 'bg-paper' },
+  { value: 'amber', label: 'Ámbar', swatchClass: 'bg-sun' },
+  { value: 'caramel', label: 'Caramelo', swatchClass: 'bg-signal' },
   { value: 'forest', label: 'Bosque', swatchClass: 'bg-green-forest' },
   { value: 'dark', label: 'Oscuro', swatchClass: 'bg-green-dark' },
 ];
@@ -22,11 +22,11 @@ export const SPONSOR_HIGHLIGHT_WRAPPER_CLASSES: Record<
   Exclude<SponsorHighlightTone, 'none'>,
   string
 > = {
-  cream: 'bg-cream-light text-green-dark',
-  amber: 'bg-amber-sunset text-green-dark',
-  caramel: 'bg-caramel-deep text-white',
+  cream: 'bg-paper text-green-dark',
+  amber: 'bg-sun text-green-dark',
+  caramel: 'bg-signal text-white',
   forest: 'bg-green-forest text-white',
-  dark: 'bg-green-dark text-cream-light',
+  dark: 'bg-green-dark text-paper',
 };
 
 /**

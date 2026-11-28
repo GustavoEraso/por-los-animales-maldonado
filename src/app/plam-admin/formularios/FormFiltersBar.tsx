@@ -69,7 +69,7 @@ export default function FormFiltersBar({
   const showReset = hasActiveFilters(filters) || filters.search.trim().length > 0;
 
   return (
-    <div className="border border-gray-200 rounded-xl bg-cream-light p-4 flex flex-col gap-4">
+    <div className="border border-gray-200 rounded-xl bg-paper p-4 flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <h2 className="text-sm font-semibold text-green-dark">Filtros</h2>
         {typeof resultCount === 'number' && showReset && (

@@ -372,7 +372,7 @@ export default function FormulariosPageContent({
 
   return (
     <ProtectedRoute requiredRole="rescatista">
-      <div className="flex flex-col gap-4 p-4 w-full min-h-screen bg-gradient-to-tr from-cream-light to-amber-sunset">
+      <div className="flex flex-col gap-4 p-4 w-full min-h-screen bg-gradient-to-tr from-paper to-sun">
         {/* Header */}
         <h1 className="text-2xl font-bold text-green-dark">Formularios de adopción</h1>
 
@@ -384,13 +384,13 @@ export default function FormulariosPageContent({
             value={totalForms}
             bgColor="bg-green-dark"
             textColor="text-white"
-            subtitleColor="text-cream-light"
+            subtitleColor="text-paper"
           />
           <MetricCard
             label="Pendientes"
             subtitle="Sin revisar"
             value={pendingCount}
-            bgColor="bg-amber-sunset"
+            bgColor="bg-sun"
             textColor="text-green-dark"
             subtitleColor="text-green-dark"
           />
@@ -400,13 +400,13 @@ export default function FormulariosPageContent({
             value={highScoreCount}
             bgColor="bg-green-forest"
             textColor="text-white"
-            subtitleColor="text-cream-light"
+            subtitleColor="text-paper"
           />
           <MetricCard
             label="Hoy"
             subtitle="Formularios de hoy"
             value={todayCount}
-            bgColor="bg-cream-light"
+            bgColor="bg-paper"
             textColor="text-green-dark"
             subtitleColor="text-green-dark"
           />
@@ -471,7 +471,7 @@ export default function FormulariosPageContent({
         {/* Desktop: split panel */}
         <div className="hidden md:grid md:grid-cols-[280px_1fr] gap-4 flex-1">
           {/* List column */}
-          <div className="border border-gray-200 rounded-xl overflow-hidden flex flex-col bg-cream-light">
+          <div className="border border-gray-200 rounded-xl overflow-hidden flex flex-col bg-paper">
             <div className="overflow-y-auto flex-1 divide-y divide-gray-100">
               {filteredForms.length === 0 && (
                 <p className="p-4 text-sm text-gray-400 text-center">Sin resultados</p>
@@ -493,9 +493,7 @@ export default function FormulariosPageContent({
                       });
                     }}
                     className={`w-full text-left px-3 py-3 transition-colors ${
-                      isActive
-                        ? 'bg-amber-sunset/20 border-l-4 border-green-forest'
-                        : 'hover:bg-gray-50'
+                      isActive ? 'bg-sun/20 border-l-4 border-green-forest' : 'hover:bg-gray-50'
                     }`}
                   >
                     <p className="font-medium text-gray-900 truncate text-sm">
@@ -545,7 +543,7 @@ export default function FormulariosPageContent({
           </div>
 
           {/* Detail panel */}
-          <div className="border border-gray-200 bg-cream-light rounded-xl p-5 overflow-y-auto">
+          <div className="border border-gray-200 bg-paper rounded-xl p-5 overflow-y-auto">
             {!selected ? (
               <p className="text-gray-400 text-sm text-center mt-12">
                 Seleccioná un formulario para ver el detalle
@@ -576,7 +574,7 @@ export default function FormulariosPageContent({
               <Link
                 key={form.id}
                 href={`/plam-admin/formularios/${form.id}`}
-                className="border border-gray-200 bg-cream-light rounded-xl p-3 flex flex-col gap-1 hover:border-green-forest transition-colors active:bg-green-50"
+                className="border border-gray-200 bg-paper rounded-xl p-3 flex flex-col gap-1 hover:border-green-forest transition-colors active:bg-green-50"
               >
                 <p className="font-semibold text-gray-900 text-sm leading-tight truncate">
                   {form.fullName ?? '—'}
@@ -990,9 +988,7 @@ const DetailPanel = memo(function DetailPanel({
                   <>
                     <h2 className="font-semibold text-gray-800">
                       Evaluación de{' '}
-                      <span className="text-cream-light bg-caramel-deep rounded-2xl px-2 py-1">
-                        sof-IA
-                      </span>
+                      <span className="text-paper bg-signal rounded-2xl px-2 py-1">sof-IA</span>
                     </h2>
                     <div className="flex items-center gap-3 flex-wrap">
                       <div

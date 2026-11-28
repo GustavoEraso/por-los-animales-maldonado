@@ -431,7 +431,7 @@ export default function AnimalFamilySection({
                   <div className="absolute right-0 top-full mt-1 bg-white rounded-lg shadow-lg border z-50 min-w-[180px] overflow-hidden">
                     <Link
                       href={`/plam-admin/animales/crear?litterId=${encodeURIComponent(animal.litterId)}&litterName=${encodeURIComponent(animal.litterName || '')}&motherId=${encodeURIComponent(animal.motherId || '')}&fatherId=${encodeURIComponent(animal.fatherId || '')}`}
-                      className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-cream-light transition"
+                      className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-paper transition"
                       onClick={() => setSiblingMenuOpen(false)}
                     >
                       🆕 Crear nuevo
@@ -442,7 +442,7 @@ export default function AnimalFamilySection({
                         setSiblingMenuOpen(false);
                         setSiblingModalOpen(true);
                       }}
-                      className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-cream-light transition cursor-pointer"
+                      className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-paper transition cursor-pointer"
                     >
                       🔗 Asociar existente
                     </button>

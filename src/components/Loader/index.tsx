@@ -85,7 +85,7 @@ export default function Loader(): React.ReactElement {
   return (
     <div
       ref={root}
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-amber-sunset/90"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-sun/90"
     >
       {/* layer of bones */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
