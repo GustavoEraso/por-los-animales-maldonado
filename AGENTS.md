@@ -53,6 +53,13 @@
   - `rounded-sticker`, `rounded-sticker-lg`
   - `shadow-sticker-sm`, `shadow-sticker`, `shadow-sticker-lg`
   - `getButtonClass()` from `src/lib/uiStyles.ts`
+- Admin pages under `src/app/plam-admin` also use the `admin-*` primitives:
+  - `admin-page`, `admin-page-header`, `admin-eyebrow`, `admin-title`, `admin-subtitle`
+  - `admin-panel`, `admin-panel-soft`, `admin-card`, `admin-toolbar`
+  - `admin-table-wrap`, `admin-table`, `admin-label`, `admin-help`, `admin-error`
+  - `admin-badge`, `admin-empty`, `admin-icon-button`
+- Never use cold grays, blue utilities, pure white surfaces or neutral shadows; see
+  `DESIGN.md` section 3.5 for the forbidden class list.
 - Prefer utility classes over custom CSS
 
 ## Project-Specific Patterns

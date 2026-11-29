@@ -26,6 +26,9 @@ reuse the same tokens and recipes.
    designed at 390px first.
 6. **Motion with manners.** Animation supports the playful tone but never blocks reading,
    never hijacks scroll and always respects `prefers-reduced-motion`.
+7. **Same language, different density.** Admin screens use the exact same palette,
+   typography and sticker recipes as the public site, but with denser spacing, smaller
+   controls and a functional information hierarchy. The admin is not a separate theme.
 
 ---
 
@@ -37,9 +40,11 @@ reuse the same tokens and recipes.
 | --------------------------------------- | -------------------------- | --------------------------------- |
 | Color, fonts, radii, shadows, keyframes | `src/app/globals.css`      | Tailwind v4 `@theme inline` block |
 | Sticker utilities and textures          | `src/app/globals.css`      | `@layer utilities`                |
+| Admin primitives                        | `src/app/globals.css`      | `@layer components` (`admin-*`)   |
 | Button, card, badge, input recipes      | `src/lib/uiStyles.ts`      | Shared class strings              |
 | Deterministic card rotation             | `src/lib/stickerTilt.ts`   | Stable hash, SSR-safe             |
 | Sponsor background tones                | `src/lib/sponsorColors.ts` | Stored values + Tailwind classes  |
+| Chart palette for D3                    | `src/lib/chartColors.ts`   | Mirrors the Tailwind tokens       |
 | Font loading                            | `src/app/layout.tsx`       | `next/font/google`                |
 | Tailwind content paths                  | `tailwind.config.js`       | No design tokens here             |
 
@@ -74,7 +79,7 @@ All tokens belong in the `@theme` block so Tailwind generates the matching utili
 | `green-dark`   | `#28551f` | Deep contrast surface          | Dark green sections, sponsor dark tone            |
 
 The legacy brand names `cream-light`, `amber-sunset` and `caramel-deep` were removed. Their
-old values were identical aliases of `paper`, `sun` and `signal`; see section 3.4.
+old values were identical aliases of `paper`, `sun` and `signal`; see section 3.6.
 
 ### 3.2 Color rules
 
@@ -104,7 +109,47 @@ old values were identical aliases of `paper`, `sun` and `signal`; see section 3.
 | `border-ink/10`                | Soft borders on controls and dividers         |
 | `bg-ink/5` to `bg-ink/10`      | Subtle separators and disabled surfaces       |
 
-### 3.4 Legacy token migration
+### 3.4 Public vs admin
+
+Both surfaces share the same tokens. The difference is density and hierarchy, not color.
+
+| Aspect     | Public site                                                  | Admin panel                                                            |
+| ---------- | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Background | `bg-paper` or `paper-section`                                | `bg-paper` with `admin-page` padding                                   |
+| Cards      | Sticker cards with 4px paper-light borders and large shadows | `admin-panel` (prominent) or `admin-card` / `admin-panel-soft` (dense) |
+| Headings   | Large `StickerText` display type                             | `admin-title` with `admin-eyebrow` and `admin-subtitle`                |
+| Controls   | `px-6 py-3` pill buttons                                     | `min-h-10` to `min-h-11` buttons with `text-sm`                        |
+| Tables     | Rare                                                         | `admin-table-wrap` + `admin-table`                                     |
+| Density    | Spacious, editorial                                          | Compact, task-focused                                                  |
+| Decoration | Tilt, textures, handwritten accents                          | Minimal tilt; decoration only on cards and modals                      |
+
+Admin rules:
+
+- Admin pages must start with `admin-page` (padding and bottom space).
+- Page headers use `admin-page-header`, `admin-eyebrow`, `admin-title` and `admin-subtitle`.
+- Admin panels use `admin-panel` for prominent content and `admin-card` for dense blocks.
+- Tables use `admin-table-wrap` and `admin-table`, never raw gray borders.
+- Forms use `.sticker-input`, `admin-label`, `admin-help` and `admin-error`.
+- Icon-only actions use `admin-icon-button` (44px minimum).
+- Do not tilt admin rows, tables or form controls.
+
+### 3.5 Forbidden classes
+
+These utilities are not part of the design system. Do not introduce them in new code:
+
+| Forbidden                                                            | Why                                         | Use instead                                                                  |
+| -------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `gray-*`, `slate-*`, `zinc-*`, `neutral-*`, `stone-*`                | Cold grays break the warm paper palette     | `ink`, `paper`, `paper-light` with opacity                                   |
+| `blue-*`                                                             | Not part of the palette                     | `sun` for info surfaces, `green-forest` for links, `ink` for neutral actions |
+| `purple-*`, `pink-*` for large surfaces                              | Not semantic tokens                         | `ink`, `signal`, `pink` only as a small accent                               |
+| `red-*`                                                              | Bypasses the semantic alert color           | `signal`                                                                     |
+| `rounded-lg` / `rounded-xl` / `rounded-3xl`                          | Inconsistent with sticker radii             | `rounded-2xl`, `rounded-sticker`, `rounded-sticker-lg`                       |
+| `shadow-sm` / `shadow-md` / `shadow-lg` / `shadow-xl` / `shadow-2xl` | Neutral shadows break the sticker elevation | `shadow-sticker-sm`, `shadow-sticker`, `shadow-sticker-lg`                   |
+| `bg-white` / `text-white`                                            | Pure white is not a surface token           | `bg-paper-light` / `text-paper-light`                                        |
+| `bg-gradient-*`                                                      | The system uses flat fills and texture      | `bg-signal`, `bg-sun`, `paper-section`                                       |
+| `brutal-*`, `cream-light`, `amber-sunset`, `caramel-deep`            | Removed legacy design                       | See section 3.6                                                              |
+
+### 3.6 Legacy token migration
 
 These tokens no longer exist. If they appear in a diff, replace them:
 
@@ -131,7 +176,7 @@ Also removed:
 | `.brutal-sticker`          | `.sticker-label` or `<Sticker />`          |
 | `.brutal-rule`             | `border-t-2 border-ink` or `border-ink/10` |
 
-### 3.5 Sponsor tone keys
+### 3.7 Sponsor tone keys
 
 `src/lib/sponsorColors.ts` stores these values in Firestore. **Do not rename the stored keys**
 without a data migration. Only the Tailwind class strings change.
@@ -223,6 +268,31 @@ marker stroke. Never use it for navigation, buttons or form labels.
 
 ---
 
+### 4.6 Admin typography
+
+Admin headings inherit `font-display` from the global `h1` to `h4` rule in `globals.css`.
+Use the page-title recipe intentionally:
+
+| Role             | Classes                                                                    |
+| ---------------- | -------------------------------------------------------------------------- |
+| Page eyebrow     | `admin-eyebrow`                                                            |
+| Page title       | `admin-title`                                                              |
+| Page description | `admin-subtitle`                                                           |
+| Panel title      | `font-display text-xl font-extrabold text-ink`                             |
+| Card metric      | `font-display text-3xl` to `text-5xl font-extrabold leading-none text-ink` |
+| Field label      | `admin-label`                                                              |
+| Helper text      | `admin-help`                                                               |
+| Error text       | `admin-error`                                                              |
+| Table header     | Provided by `.admin-table th`                                              |
+
+Rules:
+
+- Admin page titles use `admin-title`, never a raw `text-4xl font-bold` string.
+- Section headings inside a page use the display family at `text-xl` or `text-2xl`.
+- Body copy remains Nunito at `text-sm` or `text-base`.
+- Numeric metrics use the display family and `leading-none`.
+- Do not use `font-handwritten` in admin, except for an explicit brand accent.
+
 ## 5. Layout and spacing
 
 ### 5.1 Containers
@@ -296,6 +366,63 @@ Always use responsive grid classes instead of fixed widths.
 
 ---
 
+### 5.5 Admin layout
+
+The admin shell is built in `src/app/plam-admin/layout.tsx`.
+
+| Element         | Behavior                                                                                                   |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| Global header   | Public sticky header stays at the top (80px, `z-[60]`)                                                     |
+| Desktop sidebar | Sticky below the header, `top-20`, `h-[calc(100vh-6.5rem)]`, green sticker panel with `rounded-sticker-lg` |
+| Sidebar toggle  | Collapses between `w-64` and `w-20`; labels hide but icons remain                                          |
+| Mobile top bar  | Sticky at `top-20`, logo + menu button                                                                     |
+| Mobile drawer   | Fixed overlay `z-[70]`, full height, green panel, closes on navigation                                     |
+| Main content    | `min-w-0 flex-1`; pages own their `admin-page` padding                                                     |
+| Active nav item | `bg-sun text-ink shadow-sticker-sm` with `aria-current="page"`                                             |
+| Idle nav item   | `text-paper-light/80` with hover `bg-paper-light/10`                                                       |
+
+Admin page shell:
+
+```tsx
+<main className="admin-page">
+  <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <header className="admin-page-header">
+      <div>
+        <span className="admin-eyebrow">Panel</span>
+        <h1 className="admin-title mt-2">Animales</h1>
+        <p className="admin-subtitle">Gestión de rescates y adopciones.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">{/* actions */}</div>
+    </header>
+
+    {/* content */}
+  </div>
+</main>
+```
+
+Rules:
+
+- Never add another sidebar or top bar inside an admin page.
+- Page-level scroll belongs to the document, not to an inner `h-screen` wrapper.
+- Use `max-w-7xl` for dashboards and list pages, `max-w-4xl` for detail pages and
+  `max-w-3xl` for create/edit forms.
+- Keep `pb-24` equivalent space via `admin-page` so the floating action button never covers
+  the last control.
+
+### 5.6 Z-index scale
+
+| Layer                  | Value           | Usage                      |
+| ---------------------- | --------------- | -------------------------- |
+| Page content           | auto            | Cards, tables, forms       |
+| Sticky admin top bar   | `z-40`          | Mobile bar                 |
+| Floating action button | `z-40`          | `FloatButton`              |
+| Global header          | `z-[60]`        | Root layout header         |
+| Mobile admin drawer    | `z-[70]`        | Full-screen navigation     |
+| Modal                  | `999`           | `Modal` CSS module         |
+| Toast                  | Library default | `react-toastify` container |
+
+Do not invent intermediate values. Use the nearest documented layer.
+
 ## 6. Shape, borders and elevation
 
 ### 6.1 Radii
@@ -303,7 +430,8 @@ Always use responsive grid classes instead of fixed widths.
 | Token                | Value            | Usage                                 |
 | -------------------- | ---------------- | ------------------------------------- |
 | `rounded-sticker`    | `1.75rem` (28px) | Cards, images, panels                 |
-| `rounded-sticker-lg` | `2.5rem` (40px)  | Large CTA panels, hero frames         |
+| `rounded-sticker-lg` | `2.5rem` (40px)  | Large CTA panels, hero frames, shell  |
+| `rounded-2xl`        | `1rem` (16px)    | Admin tables, rows, dense controls    |
 | `rounded-full`       | `9999px`         | Pills, buttons, avatars, icon buttons |
 | `rounded-[1.25rem]`  | `20px`           | Inputs via `.sticker-input`           |
 
@@ -582,6 +710,314 @@ Rules:
 
 ---
 
+### 7.9 Admin primitives
+
+These classes live in `src/app/globals.css` under `@layer components` and are the base for
+every admin screen.
+
+| Class                | Purpose                                                                     |
+| -------------------- | --------------------------------------------------------------------------- |
+| `.admin-app`         | Scopes admin background and heading typography                              |
+| `.admin-page`        | Standard page padding (`1.5/2rem` top, `1/1.5/2.5rem` sides, `6rem` bottom) |
+| `.admin-page-header` | Responsive header row: title block + actions                                |
+| `.admin-eyebrow`     | Yellow pill above the page title                                            |
+| `.admin-title`       | Display-font page title with responsive clamp                               |
+| `.admin-subtitle`    | Muted description under the title                                           |
+| `.admin-panel`       | Prominent sticker panel: 4px paper-light border, sticker radius and shadow  |
+| `.admin-panel-soft`  | Dense panel: 2px `ink/10` border, sticker radius, small shadow              |
+| `.admin-card`        | Small card: 2px `ink/10`, `1.25rem` radius, small shadow                    |
+| `.admin-toolbar`     | Wrapped filter/action bar on paper-light                                    |
+| `.admin-table-wrap`  | Rounded, bordered, scrollable table container                               |
+| `.admin-table`       | Table typography, header, row dividers and hover                            |
+| `.admin-label`       | Uppercase 11px extrabold field label                                        |
+| `.admin-help`        | Muted helper text                                                           |
+| `.admin-error`       | Signal-colored validation text                                              |
+| `.admin-checkbox`    | Ink border, green accent                                                    |
+| `.admin-badge`       | Pill badge with 2px soft border                                             |
+| `.admin-empty`       | Dashed empty state with sticker radius                                      |
+| `.admin-divider`     | 2px ink/10 horizontal separator                                             |
+| `.admin-icon-button` | 44px round icon action with sticker shadow                                  |
+
+Usage:
+
+```tsx
+<main className="admin-page">
+  <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <header className="admin-page-header">
+      <div>
+        <span className="admin-eyebrow">Panel</span>
+        <h1 className="admin-title mt-2">Animales</h1>
+        <p className="admin-subtitle">Gestión de rescates y adopciones.</p>
+      </div>
+      <div className="admin-toolbar">{/* filters or actions */}</div>
+    </header>
+
+    <section className="admin-panel-soft p-5">{/* content */}</section>
+  </div>
+</main>
+```
+
+Rules:
+
+- Prefer `admin-panel-soft` or `admin-card` for dense admin content. Reserve `admin-panel`
+  for the main dashboard blocks and prominent confirmations.
+- `admin-page` already includes horizontal and bottom padding. Do not wrap it in another
+  padded container.
+- `admin-title` is only for the page `h1`. Panel headings use the display font at
+  `text-xl` or `text-2xl`.
+- Every icon-only action uses `admin-icon-button` and an `aria-label`.
+- Badges use `.admin-badge` plus semantic token colors, never raw gray/blue classes.
+
+### 7.10 Overlays and feedback
+
+#### Modal
+
+`src/components/Modal/index.tsx`
+
+- Full-screen sheet on mobile, centered dialog from 425px.
+- 4px `paper-light` border, 2rem radius, sticker shadow.
+- Overlay is `ink` at 60%.
+- Header holds only the close button; content scrolls inside.
+- The trigger uses `getButtonClass()` or a documented custom button style.
+
+#### ConfirmDialog
+
+`src/components/ConfirmDialog.tsx`
+
+- Native `<dialog>` with `showModal()`, ESC handling and backdrop click.
+- Variants: `danger` (`bg-signal text-white`), `warning` (`bg-sun text-ink`),
+  `primary` (`bg-green-forest text-paper`).
+- Message text is `text-ink/75`; actions are pill buttons with sticker shadows.
+- Use it for destructive actions instead of `window.confirm`.
+
+#### Toasts
+
+- Toasts are styled globally in `globals.css`: paper-light shell, 3px border, sticker
+  radius and sun progress bar.
+- Use `handleToast()` for short messages and `handlePromiseToast()` for async operations.
+- Do not restyle toasts per page.
+
+#### Inline feedback
+
+| State   | Recipe                                               |
+| ------- | ---------------------------------------------------- |
+| Info    | `border-sun bg-sun/15 text-ink`                      |
+| Success | `border-green-forest/30 bg-green-forest/10 text-ink` |
+| Warning | `border-sun bg-sun/15 text-ink` with `admin-help`    |
+| Error   | `border-signal/30 bg-signal/10 text-signal`          |
+| Loading | `admin-empty` with a spinner or `Loader`             |
+| Empty   | `admin-empty`                                        |
+
+### 7.11 Data display
+
+#### Tables
+
+```tsx
+<div className="admin-table-wrap">
+  <table className="admin-table">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Estado</th>
+        <th className="text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td className="font-semibold text-ink">Beba</td>
+        <td>
+          <span className="admin-badge bg-green-forest/15 text-ink">Disponible</span>
+        </td>
+        <td>
+          <div className="flex justify-end gap-2">
+            <button type="button" className="admin-icon-button" aria-label="Editar">
+              <EditIcon size={16} title="Editar" />
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+Rules:
+
+- Never use `border-gray-*`, `bg-white` or `rounded-lg` in tables.
+- Header labels are uppercase, 11px, extrabold and `ink/60`.
+- Row dividers are `ink/5` provided by `.admin-table`.
+- Hover is a soft paper tint.
+- Actions are right-aligned and use `admin-icon-button` or small pill buttons.
+- Tables scroll horizontally inside `admin-table-wrap`; never let the page overflow.
+
+#### Pagination
+
+`src/components/Pagination.tsx` already uses sticker pills and 44px targets. Keep it for
+any paginated list.
+
+#### Stat cards
+
+```tsx
+<article className="admin-panel flex items-start gap-4 p-5">
+  <span className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-paper-light bg-green-dark text-paper-light shadow-sticker-sm">
+    <PetsIcon size={24} title="Animales" />
+  </span>
+  <div>
+    <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/55">Total animales</p>
+    <p className="mt-1 font-display text-5xl font-extrabold leading-none text-ink">816</p>
+    <p className="mt-2 text-xs font-semibold text-ink/60">En el período seleccionado</p>
+  </div>
+</article>
+```
+
+Rules:
+
+- Metric number uses the display font and `leading-none`.
+- Icon circle uses one of the semantic color pairs:
+  `green-dark`/`paper-light`, `green-forest`/`paper-light` or `sun`/`ink`.
+- Do not put long copy inside a metric card.
+
+### 7.12 Admin forms
+
+```tsx
+<div className="flex flex-col gap-4">
+  <div>
+    <label htmlFor="animal-name" className="admin-label">
+      Nombre
+    </label>
+    <input id="animal-name" className="sticker-input" placeholder="Ej: Luna" />
+    <p className="admin-help">El nombre se muestra en la ficha pública.</p>
+  </div>
+
+  <div>
+    <label htmlFor="animal-status" className="admin-label">
+      Estado
+    </label>
+    <select id="animal-status" className="sticker-input">
+      <option>Disponible</option>
+      <option>Adoptado</option>
+    </select>
+  </div>
+
+  <div>
+    <label htmlFor="animal-notes" className="admin-label">
+      Notas
+    </label>
+    <textarea id="animal-notes" className="sticker-input min-h-24" />
+    <p className="admin-error">Este campo es obligatorio.</p>
+  </div>
+
+  <div className="flex items-center gap-2">
+    <input id="animal-visible" type="checkbox" className="admin-checkbox" />
+    <label htmlFor="animal-visible" className="text-sm font-semibold text-ink">
+      Visible en el sitio
+    </label>
+  </div>
+</div>
+```
+
+Rules:
+
+- Every input has a visible `<label>` with `htmlFor`.
+- Use `sticker-input` for text, email, date, number, select and textarea.
+- Checkboxes and radios use `admin-checkbox`; place the label next to the control.
+- Use `admin-help` for guidance and `admin-error` for validation.
+- Buttons inside forms use `getButtonClass()` with `min-h-10 px-4 py-2 text-sm`.
+- File uploads keep the existing `UploadImages` and `UploadPdf` components.
+
+### 7.13 Admin navigation
+
+`src/app/plam-admin/layout.tsx`
+
+- Desktop sidebar is sticky under the global header and collapsible.
+- Mobile uses a sticky top bar plus a full-height drawer.
+- Navigation items are defined in `NAV_ITEMS` with `label`, `href`, `icon` and
+  `requiredRole`.
+- Role visibility uses `RoleGuard`; route access uses `ProtectedRoute`.
+- Active state uses `aria-current="page"` and the sun pill.
+- The “Confirmar” item is only shown to emails in `NEXT_PUBLIC_SEGUIMIENTO_ADMIN_EMAILS`.
+- The footer actions are “Revalidar caché” (admin) and “Ver sitio”.
+- Navigation closes automatically after a route change on mobile.
+
+### 7.14 Media and images
+
+- Admin thumbnails: `h-14 w-14` or `h-16 w-16`, `rounded-2xl border-2 border-ink/10`,
+  `bg-paper`, `object-cover`.
+- Large previews: `rounded-sticker border-4 border-paper-light shadow-sticker`.
+- Always use `next/image` with `width`/`height` or `fill` inside a sized container.
+- Use `object-cover` for photos and `object-contain` for logos.
+- Provide meaningful `alt` text; decorative images use `alt=""`.
+- Upload previews use a `paper` background and a dashed `ink/15` border.
+
+### 7.15 Admin component inventory
+
+| Need                        | Use                                              |
+| --------------------------- | ------------------------------------------------ |
+| Page title and actions      | `admin-page-header` + `admin-title`              |
+| Prominent block             | `admin-panel`                                    |
+| Dense block                 | `admin-panel-soft` or `admin-card`               |
+| Table                       | `admin-table-wrap` + `admin-table`               |
+| Filter bar                  | `admin-toolbar`                                  |
+| Form field                  | `sticker-input` + `admin-label`                  |
+| Empty state                 | `admin-empty`                                    |
+| Icon action                 | `admin-icon-button`                              |
+| Status chip                 | `admin-badge`                                    |
+| Confirmation                | `ConfirmDialog`                                  |
+| Form in a dialog            | `Modal`                                          |
+| Pagination                  | `Pagination`                                     |
+| Floating create/edit action | `FloatButton`                                    |
+| Charts                      | `Chart` + `CHART_COLORS`                         |
+| Loading                     | `Loader`                                         |
+| Search                      | `SearchBox`                                      |
+| Timeline event              | `TransactionCard`                                |
+| Calendar event              | `EventModal`                                     |
+| Applicant contacts          | `ApplicantContactsSection`                       |
+| Applicant profile link      | `ApplicantProfileButton`                         |
+| Internal notes              | `FormChat`                                       |
+| Parent selection            | `ParentSelectionSection` / `ParentSelectorModal` |
+| Image/PDF upload            | `UploadImages` / `UploadPdf`                     |
+| Back navigation             | `ReturnButton`                                   |
+
+### 7.16 Admin wrong vs right
+
+```tsx
+// Wrong: cold gray palette, neutral shadow, sharp radius
+<div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+
+// Right: warm admin card
+<div className="admin-card p-4">
+```
+
+```tsx
+// Wrong: gradient page background
+<div className="min-h-screen bg-gradient-to-tr from-paper to-sun">
+
+// Right: paper texture with admin padding
+<main className="admin-page paper-section">
+```
+
+```tsx
+// Wrong: white text on a yellow surface
+<button className="bg-sun text-white">Guardar</button>
+
+// Right: ink text on yellow
+<button className="bg-sun text-ink">Guardar</button>
+```
+
+```tsx
+// Wrong: raw table with gray dividers
+<table className="w-full text-gray-700">
+  <thead className="bg-gray-100">
+    ...
+  </thead>
+</table>
+
+// Right: shared admin table
+<div className="admin-table-wrap">
+  <table className="admin-table">...</table>
+</div>
+```
+
 ## 8. Motion
 
 ### 8.1 Interaction timing
@@ -615,6 +1051,18 @@ Rules:
 - Carousels disable autoplay under reduced motion.
 - `RevealSection` returns early and renders static content under reduced motion.
 - Do not animate layout properties (`width`, `height`, `top`, `left`) when a transform works.
+
+### 8.4 Admin motion
+
+- Admin uses less motion than the public site. Prioritize clarity.
+- Allowed: hover lifts on panels and icon buttons, sidebar width transition, modal entrance,
+  toast entrance and dashboard counter/cards entrance.
+- Forbidden: tilting table rows, animating form controls, continuous background motion.
+- Dashboard GSAP entrance keeps `back.out` easing with short durations; it must not delay
+  access to the data.
+- Sidebar collapse uses a 300ms width transition and keeps icons stable.
+- The revalidate button shows a spinning refresh icon while the request is in flight.
+- Respect `prefers-reduced-motion` for any new admin animation.
 
 ---
 
@@ -673,6 +1121,18 @@ Rules:
 - The current page in navigation uses `aria-current="page"`.
 
 ---
+
+### 9.5 Admin accessibility
+
+- Sidebar links expose `aria-current="page"` on the active route.
+- The mobile menu button exposes `aria-expanded`.
+- The drawer closes with a labelled backdrop button and a labelled close button.
+- Tables include a `<caption className="sr-only">` or an accessible heading.
+- Every icon-only action has an `aria-label` and a 44px target.
+- Form errors are text, not color-only, and are associated with their field where possible.
+- The admin uses the same global `:focus-visible` ring as the public site.
+- Modals keep native focus behavior; `ConfirmDialog` uses `<dialog>`.
+- Avoid `window.confirm` and `window.alert`; use `ConfirmDialog` and toasts.
 
 ## 10. Content and microcopy
 
@@ -800,6 +1260,93 @@ const cardTilt = getStickerTilt(animal.id);
 
 ---
 
+### 12.6 Admin page
+
+```tsx
+<main className="admin-page">
+  <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+    <header className="admin-page-header">
+      <div className="min-w-0">
+        <span className="admin-eyebrow">Panel</span>
+        <h1 className="admin-title mt-2">Animales</h1>
+        <p className="admin-subtitle">Gestioná rescates, adopciones y estados del refugio.</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={getButtonClass('primary', 'min-h-10 px-4 py-2 text-sm')}>
+          + Nuevo animal
+        </button>
+      </div>
+    </header>
+
+    <section className="admin-panel-soft p-5">{/* content */}</section>
+  </div>
+</main>
+```
+
+### 12.7 Admin table
+
+```tsx
+<div className="admin-table-wrap">
+  <table className="admin-table">
+    <caption className="sr-only">Animales registrados</caption>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Estado</th>
+        <th className="text-right">Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td className="font-semibold text-ink">Beba</td>
+        <td>
+          <span className="admin-badge bg-green-forest/15 text-ink">Disponible</span>
+        </td>
+        <td>
+          <div className="flex justify-end gap-2">
+            <button type="button" className="admin-icon-button" aria-label="Editar a Beba">
+              <EditIcon size={16} title="Editar" />
+            </button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+```
+
+### 12.8 Admin form
+
+```tsx
+<form className="admin-panel-soft flex flex-col gap-4 p-5">
+  <div>
+    <label htmlFor="name" className="admin-label">
+      Nombre
+    </label>
+    <input id="name" className="sticker-input" placeholder="Ej: Luna" />
+  </div>
+
+  <div>
+    <label htmlFor="status" className="admin-label">
+      Estado
+    </label>
+    <select id="status" className="sticker-input">
+      <option>Disponible</option>
+      <option>Adoptado</option>
+    </select>
+  </div>
+
+  <div className="flex flex-wrap gap-2">
+    <button type="submit" className={getButtonClass('primary', 'min-h-10 px-4 py-2 text-sm')}>
+      Guardar cambios
+    </button>
+    <button type="button" className={getButtonClass('secondary', 'min-h-10 px-4 py-2 text-sm')}>
+      Cancelar
+    </button>
+  </div>
+</form>
+```
+
 ## 13. New component checklist
 
 Before merging a new UI component:
@@ -816,8 +1363,20 @@ Before merging a new UI component:
 - [ ] Carousels are full-bleed and keyboard accessible.
 - [ ] Mobile layout verified at 390px.
 - [ ] Desktop layout verified at 1440px.
+- [ ] `pnpm run check:design` passes.
 - [ ] `pnpm exec tsc --noEmit` and ESLint pass.
 - [ ] This document is updated if a new pattern or token is introduced.
+
+Admin-specific checklist:
+
+- [ ] Page starts with `admin-page` and uses `admin-page-header`.
+- [ ] Tables use `admin-table-wrap` and `admin-table`.
+- [ ] Forms use `sticker-input`, `admin-label` and `admin-help`.
+- [ ] Dense panels use `admin-panel-soft` or `admin-card`.
+- [ ] Icon actions use `admin-icon-button` with `aria-label`.
+- [ ] No `gray-*`, `blue-*`, `bg-white`, `rounded-lg` or neutral shadows.
+- [ ] Page works with the desktop sidebar collapsed and with the mobile drawer.
+- [ ] The last control is not hidden behind `FloatButton` or WhatsApp.
 
 ---
 
@@ -829,6 +1388,13 @@ Before merging a new UI component:
 | `src/lib/uiStyles.ts`                       | Button, card, badge, input, section recipes |
 | `src/lib/stickerTilt.ts`                    | Deterministic card rotation                 |
 | `src/lib/sponsorColors.ts`                  | Stored sponsor tones and their classes      |
+| `src/lib/chartColors.ts`                    | D3 chart palette mirroring the tokens       |
+| `scripts/check-design-system.mjs`           | Fails on forbidden classes and legacy names |
+| `src/app/plam-admin/layout.tsx`             | Admin shell, sidebar and mobile drawer      |
+| `src/components/Chart/index.tsx`            | D3 charts with readable labels              |
+| `src/components/Modal/index.tsx`            | Sticker modal                               |
+| `src/components/ConfirmDialog.tsx`          | Destructive confirmation dialog             |
+| `src/components/Pagination.tsx`             | Sticker pagination                          |
 | `src/components/ui/StickerText.tsx`         | Plotter-cut text                            |
 | `src/components/ui/Sticker.tsx`             | Rotated accent label                        |
 | `src/components/ui/SectionHeading.tsx`      | Eyebrow + title + description               |
@@ -843,6 +1409,22 @@ Before merging a new UI component:
 ---
 
 ## 15. Change log
+
+### November 2026 — Admin redesign
+
+- Added the `admin-*` primitives for pages, headers, panels, tables, forms, badges, empty
+  states, icon buttons and toolbars.
+- Rebuilt the admin shell with a collapsible green sticker sidebar, a mobile top bar and a
+  full-height drawer.
+- Migrated every admin page and shared admin component from gray/blue utilities to the
+  paper, ink, sun, signal and green tokens.
+- Normalized admin radii, borders, shadows, headings, labels and page padding.
+- Restyled the dashboard, chart panels, metrics and recent-events list.
+- Added `chartColors.ts` and readable pie labels.
+- Updated the floating action button, modal styles and shared admin cards.
+- Added `scripts/check-design-system.mjs` and the `pnpm run check:design` command to catch
+  forbidden classes and legacy tokens.
+- Added public/admin rules, forbidden classes and admin recipes to this document.
 
 ### November 2026 — Design system cleanup
 
