@@ -107,8 +107,8 @@ export default function AnimalDataControls({
             <input
               type="range"
               id="nameSize"
-              min="10"
-              max="50"
+              min="36"
+              max="90"
               value={nameSize}
               onChange={(e) => onNameSizeChange(Number(e.target.value))}
               className="w-full accent-green-forest"
@@ -141,8 +141,8 @@ export default function AnimalDataControls({
             <input
               type="range"
               id="itemsSize"
-              min="10"
-              max="50"
+              min="12"
+              max="22"
               value={itemsSize}
               onChange={(e) => onItemsSizeChange(Number(e.target.value))}
               className="w-full accent-green-forest"

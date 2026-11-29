@@ -345,6 +345,23 @@
   display: none;
 }
 
+/* Poster image controls stay hidden until the preview is hovered. */
+.poster-image-area [data-html2canvas-ignore] {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.poster-image-area:hover [data-html2canvas-ignore],
+.poster-image-area:focus-within [data-html2canvas-ignore] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .poster-image-area [data-html2canvas-ignore] {
+    opacity: 1;
+  }
+}
+
 /* Thin scrollbar that stays inside the admin sidebar padding. */
 .admin-sidebar-scroll {
   scrollbar-width: thin;

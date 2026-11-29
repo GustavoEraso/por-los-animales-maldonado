@@ -1049,7 +1049,29 @@ Rules:
   single choice.
 - The toggle is a shared component so every switch in the builder stays identical.
 
-### 7.18 Loader
+### 7.18 Adoption poster
+
+`src/app/(main)/adopta/[id]/compartir/components/SharePreview.tsx`
+
+- The individual poster uses a full-bleed animal photo with a dark gradient overlay.
+- The animal name is display type with a layered `text-shadow` outline. Do not use
+  `StickerText` here: html2canvas-pro captures text-shadow more reliably than
+  pseudo-elements and `-webkit-text-stroke`.
+- The title sits in an inline SVG bone banner.
+- Information pills are built only from real animal data:
+  - Age and life stage.
+  - Compatibility.
+  - Sterilization status.
+  - Availability.
+  - Gender and size.
+  - Optional free-text note.
+- “Primera vacuna” and “Seguimiento” are not hardcoded on individual posters.
+- The default scheme is `Clásico PLAM` (`sun`, `green-dark`, `ink`).
+- Poster image controls stay hidden until hover on devices with a pointer, and are always
+  visible on touch devices. They are ignored by html2canvas.
+- Capture uses `scale: 3`; the 3:4 poster exports at roughly 972 × 1296.
+
+### 7.19 Loader
 
 `src/components/Loader/index.tsx` is the full-screen loading state.
 
@@ -1437,6 +1459,9 @@ Admin-specific checklist:
 | `src/app/plam-admin/layout.tsx`             | Admin shell, sidebar and mobile drawer      |
 | `src/components/Chart/index.tsx`            | D3 charts with readable labels              |
 | `src/components/Loader/index.tsx`           | Green loading screen with drifting bones    |
+| `src/app/(main)/adopta/[id]/compartir`      | Share poster builder and image controls     |
+| `.../components/SharePreview.tsx`           | Individual and litter poster composition    |
+| `.../components/poster/*`                   | Poster name, bone banner, pills and footer  |
 | `src/components/Modal/index.tsx`            | Sticker modal                               |
 | `src/components/ConfirmDialog.tsx`          | Destructive confirmation dialog             |
 | `src/components/Pagination.tsx`             | Sticker pagination                          |
@@ -1474,6 +1499,8 @@ Admin-specific checklist:
   `StickerSwitch`.
 - Reworked the loader with a forest-green background and CSS bone drift that starts
   mid-flight, so bones are visible even on short loads.
+- Redesigned the individual adoption poster with a full-bleed photo, sticker name, bone
+  banner and data-driven pills.
 - Added public/admin rules, forbidden classes and admin recipes to this document.
 
 ### November 2026 — Design system cleanup

@@ -79,8 +79,8 @@ export default function TitleControls({
             <input
               type="range"
               id="titleSize"
-              min="10"
-              max="60"
+              min="14"
+              max="28"
               value={titleSize}
               onChange={(event) => onTitleSizeChange(Number(event.target.value))}
               className="w-full accent-green-forest"

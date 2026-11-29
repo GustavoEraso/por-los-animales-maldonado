@@ -27,6 +27,14 @@ interface ColorScheme {
 
 const colorSchemes: ColorScheme[] = [
   {
+    name: 'Clásico PLAM',
+    primary: '#ffd21e',
+    secondary: '#28551f',
+    primaryText: '#241f19',
+    secondaryText: '#fffdf7',
+    accent: '#241f19',
+  },
+  {
     name: 'Cielo de Paseo',
     primary: '#7bb1df',
     secondary: '#fbf7ea',
@@ -133,7 +141,7 @@ const formatPresets: FormatPreset[] = [
   { key: 'story', label: 'Historia (9:16)', width: 324, height: 576 },
 ];
 
-const titles = ['EN ADOPCIóN RESPONSABLE', 'NECESITA TRANSITORIO', 'NECESITA TU AYUDA'];
+const titles = ['EN ADOPCIÓN', 'NECESITA TRANSITORIO', 'NECESITA TU AYUDA'];
 const MIN_LOADING_TIME = 600;
 
 interface CompartirClientProps {
@@ -180,9 +188,9 @@ function CompartirContain({
 
   const animal = initialAnimal;
 
-  const [nameSize, setNameSize] = useState(30);
-  const [titleSize, setTitleSize] = useState(30);
-  const [itemsSize, setItemsSize] = useState(20);
+  const [nameSize, setNameSize] = useState(60);
+  const [titleSize, setTitleSize] = useState(18);
+  const [itemsSize, setItemsSize] = useState(16);
 
   const [selectedColorScheme, setSelectedColorScheme] = useState<ColorScheme>(colorSchemes[0]);
   const [selectedFormat, setSelectedFormat] = useState<FormatPreset>(formatPresets[0]);
@@ -196,8 +204,8 @@ function CompartirContain({
     lifeStage: true,
     size: false,
     compatibility: true,
-    isSterilized: false,
-    isAvailable: false,
+    isSterilized: true,
+    isAvailable: true,
   };
 
   const [animalDataToShow, setAnimalDataToShow] =
@@ -573,6 +581,10 @@ function CompartirContain({
             >
               {isCapturing ? 'Generando...' : 'Descargar'}
             </button>
+
+            <p className="max-w-[280px] text-center text-[11px] font-semibold leading-snug text-ink/50">
+              Pasá el mouse sobre la placa para ajustar el zoom y la posición de la foto.
+            </p>
           </section>
         </main>
       </div>
