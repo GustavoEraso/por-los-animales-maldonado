@@ -1071,7 +1071,26 @@ Rules:
   visible on touch devices. They are ignored by html2canvas.
 - Capture uses `scale: 3`; the 3:4 poster exports at roughly 972 × 1296.
 
-### 7.19 Loader
+### 7.19 Litter poster
+
+`LitterGridSection` + `SharePreview` litter branch.
+
+- Background: selected scheme primary (default `sun`) with white and ink polka dots.
+- Header: logo sticker, litter name in a `signal` pill with hearts, count/species headline in
+  paper-light with a dark outline, and a subtitle pill.
+- Subtitle: the editable `litterSubtitle`; fallback is the first animal age plus
+  “Rescatados y listos para adopción”.
+- Grid: rows of sticker cards with paper-light borders, slight alternating rotation, paw
+  icon, animal photo, and a pastel `pink`/`sun` name pill with gender and a heart.
+- Footer: fixed institutional line
+  “Adopción responsable · Seguimiento · Castración obligatoria” plus a phone CTA using the
+  first selected contact.
+- The header, grid and footer use explicit absolute positions inside the 3:4 or 9:16 poster
+  so html2canvas cannot push the footer out of the captured area.
+- The “Ajustar” controls are hidden until card hover on pointer devices and are always
+  visible on touch. They are excluded from the capture.
+
+### 7.20 Loader
 
 `src/components/Loader/index.tsx` is the full-screen loading state.
 
@@ -1462,6 +1481,7 @@ Admin-specific checklist:
 | `src/app/(main)/adopta/[id]/compartir`      | Share poster builder and image controls     |
 | `.../components/SharePreview.tsx`           | Individual and litter poster composition    |
 | `.../components/poster/*`                   | Poster name, bone banner, pills and footer  |
+| `.../components/LitterGridSection.tsx`      | Litter card grid and image adjust popup     |
 | `src/components/Modal/index.tsx`            | Sticker modal                               |
 | `src/components/ConfirmDialog.tsx`          | Destructive confirmation dialog             |
 | `src/components/Pagination.tsx`             | Sticker pagination                          |
@@ -1501,6 +1521,8 @@ Admin-specific checklist:
   mid-flight, so bones are visible even on short loads.
 - Redesigned the individual adoption poster with a full-bleed photo, sticker name, bone
   banner and data-driven pills.
+- Redesigned the litter poster with the yellow polka-dot layout, sticker cards, fixed policy
+  line and phone CTA.
 - Added public/admin rules, forbidden classes and admin recipes to this document.
 
 ### November 2026 — Design system cleanup

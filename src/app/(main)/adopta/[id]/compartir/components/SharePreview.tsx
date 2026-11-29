@@ -1,18 +1,21 @@
 import type { RefObject } from 'react';
 import NextImage from 'next/image';
-import QRCode from 'react-qr-code';
 
 import AdjustableImage from '@/elements/AdjustableImage';
 import { formatPhone } from '@/lib/formatPhone';
 import type { Animal, WpContactType } from '@/types';
+import { HeartIcon, PetsIcon } from '@/components/Icons';
 
 import LitterGridSection from './LitterGridSection';
 import PosterBoneBanner from './poster/PosterBoneBanner';
 import PosterFooter from './poster/PosterFooter';
 import PosterPill from './poster/PosterPill';
-import { buildIndividualPills, getPosterPillLimit } from './poster/posterData';
-import { getFittedNameSize, getPosterNameShadow } from './poster/posterStyles';
-import { PetsIcon } from '@/components/Icons';
+import { buildIndividualPills, getPosterPillLimit, getShortAgeLabel } from './poster/posterData';
+import {
+  getFittedNameSize,
+  getPosterHeadlineShadow,
+  getPosterNameShadow,
+} from './poster/posterStyles';
 
 interface ColorSchemeProps {
   primary: `#${string}`;
@@ -39,6 +42,7 @@ interface SharePreviewProps {
   litterAnimalsCount: number;
   litterGridRows: number;
   litterNameTextClass: string;
+  litterSubtitle: string;
   animal: Animal;
   animalDataToShow: Record<string, boolean>;
   nameSize: number;
@@ -68,11 +72,10 @@ interface IndividualPosterProps {
 interface LitterPosterProps {
   selectedFormat: FormatPresetProps;
   selectedColorScheme: ColorSchemeProps;
-  selectedTitle: string;
-  titleSize: number;
   visibleLitterAnimals: Animal[];
   litterGridRows: number;
   litterNameTextClass: string;
+  litterSubtitle: string;
   animal: Animal;
   selectedContacts: number[];
   contacts: WpContactType[];
@@ -188,100 +191,134 @@ function IndividualPoster({
 }
 
 /**
- * Temporary litter poster layout kept unchanged until phase 2.
+ * Litter poster with the yellow polka-dot layout, sticker cards and contact CTA.
  */
 function LitterPoster({
   selectedFormat,
   selectedColorScheme,
-  selectedTitle,
-  titleSize,
   visibleLitterAnimals,
   litterGridRows,
   litterNameTextClass,
+  litterSubtitle,
   animal,
   selectedContacts,
   contacts,
 }: LitterPosterProps): React.ReactElement {
+  const count = visibleLitterAnimals.length;
+  const allCats =
+    count > 0 && visibleLitterAnimals.every((litterAnimal) => litterAnimal.species === 'gato');
+  const allDogs =
+    count > 0 && visibleLitterAnimals.every((litterAnimal) => litterAnimal.species === 'perro');
+  const allBabies =
+    count > 0 &&
+    visibleLitterAnimals.every((litterAnimal) => litterAnimal.lifeStage === 'cachorro');
+
+  const speciesLabel = allCats
+    ? allBabies
+      ? 'gatitos'
+      : 'gatos'
+    : allDogs
+      ? allBabies
+        ? 'cachorros'
+        : 'perros'
+      : 'animalitos';
+  const headline = `${count} ${speciesLabel} ${count === 1 ? 'busca' : 'buscan'} familia`;
+  const litterName = animal.litterName?.trim() || `Camada de ${animal.name}`;
+  const firstBirthDate = visibleLitterAnimals.find(
+    (litterAnimal) => litterAnimal.aproxBirthDate > 0
+  )?.aproxBirthDate;
+  const ageLabel = firstBirthDate ? getShortAgeLabel(firstBirthDate) : null;
+  const subtitle =
+    litterSubtitle.trim() ||
+    (ageLabel
+      ? `${ageLabel} · Rescatados y listos para adopción`
+      : 'Rescatados y listos para adopción');
+  const firstContact = contacts[selectedContacts[0]] ?? contacts[0];
+  const phoneLabel = firstContact
+    ? formatPhone({
+        countryCode: firstContact.countryCode,
+        phone: firstContact.phone,
+      })
+    : null;
+  const headlineShadow = getPosterHeadlineShadow(selectedColorScheme.accent);
+  const isStory = selectedFormat.key === 'story';
+  const headerHeight = isStory ? 122 : 112;
+  const footerHeight = 70;
+
   return (
-    <div className="flex h-full w-full flex-col items-center overflow-hidden select-none">
-      <section
-        style={{
-          backgroundColor: selectedColorScheme.primary,
-          color: selectedColorScheme.primaryText,
-        }}
-        className="flex w-full items-center justify-center"
+    <>
+      <header
+        style={{ height: headerHeight }}
+        className="absolute inset-x-0 top-0 z-20 flex flex-col items-center justify-center gap-1 overflow-hidden px-2"
       >
-        <h3
-          style={{ fontSize: `${titleSize}px` }}
-          className={`w-full text-center text-balance font-extrabold uppercase leading-none ${
-            selectedFormat.key === 'story' ? 'py-4' : 'py-1'
-          }`}
-        >
-          {selectedTitle}
-        </h3>
-      </section>
+        <div className="relative flex w-full items-center justify-center">
+          <span className="absolute left-0 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-paper-light p-0.5 shadow-sticker-sm">
+            <NextImage
+              src="/logo300.webp"
+              alt="Por los Animales Maldonado"
+              width={40}
+              height={40}
+              priority
+              className="h-full w-full object-contain"
+            />
+          </span>
 
-      <LitterGridSection
-        animals={visibleLitterAnimals}
-        rows={litterGridRows}
-        nameTextClass={litterNameTextClass}
-        secondaryBgColor={selectedColorScheme.secondary}
-        secondaryTextColor={selectedColorScheme.secondaryText}
-      />
-
-      <footer
-        style={{ backgroundColor: selectedColorScheme.accent }}
-        className="relative flex w-full flex-col pb-1"
-      >
-        <div
-          style={{
-            backgroundColor: selectedColorScheme.primary,
-            color: selectedColorScheme.primaryText,
-          }}
-          className="relative flex w-full items-center justify-around p-1"
-        >
-          <NextImage
-            src="/logo300.webp"
-            alt="Logo de Adopta"
-            width={80}
-            height={80}
-            priority
-            className="shrink-0 object-contain"
+          <HeartIcon
+            size={14}
+            color={selectedColorScheme.accent}
+            title="Corazón"
+            className="absolute left-12 -rotate-12"
           />
-          {selectedContacts.length > 0 && (
-            <div className="flex flex-col items-center justify-around gap-0.5">
-              <p className="text-center text-sm font-bold">
-                Contacto{`${selectedContacts.length > 1 ? 's:' : ':'}`}
-              </p>
 
-              {selectedContacts.map((contactIndex) => {
-                const contact = contacts[contactIndex];
-                if (!contact) return null;
+          <span className="max-w-[60%] truncate rounded-full border-2 border-paper-light bg-signal px-3 py-0.5 font-display text-base font-extrabold uppercase leading-none text-paper-light shadow-[0_2px_0_rgb(36_31_25_/_0.2)]">
+            {litterName}
+          </span>
 
-                return (
-                  <div key={contact.phone} className="flex flex-col items-center gap-0.5">
-                    <p className="rounded-2xl bg-paper px-1 text-center text-sm font-bold text-green-dark">
-                      {formatPhone({
-                        countryCode: contact.countryCode,
-                        phone: contact.phone,
-                      })}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          <QRCode
-            value={`www.porlosanimalesmaldonado.org/adopta/${animal.id}`}
-            size={60}
-            level="H"
+          <HeartIcon
+            size={14}
+            color={selectedColorScheme.accent}
+            title="Corazón"
+            className="absolute right-2 rotate-12"
           />
         </div>
-        <p className="text-center text-xs text-paper">
-          {`www.porlosanimalesmaldonado.org/adopta/${animal.id}`}
-        </p>
+
+        <h2
+          style={{ textShadow: headlineShadow }}
+          className={`w-full text-center font-display font-extrabold uppercase leading-[0.85] text-paper-light ${
+            isStory ? 'text-[28px]' : 'text-[24px]'
+          }`}
+        >
+          {headline}
+        </h2>
+
+        <span className="max-w-[92%] truncate rounded-full border-2 border-paper-light bg-signal px-3 py-0.5 text-[9px] font-extrabold uppercase leading-tight text-paper-light">
+          {subtitle}
+        </span>
+      </header>
+
+      <div
+        style={{ top: headerHeight, bottom: footerHeight }}
+        className="absolute inset-x-0 z-10 flex flex-col overflow-hidden px-0.5 py-1"
+      >
+        <LitterGridSection
+          animals={visibleLitterAnimals}
+          rows={litterGridRows}
+          nameTextClass={litterNameTextClass}
+        />
+      </div>
+
+      <footer
+        style={{ height: footerHeight }}
+        className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center justify-center gap-1 px-2"
+      >
+        <div className="rounded-full border-2 border-ink/20 bg-paper-light px-1.5 py-0.5 text-center text-[6px] font-extrabold uppercase leading-tight tracking-normal text-ink">
+          Adopción responsable · Seguimiento · Castración obligatoria
+        </div>
+        <div className="rounded-full border-2 border-signal bg-paper-light px-3 py-1 text-center font-display text-[11px] font-extrabold leading-none text-ink shadow-sticker-sm">
+          Escribinos para adoptar{phoneLabel ? `: ${phoneLabel}` : ''}
+        </div>
       </footer>
-    </div>
+    </>
   );
 }
 
@@ -322,6 +359,7 @@ export default function SharePreview({
   visibleLitterAnimals,
   litterGridRows,
   litterNameTextClass,
+  litterSubtitle,
   animal,
   animalDataToShow,
   nameSize,
@@ -335,18 +373,26 @@ export default function SharePreview({
     <div
       ref={areaRef}
       data-share-poster
-      style={{ height: selectedFormat.height, width: selectedFormat.width }}
+      style={{
+        height: selectedFormat.height,
+        width: selectedFormat.width,
+        backgroundColor: isLitterShareActive ? selectedColorScheme.primary : undefined,
+        backgroundImage: isLitterShareActive
+          ? 'radial-gradient(rgb(255 253 247 / 0.45) 1.5px, transparent 1.5px), radial-gradient(rgb(36 31 25 / 0.05) 1.5px, transparent 1.5px)'
+          : undefined,
+        backgroundSize: isLitterShareActive ? '18px 18px, 18px 18px' : undefined,
+        backgroundPosition: isLitterShareActive ? '0 0, 9px 9px' : undefined,
+      }}
       className="relative flex flex-col items-center overflow-hidden select-none shadow-[0px_0px_15px_#000000]"
     >
       {isLitterShareActive ? (
         <LitterPoster
           selectedFormat={selectedFormat}
           selectedColorScheme={selectedColorScheme}
-          selectedTitle={selectedTitle}
-          titleSize={titleSize}
           visibleLitterAnimals={visibleLitterAnimals}
           litterGridRows={litterGridRows}
           litterNameTextClass={litterNameTextClass}
+          litterSubtitle={litterSubtitle}
           animal={animal}
           selectedContacts={selectedContacts}
           contacts={contacts}

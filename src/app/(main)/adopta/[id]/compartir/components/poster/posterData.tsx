@@ -47,7 +47,7 @@ function joinLabels(labels: string[]): string {
  * @param millis - Approximate birth date
  * @returns A short label such as “9 años” or “3 meses”
  */
-function getShortAgeLabel(millis: number): string | null {
+export function getShortAgeLabel(millis: number): string | null {
   if (!millis) return null;
 
   const fullLabel = yearsOrMonthsElapsed(millis);

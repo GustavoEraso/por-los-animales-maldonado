@@ -2,13 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Animal } from '@/types';
 import AdjustableImage from '@/elements/AdjustableImage';
+import { PetsIcon } from '@/components/Icons';
 
 interface LitterGridSectionProps {
   animals: Animal[];
   rows: number;
   nameTextClass: string;
-  secondaryBgColor: `#${string}`;
-  secondaryTextColor: `#${string}`;
 }
 
 interface LitterImageAdjustments {
@@ -68,19 +67,14 @@ function splitAnimalsByRows(animals: Animal[], requestedRows: number): Animal[][
  *   animals={visibleLitterAnimals}
  *   rows={2}
  *   nameTextClass="text-xs"
- *   secondaryBgColor="#fbf7ea"
- *   secondaryTextColor="#272727"
  * />
  */
 export default function LitterGridSection({
   animals,
   rows,
   nameTextClass,
-  secondaryBgColor,
-  secondaryTextColor,
 }: LitterGridSectionProps) {
   const MIN_SCALE = 1;
-  const TEXT_OUTLINE_SHADOW = '0 1px 1.5px rgba(0,0,0,0.55), 0 0 1px rgba(0,0,0,0.3)';
 
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
   const [isAdjustPopupOpen, setIsAdjustPopupOpen] = useState(false);
@@ -278,13 +272,7 @@ export default function LitterGridSection({
   }, [dragState, isAdjustPopupOpen]);
 
   return (
-    <section
-      style={{
-        backgroundColor: secondaryBgColor,
-        color: secondaryTextColor,
-      }}
-      className="relative w-full overflow-hidden flex-1 min-h-0 p-0.5"
-    >
+    <section className="relative flex min-h-0 w-full flex-1 flex-col gap-1 overflow-hidden px-1 py-1">
       {selectedAnimal && isAdjustPopupOpen && (
         <div
           data-html2canvas-ignore
@@ -413,7 +401,7 @@ export default function LitterGridSection({
 
       <div className="flex flex-col gap-0.5 w-full h-full">
         {animals.length === 0 && (
-          <article className="col-span-full h-full flex items-center justify-center rounded-sm border-2 border-ink/10 bg-paper-light/70 p-3 text-center">
+          <article className="col-span-full h-full flex items-center justify-center rounded-sticker border-2 border-ink/10 bg-paper-light/80 p-3 text-center">
             <p className="text-sm font-semibold">
               No hay integrantes para mostrar con los filtros seleccionados.
             </p>
@@ -421,25 +409,34 @@ export default function LitterGridSection({
         )}
 
         {rowsOfAnimals.map((animalsInRow, rowIndex) => (
-          <div key={`row-${rowIndex}`} className="flex-1 min-h-0 w-full flex gap-0.5">
-            {animalsInRow.map((litterAnimal) => {
+          <div key={`row-${rowIndex}`} className="flex w-full min-h-0 flex-1 gap-1">
+            {animalsInRow.map((litterAnimal, animalIndex) => {
               const images = imageUrlsByAnimalId.get(litterAnimal.id) || [];
               const gender = litterAnimal.gender || '';
               const adjustments = getAnimalAdjustments(litterAnimal.id);
               const isSelected = litterAnimal.id === effectiveSelectedAnimalId;
+              const rotation = (rowIndex + animalIndex) % 2 === 0 ? '-rotate-1' : 'rotate-1';
+              const genderTone =
+                gender === 'hembra' ? 'bg-pink' : gender === 'macho' ? 'bg-sun' : 'bg-paper-light';
+              const genderLabel =
+                gender === 'hembra' ? 'Hembra' : gender === 'macho' ? 'Macho' : 'Sin info';
 
               return (
                 <article
                   key={litterAnimal.id}
-                  className="relative flex-1 min-w-0 overflow-hidden rounded-sm border-2 border-ink/10"
+                  className={`litter-card relative min-w-0 flex-1 overflow-hidden rounded-sticker border-[3px] border-paper-light bg-paper-light shadow-sticker ${rotation}`}
                 >
+                  <span className="absolute left-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-paper-light bg-paper-light/90 text-ink shadow-[0_2px_0_rgb(36_31_25_/_0.12)]">
+                    <PetsIcon size={12} color="currentColor" title="Huella" />
+                  </span>
+
                   <button
                     type="button"
                     data-html2canvas-ignore
-                    className={`absolute top-1 right-1 z-10 rounded-full px-2 py-0.5 text-[11px] font-bold border-2 ${
+                    className={`absolute right-1 top-1 z-10 rounded-full border-2 px-1.5 py-0.5 text-[9px] font-bold ${
                       isSelected
-                        ? 'border-green-forest bg-green-forest/10 text-ink'
-                        : 'bg-paper-light/90 border-ink/20 text-ink'
+                        ? 'border-green-forest bg-green-forest text-paper-light'
+                        : 'border-ink/20 bg-paper-light/90 text-ink'
                     }`}
                     onClick={() => handleAdjustButtonClick(litterAnimal.id)}
                   >
@@ -472,21 +469,22 @@ export default function LitterGridSection({
                       updateAnimalPositionRange(litterAnimal.id, nextRange)
                     }
                     showControls={false}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-x-0 bottom-0 text-paper-light px-1.5 py-1">
-                    <p
-                      style={{ textShadow: TEXT_OUTLINE_SHADOW }}
-                      className={`${nameTextClass} font-extrabold uppercase truncate`}
+
+                  <div className="absolute inset-x-1 bottom-1 z-10">
+                    <div
+                      className={`rounded-2xl border-2 border-paper-light px-1 py-0.5 text-center shadow-[0_2px_0_rgb(36_31_25_/_0.14)] ${genderTone}`}
                     >
-                      {litterAnimal.name || 'Sin nombre'}
-                    </p>
-                    <p
-                      style={{ textShadow: TEXT_OUTLINE_SHADOW }}
-                      className="text-[10px] uppercase tracking-wide"
-                    >
-                      {gender ? gender : 'Sin información'}
-                    </p>
+                      <p
+                        className={`${nameTextClass} truncate font-display font-extrabold uppercase leading-none text-ink`}
+                      >
+                        {litterAnimal.name || 'Sin nombre'}
+                      </p>
+                      <p className="truncate text-[8px] font-bold uppercase leading-tight text-ink/80">
+                        {genderLabel} <span className="text-signal">♥</span>
+                      </p>
+                    </div>
                   </div>
                 </article>
               );

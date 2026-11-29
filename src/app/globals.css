@@ -356,8 +356,19 @@
   opacity: 1;
 }
 
+.litter-card [data-html2canvas-ignore] {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.litter-card:hover [data-html2canvas-ignore],
+.litter-card:focus-within [data-html2canvas-ignore] {
+  opacity: 1;
+}
+
 @media (hover: none) {
-  .poster-image-area [data-html2canvas-ignore] {
+  .poster-image-area [data-html2canvas-ignore],
+  .litter-card [data-html2canvas-ignore] {
     opacity: 1;
   }
 }

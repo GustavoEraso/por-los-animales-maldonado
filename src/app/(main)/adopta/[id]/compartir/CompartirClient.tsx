@@ -183,6 +183,7 @@ function CompartirContain({
   const [shareMode, setShareMode] = useState<ShareMode>('individual');
   const [includeUnavailableInLitter, setIncludeUnavailableInLitter] = useState(false);
   const [litterRowsMode, setLitterRowsMode] = useState<LitterRowsMode>('auto');
+  const [litterSubtitle, setLitterSubtitle] = useState('');
   const [selectedLitterAnimalIds, setSelectedLitterAnimalIds] = useState<string[]>([]);
   const [isCapturing, setIsCapturing] = useState(false);
 
@@ -438,6 +439,7 @@ function CompartirContain({
             canUseLitterMode={canUseLitterMode}
             includeUnavailableInLitter={includeUnavailableInLitter}
             litterRowsMode={litterRowsMode}
+            litterSubtitle={litterSubtitle}
             visibleLitterCount={visibleLitterAnimalsInGrid.length}
             totalLitterCount={litterAnimals.length}
             selectableLitterAnimals={selectableLitterAnimals}
@@ -445,6 +447,7 @@ function CompartirContain({
             onShareModeChange={setShareMode}
             onIncludeUnavailableChange={setIncludeUnavailableInLitter}
             onLitterRowsModeChange={setLitterRowsMode}
+            onLitterSubtitleChange={setLitterSubtitle}
             onToggleLitterAnimal={handleToggleLitterAnimal}
           />
 
@@ -559,6 +562,7 @@ function CompartirContain({
               litterAnimalsCount={litterAnimals.length}
               litterGridRows={litterRowCount}
               litterNameTextClass={litterNameTextClass}
+              litterSubtitle={litterSubtitle}
               animal={animal}
               animalDataToShow={animalDataToShow}
               nameSize={nameSize}

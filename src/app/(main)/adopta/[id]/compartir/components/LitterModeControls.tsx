@@ -6,6 +6,7 @@ interface LitterModeControlsProps {
   canUseLitterMode: boolean;
   includeUnavailableInLitter: boolean;
   litterRowsMode: 'auto' | '1' | '2' | '3' | '4' | '5' | '6';
+  litterSubtitle: string;
   visibleLitterCount: number;
   totalLitterCount: number;
   selectableLitterAnimals: Array<{
@@ -17,6 +18,7 @@ interface LitterModeControlsProps {
   onShareModeChange: (mode: 'individual' | 'litter') => void;
   onIncludeUnavailableChange: (value: boolean) => void;
   onLitterRowsModeChange: (mode: 'auto' | '1' | '2' | '3' | '4' | '5' | '6') => void;
+  onLitterSubtitleChange: (value: string) => void;
   onToggleLitterAnimal: (animalId: string) => void;
 }
 
@@ -52,6 +54,7 @@ export default function LitterModeControls({
   canUseLitterMode,
   includeUnavailableInLitter,
   litterRowsMode,
+  litterSubtitle,
   visibleLitterCount,
   totalLitterCount,
   selectableLitterAnimals,
@@ -59,6 +62,7 @@ export default function LitterModeControls({
   onShareModeChange,
   onIncludeUnavailableChange,
   onLitterRowsModeChange,
+  onLitterSubtitleChange,
   onToggleLitterAnimal,
 }: LitterModeControlsProps) {
   return (
@@ -122,6 +126,19 @@ export default function LitterModeControls({
                 <option value="5">5 filas</option>
                 <option value="6">6 filas</option>
               </select>
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-extrabold uppercase tracking-wide text-ink/60">
+                Subtítulo de la placa
+              </span>
+              <input
+                type="text"
+                value={litterSubtitle}
+                onChange={(event) => onLitterSubtitleChange(event.target.value)}
+                placeholder="Rescatados del vertedero · 1 mes y medio"
+                className="sticker-input"
+              />
             </label>
 
             <p className="text-xs font-semibold text-ink/60">

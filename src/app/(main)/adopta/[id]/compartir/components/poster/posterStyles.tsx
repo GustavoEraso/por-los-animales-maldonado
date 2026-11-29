@@ -52,6 +52,18 @@ export function getPosterNameShadow(outline: string, outer: string): string {
 }
 
 /**
+ * Builds a lighter outline for the litter headline.
+ *
+ * @param outline - Outline color
+ * @returns A CSS text-shadow value
+ */
+export function getPosterHeadlineShadow(outline: string): string {
+  const outlineLayers = OUTLINE_DIRECTIONS.map(([x, y]) => `${x * 2}px ${y * 2}px 0 ${outline}`);
+
+  return [...outlineLayers, `0 4px 0 ${outline}`].join(', ');
+}
+
+/**
  * Reduces the name size for long animal names so the hero text still fits.
  *
  * @param name - Animal name
