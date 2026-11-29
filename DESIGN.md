@@ -1043,6 +1043,19 @@ Rules:
   single choice.
 - The toggle is a shared component so every switch in the builder stays identical.
 
+### 7.18 Loader
+
+`src/components/Loader/index.tsx` is the full-screen loading state.
+
+- Background: `bg-green-forest` with `paper-light` text. Never `bg-sun`.
+- Logo: paper-light circular sticker with `border-4 border-paper-light` and `shadow-sticker-lg`.
+- Text: `font-display text-3xl font-extrabold text-paper-light`.
+- Bones: `animate-bone-drift` with negative animation delays so several bones are
+  mid-flight from the first frame. This also keeps them visible during short loads.
+- The dots keep the GSAP timeline and use `aria-hidden`.
+- `motion-reduce:hidden` removes the bones when the user prefers reduced motion.
+- The loader sits at `z-50`; the global header stays above it at `z-[60]`.
+
 ## 8. Motion
 
 ### 8.1 Interaction timing
@@ -1417,6 +1430,7 @@ Admin-specific checklist:
 | `scripts/check-design-system.mjs`           | Fails on forbidden classes and legacy names |
 | `src/app/plam-admin/layout.tsx`             | Admin shell, sidebar and mobile drawer      |
 | `src/components/Chart/index.tsx`            | D3 charts with readable labels              |
+| `src/components/Loader/index.tsx`           | Green loading screen with drifting bones    |
 | `src/components/Modal/index.tsx`            | Sticker modal                               |
 | `src/components/ConfirmDialog.tsx`          | Destructive confirmation dialog             |
 | `src/components/Pagination.tsx`             | Sticker pagination                          |
@@ -1452,6 +1466,8 @@ Admin-specific checklist:
   forbidden classes and legacy tokens.
 - Added the share poster builder rules: neutral chrome, green selection and the shared
   `StickerSwitch`.
+- Reworked the loader with a forest-green background and CSS bone drift that starts
+  mid-flight, so bones are visible even on short loads.
 - Added public/admin rules, forbidden classes and admin recipes to this document.
 
 ### November 2026 — Design system cleanup

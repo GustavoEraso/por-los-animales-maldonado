@@ -345,6 +345,24 @@
   display: none;
 }
 
+/* Loader bones: negative delays place them mid-flight from the first frame. */
+@keyframes bone-drift {
+  from {
+    transform: translateX(110vw);
+  }
+  to {
+    transform: translateX(-110vw);
+  }
+}
+
+@layer utilities {
+  .animate-bone-drift {
+    animation-name: bone-drift;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+}
+
 /* Playful toast shell */
 .Toastify__toast {
   border: 3px solid var(--color-paper-light);
