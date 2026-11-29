@@ -24,8 +24,8 @@ const FORBIDDEN_PATTERNS = [
       /\b(?:bg|text|border|ring|outline|divide|accent)-(?:blue|purple|red|green|yellow|orange|amber)-\d{2,3}\b/,
   },
   {
-    label: 'pure white surface or text',
-    regex: /\b(?:bg|text|border|ring)-white\b/,
+    label: 'pure black or white surface',
+    regex: /\b(?:bg|text|border|ring)-(?:white|black)\b/,
   },
   {
     label: 'non-system radius',
