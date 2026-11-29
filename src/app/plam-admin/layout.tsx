@@ -426,7 +426,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               isSidebarOpen ? 'w-64' : 'w-20'
             }`}
           >
-            <div className="scrollbar-hide flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+            <div className="admin-sidebar-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1">
               <AdminSidebarContent
                 compact={!isSidebarOpen}
                 pathname={pathname}
@@ -478,7 +478,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </button>
               </div>
 
-              <div className="scrollbar-hide flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+              <div className="admin-sidebar-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1">
                 <AdminSidebarContent
                   compact={false}
                   pathname={pathname}
