@@ -1,3 +1,5 @@
+import { CONTROL_PANEL_CLASS, OPTION_BASE, OPTION_IDLE, OPTION_SELECTED } from './optionStyles';
+
 interface TitleControlsProps {
   titles: string[];
   selectedTitle: string;
@@ -25,56 +27,68 @@ export default function TitleControls({
   onSelectTitle,
   onTitleSizeChange,
 }: TitleControlsProps) {
+  const isCustomTitle = !titles.includes(selectedTitle);
+
   return (
-    <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15">
+    <section className={CONTROL_PANEL_CLASS}>
       <div className="space-y-3">
-        <h3 className="leading-none font-semibold text-2xl">Selector de título</h3>
-        {titles.map((title) => (
-          <div
-            key={title}
-            className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
-              selectedTitle === title
-                ? 'border-signal bg-signal/10'
-                : 'border-ink/10 hover:border-signal/30'
-            }`}
-            onClick={() => onSelectTitle(title)}
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-medium text-ink">{title}</span>
-            </div>
-          </div>
-        ))}
+        <h3 className="font-display text-2xl font-extrabold leading-none text-ink">
+          Selector de título
+        </h3>
+
+        {titles.map((title) => {
+          const isSelected = selectedTitle === title;
+
+          return (
+            <button
+              key={title}
+              type="button"
+              aria-pressed={isSelected}
+              onClick={() => onSelectTitle(title)}
+              className={`${OPTION_BASE} ${isSelected ? OPTION_SELECTED : OPTION_IDLE}`}
+            >
+              {title}
+            </button>
+          );
+        })}
 
         <div
-          className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
-            !titles.some((title) => title === selectedTitle)
-              ? 'border-signal bg-signal/10'
-              : 'border-ink/10 hover:border-signal/30'
+          className={`rounded-2xl border-2 p-3 transition-colors ${
+            isCustomTitle ? OPTION_SELECTED : OPTION_IDLE
           }`}
         >
-          <label className="flex items-center justify-between">
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-ink/60">
+              Título personalizado
+            </span>
             <input
               type="text"
-              placeholder="Título personalizado"
-              onChange={(e) => onSelectTitle(e.target.value)}
-              onClick={(e) => onSelectTitle(e.currentTarget.value)}
-              className="font-medium text-ink outline-0"
-            ></input>
+              placeholder="Escribí un título"
+              value={isCustomTitle ? selectedTitle : ''}
+              onChange={(event) => onSelectTitle(event.target.value)}
+              className="w-full bg-transparent font-medium text-ink outline-none placeholder:text-ink/40"
+            />
           </label>
         </div>
 
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30 ">
-          <label htmlFor="titleSize">Tamaño del título: </label>
-          <span className="text-center">{titleSize}px</span>
-          <input
-            type="range"
-            id="titleSize"
-            min="10"
-            max="60"
-            value={titleSize}
-            onChange={(e) => onTitleSizeChange(Number(e.target.value))}
-            className="w-full"
-          />
+        <div className="rounded-2xl border-2 border-ink/10 p-3">
+          <label htmlFor="titleSize" className="font-bold text-ink">
+            Tamaño del título
+          </label>
+          <div className="mt-1 flex items-center gap-3">
+            <input
+              type="range"
+              id="titleSize"
+              min="10"
+              max="60"
+              value={titleSize}
+              onChange={(event) => onTitleSizeChange(Number(event.target.value))}
+              className="w-full accent-green-forest"
+            />
+            <span className="min-w-10 text-right text-xs font-extrabold text-ink/60">
+              {titleSize}px
+            </span>
+          </div>
         </div>
       </div>
     </section>

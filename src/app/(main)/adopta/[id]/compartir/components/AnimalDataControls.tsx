@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react';
+import StickerSwitch from '@/components/ui/StickerSwitch';
 
 interface AnimalDataControlsProps {
   isLitterShareActive: boolean;
@@ -12,6 +13,19 @@ interface AnimalDataControlsProps {
   onItemsSizeChange: (value: number) => void;
   onInfoTextChange: (value: string) => void;
 }
+
+const ANIMAL_DATA_FIELDS = [
+  { name: 'name', label: 'Nombre' },
+  { name: 'gender', label: 'Género' },
+  { name: 'aproxBirthDate', label: 'Edad aprox.' },
+  { name: 'lifeStage', label: 'Etapa de vida' },
+  { name: 'size', label: 'Tamaño' },
+  { name: 'isSterilized', label: 'Esterilizado' },
+  { name: 'isAvailable', label: 'Disponibilidad para adoptar' },
+] as const;
+
+const FIELD_CARD =
+  'flex items-center justify-between gap-3 rounded-2xl border-2 border-ink/10 p-3 transition-colors hover:border-green-forest/40';
 
 /**
  * Controls which animal fields are visible in the individual poster mode.
@@ -45,172 +59,99 @@ export default function AnimalDataControls({
 }: AnimalDataControlsProps) {
   return (
     <section
-      className={`flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15 ${
+      className={`flex flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm ${
         isLitterShareActive ? 'opacity-60' : ''
       }`}
     >
       <div className="space-y-3">
-        <h3 className="leading-none font-semibold text-2xl">Datos del animal</h3>
+        <h3 className="font-display text-2xl font-extrabold leading-none text-ink">
+          Datos del animal
+        </h3>
 
         {isLitterShareActive && (
-          <p className="text-sm text-ink/80">
-            En modo camada, estos datos no se muestran en la placa grupal. Cambia a modo individual
+          <p className="text-sm font-semibold leading-relaxed text-ink/70">
+            En modo camada, estos datos no se muestran en la placa grupal. Cambiá a modo individual
             para usarlos.
           </p>
         )}
 
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30 ">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center ">
-            <span>Nombre:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.name}
-              name="name"
+        {ANIMAL_DATA_FIELDS.map((field) => (
+          <label key={field.name} className={FIELD_CARD}>
+            <span className="font-bold text-ink">{field.label}</span>
+            <StickerSwitch
+              name={field.name}
+              defaultChecked={animalDataToShow[field.name]}
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label htmlFor="nameSize">Tamaño del nombre: </label>
-          <span className="text-center">{nameSize}px</span>
-          <input
-            type="range"
-            id="nameSize"
-            min="10"
-            max="50"
-            value={nameSize}
-            onChange={(e) => onNameSizeChange(Number(e.target.value))}
-            className="w-full"
-            disabled={isLitterShareActive}
-          />
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-            <span>Genero:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.gender}
-              name="gender"
-              onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
-            />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-          </label>
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-            <span>Edad aprox:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.aproxBirthDate}
-              name="aproxBirthDate"
-              onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
-            />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-          </label>
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-            <span>Etapa de vida:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.lifeStage}
-              name="lifeStage"
-              onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
-            />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-          </label>
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-            <span>Tamaño:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.size}
-              name="size"
-              onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
-            />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-          </label>
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-            <span>Esterilizado:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.isSterilized}
-              name="isSterilized"
-              onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
-            />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-          </label>
-        </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-            <span>Disponinilidad para adoptar:</span>
-            <input
-              type="checkbox"
-              className="sr-only peer"
-              defaultChecked={animalDataToShow.isAvailable}
-              name="isAvailable"
-              onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
-            />
-            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-          </label>
-        </div>
+        ))}
+
         {someCompatibility && (
-          <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-            <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
-              <span>Compatibilidad:</span>
-              <input
-                type="checkbox"
-                className="sr-only peer"
-                defaultChecked={!someCompatibility ? false : animalDataToShow.compatibility}
-                name="compatibility"
-                onChange={onAnimalDataToShowChange}
-                disabled={!someCompatibility || isLitterShareActive}
-              />
-              <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
-            </label>
-          </div>
+          <label className={FIELD_CARD}>
+            <span className="font-bold text-ink">Compatibilidad</span>
+            <StickerSwitch
+              name="compatibility"
+              defaultChecked={animalDataToShow.compatibility}
+              onChange={onAnimalDataToShowChange}
+              disabled={isLitterShareActive}
+            />
+          </label>
         )}
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker">
-          <label className="flex items-center justify-between">
+
+        <div className="rounded-2xl border-2 border-ink/10 p-3">
+          <label htmlFor="nameSize" className="font-bold text-ink">
+            Tamaño del nombre
+          </label>
+          <div className="mt-1 flex items-center gap-3">
+            <input
+              type="range"
+              id="nameSize"
+              min="10"
+              max="50"
+              value={nameSize}
+              onChange={(e) => onNameSizeChange(Number(e.target.value))}
+              className="w-full accent-green-forest"
+              disabled={isLitterShareActive}
+            />
+            <span className="min-w-10 text-right text-xs font-extrabold text-ink/60">
+              {nameSize}px
+            </span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border-2 border-ink/10 p-3 transition-colors focus-within:border-green-forest">
+          <label className="flex flex-col gap-1">
+            <span className="font-bold text-ink">Descripción corta</span>
             <textarea
-              placeholder="descripción corta"
+              placeholder="Descripción corta"
               onChange={(e) => onInfoTextChange(e.target.value)}
-              className="font-medium text-ink outline-0 w-full field-sizing-content"
+              className="w-full resize-none bg-transparent text-sm font-medium text-ink outline-none placeholder:text-ink/40 field-sizing-content"
               value={infoText}
               disabled={isLitterShareActive}
-            ></textarea>
+            />
           </label>
         </div>
-        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
-          <label htmlFor="itemsSize">Tamaño de items: </label>
-          <span className="text-center">{itemsSize}px</span>
-          <input
-            type="range"
-            id="itemsSize"
-            min="10"
-            max="50"
-            value={itemsSize}
-            onChange={(e) => onItemsSizeChange(Number(e.target.value))}
-            className="w-full"
-            disabled={isLitterShareActive}
-          />
+
+        <div className="rounded-2xl border-2 border-ink/10 p-3">
+          <label htmlFor="itemsSize" className="font-bold text-ink">
+            Tamaño de los datos
+          </label>
+          <div className="mt-1 flex items-center gap-3">
+            <input
+              type="range"
+              id="itemsSize"
+              min="10"
+              max="50"
+              value={itemsSize}
+              onChange={(e) => onItemsSizeChange(Number(e.target.value))}
+              className="w-full accent-green-forest"
+              disabled={isLitterShareActive}
+            />
+            <span className="min-w-10 text-right text-xs font-extrabold text-ink/60">
+              {itemsSize}px
+            </span>
+          </div>
         </div>
       </div>
     </section>

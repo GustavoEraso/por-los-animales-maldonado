@@ -1018,6 +1018,31 @@ Rules:
 </div>
 ```
 
+### 7.17 Share poster builder
+
+`src/app/(main)/adopta/[id]/compartir` is a tool, not a marketing page. Its surrounding
+chrome stays neutral so the poster colors remain the focus.
+
+| Element           | Recipe                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page              | `bg-paper`                                                                                                                                   |
+| Control panels    | `CONTROL_PANEL_CLASS`: `bg-paper-light border-2 border-ink/10 rounded-sticker shadow-sticker-sm`                                             |
+| Option cards      | `OPTION_BASE` + `OPTION_SELECTED` (`border-green-forest bg-green-forest/10`) or `OPTION_IDLE` (`border-ink/10 hover:border-green-forest/40`) |
+| Toggles           | `StickerSwitch` (green track, paper-light thumb)                                                                                             |
+| Sliders           | `accent-green-forest`                                                                                                                        |
+| Primary action    | `getButtonClass('primary', 'min-h-11 px-5 py-2.5 text-sm')`                                                                                  |
+| Loading skeletons | `animate-pulse rounded-2xl bg-ink/10`                                                                                                        |
+| Poster palettes   | Keep the scheme colors: they are generated content, not UI chrome                                                                            |
+
+Rules:
+
+- Do not use `sun` as the page or panel background in this tool.
+- Do not use `signal` for selected options or toggles. Reserve it for errors and destructive
+  actions.
+- Option cards must be `<button type="button" aria-pressed>` whenever they behave as a
+  single choice.
+- The toggle is a shared component so every switch in the builder stays identical.
+
 ## 8. Motion
 
 ### 8.1 Interaction timing
@@ -1397,6 +1422,7 @@ Admin-specific checklist:
 | `src/components/Pagination.tsx`             | Sticker pagination                          |
 | `src/components/ui/StickerText.tsx`         | Plotter-cut text                            |
 | `src/components/ui/Sticker.tsx`             | Rotated accent label                        |
+| `src/components/ui/StickerSwitch.tsx`       | Accessible green sticker switch             |
 | `src/components/ui/SectionHeading.tsx`      | Eyebrow + title + description               |
 | `src/components/ui/ActionPanel.tsx`         | Large CTA panel                             |
 | `src/components/Card/index.tsx`             | Animal card                                 |
@@ -1424,6 +1450,8 @@ Admin-specific checklist:
 - Updated the floating action button, modal styles and shared admin cards.
 - Added `scripts/check-design-system.mjs` and the `pnpm run check:design` command to catch
   forbidden classes and legacy tokens.
+- Added the share poster builder rules: neutral chrome, green selection and the shared
+  `StickerSwitch`.
 - Added public/admin rules, forbidden classes and admin recipes to this document.
 
 ### November 2026 — Design system cleanup

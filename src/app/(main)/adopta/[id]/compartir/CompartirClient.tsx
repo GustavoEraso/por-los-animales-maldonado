@@ -13,6 +13,7 @@ import ColorSchemeControls from './components/ColorSchemeControls';
 import FormatControls from './components/FormatControls';
 import TitleControls from './components/TitleControls';
 import SharePreview from './components/SharePreview';
+import { getButtonClass } from '@/lib/uiStyles';
 // import { CheckIcon } from '@/components/Icons';
 
 interface ColorScheme {
@@ -383,28 +384,28 @@ function CompartirContain({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-paper to-sun">
+      <div className="min-h-screen bg-paper">
         <Loader />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
+        <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-3 lg:gap-8 lg:p-8">
           <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm ">
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+            <section className="flex h-96 flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
             </section>
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm ">
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+            <section className="flex h-96 flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
             </section>
           </aside>
 
-          <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-sticker border-2 border-sun shadow-sticker-sm  p-16">
+          <main className="flex w-full flex-col items-center gap-8 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-8 lg:col-span-2 lg:p-16">
             <section className="flex flex-col gap-3 items-center sticky top-2">
-              <div className="skeleton flex flex-col items-center w-80 h-96 overflow-hidden select-none outline outline-sun rounded-2xl" />
+              <div className="h-96 w-80 animate-pulse overflow-hidden rounded-2xl bg-ink/10" />
               <div className="skeleton text-transparent px-4 py-2 rounded-2xl">cargando...</div>
             </section>
           </main>
@@ -421,8 +422,8 @@ function CompartirContain({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-paper to-sun">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
+    <div className="min-h-screen bg-paper">
+      <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-3 lg:gap-8 lg:p-8">
         <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
           <LitterModeControls
             shareMode={shareMode}
@@ -481,7 +482,7 @@ function CompartirContain({
             onItemsSizeChange={setItemsSize}
             onInfoTextChange={setInfoText}
           />
-          {/* <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15">
+          {/* <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
             <div className="space-y-3">
               <h3 className="leading-none font-semibold text-2xl">Contactos a mostrar</h3>
               <p className="text-sm text-ink/70">
@@ -492,8 +493,8 @@ function CompartirContain({
                   key={index}
                   className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
                     selectedContacts.includes(index)
-                      ? 'border-signal bg-signal/10'
-                      : 'border-ink/10 hover:border-signal/30'
+                      ? 'border-green-forest bg-green-forest/10'
+                      : 'border-ink/10 hover:border-green-forest/40'
                   }`}
                   onClick={() => handleContactToggle(index)}
                 >
@@ -507,7 +508,7 @@ function CompartirContain({
                     <div
                       className={`w-5 h-5 rounded-2xl border-2 flex items-center justify-center ${
                         selectedContacts.includes(index)
-                          ? 'bg-signal border-signal'
+                          ? 'bg-green-forest border-green-forest'
                           : 'border-ink/15'
                       }`}
                     >
@@ -536,7 +537,7 @@ function CompartirContain({
           </section> */}
         </aside>
 
-        <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-sticker border-2 border-sun  shadow-sticker-sm bg-sun/15 p-16">
+        <main className="flex w-full flex-col items-center gap-8 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-8 lg:col-span-2 lg:p-16">
           <section className="flex flex-col gap-3 items-center sticky top-2 ">
             {/* Área que se captura */}
             <SharePreview
@@ -565,7 +566,10 @@ function CompartirContain({
             <button
               onClick={capturar}
               disabled={isCapturing}
-              className="bg-ink text-paper-light px-4 py-2 rounded-2xl hover:bg-ink/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className={getButtonClass(
+                'primary',
+                'min-h-11 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60'
+              )}
             >
               {isCapturing ? 'Generando...' : 'Descargar'}
             </button>

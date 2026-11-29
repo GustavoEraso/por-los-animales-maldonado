@@ -1,3 +1,6 @@
+import StickerSwitch from '@/components/ui/StickerSwitch';
+import { CONTROL_PANEL_CLASS, OPTION_BASE, OPTION_IDLE, OPTION_SELECTED } from './optionStyles';
+
 interface LitterModeControlsProps {
   shareMode: 'individual' | 'litter';
   canUseLitterMode: boolean;
@@ -59,61 +62,57 @@ export default function LitterModeControls({
   onToggleLitterAnimal,
 }: LitterModeControlsProps) {
   return (
-    <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15">
+    <section className={CONTROL_PANEL_CLASS}>
       <div className="space-y-3">
-        <h3 className="leading-none font-semibold text-2xl">Modo de placa</h3>
+        <h3 className="font-display text-2xl font-extrabold leading-none text-ink">
+          Modo de placa
+        </h3>
 
-        <div
-          className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
-            shareMode === 'individual'
-              ? 'border-signal bg-signal/10'
-              : 'border-ink/10 hover:border-signal/30'
-          }`}
+        <button
+          type="button"
+          aria-pressed={shareMode === 'individual'}
           onClick={() => onShareModeChange('individual')}
+          className={`${OPTION_BASE} ${shareMode === 'individual' ? OPTION_SELECTED : OPTION_IDLE}`}
         >
-          <span className="font-medium text-ink">Individual</span>
-        </div>
+          Individual
+        </button>
 
-        <div
-          className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
-            shareMode === 'litter'
-              ? 'border-signal bg-signal/10'
-              : 'border-ink/10 hover:border-signal/30'
-          } ${!canUseLitterMode ? 'opacity-60 cursor-not-allowed' : ''}`}
-          onClick={() => {
-            if (canUseLitterMode) {
-              onShareModeChange('litter');
-            }
-          }}
+        <button
+          type="button"
+          aria-pressed={shareMode === 'litter'}
+          disabled={!canUseLitterMode}
+          onClick={() => onShareModeChange('litter')}
+          className={`${OPTION_BASE} ${
+            shareMode === 'litter' ? OPTION_SELECTED : OPTION_IDLE
+          } disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          <span className="font-medium text-ink">Camada (cuadrícula)</span>
-        </div>
+          Camada (cuadrícula)
+        </button>
 
         {!canUseLitterMode && (
-          <p className="text-sm text-ink/80">
+          <p className="text-sm font-semibold leading-relaxed text-ink/70">
             Este animal no tiene suficientes hermanos de camada para generar una placa grupal.
           </p>
         )}
 
         {shareMode === 'litter' && canUseLitterMode && (
-          <div className="flex flex-col gap-3 p-3 rounded-2xl border-2 border-ink/10">
-            <label className="flex items-center justify-between font-bold text-balance gap-3">
+          <div className="flex flex-col gap-4 rounded-2xl border-2 border-ink/10 p-3">
+            <label className="flex items-center justify-between gap-3 font-bold text-balance">
               <span>Incluir no disponibles</span>
-              <input
-                type="checkbox"
-                className="sr-only peer"
+              <StickerSwitch
                 checked={includeUnavailableInLitter}
-                onChange={(e) => onIncludeUnavailableChange(e.target.checked)}
+                onChange={(event) => onIncludeUnavailableChange(event.target.checked)}
               />
-              <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-sun" />
             </label>
 
             <label className="flex flex-col gap-1">
-              <span className="font-semibold">Filas</span>
+              <span className="text-xs font-extrabold uppercase tracking-wide text-ink/60">
+                Filas
+              </span>
               <select
                 value={litterRowsMode}
                 onChange={(e) => onLitterRowsModeChange(parseLitterGridMode(e.target.value))}
-                className="border-2 border-ink/15 rounded-2xl px-2 py-1"
+                className="sticker-input"
               >
                 <option value="auto">Automático</option>
                 <option value="1">1 fila</option>
@@ -125,20 +124,20 @@ export default function LitterModeControls({
               </select>
             </label>
 
-            <p className="text-xs text-ink/70">
+            <p className="text-xs font-semibold text-ink/60">
               Mostrando {visibleLitterCount} de {totalLitterCount} integrantes.
             </p>
 
             <div className="flex flex-col gap-2 pt-1">
-              <p className="font-semibold">Integrantes a mostrar</p>
-              <div className="max-h-52 overflow-auto rounded-2xl border-2 border-ink/10 bg-paper-light p-2 space-y-2">
+              <p className="font-semibold text-ink">Integrantes a mostrar</p>
+              <div className="max-h-52 space-y-2 overflow-auto rounded-2xl border-2 border-ink/10 bg-paper p-2">
                 {selectableLitterAnimals.map((animal) => {
                   const isSelected = selectedLitterAnimalIds.includes(animal.id);
 
                   return (
                     <label
                       key={animal.id}
-                      className="flex items-center justify-between gap-2 text-sm cursor-pointer"
+                      className="flex cursor-pointer items-center justify-between gap-2 text-sm"
                     >
                       <span className="truncate font-medium text-ink">
                         {animal.name || 'Sin nombre'}
@@ -147,7 +146,7 @@ export default function LitterModeControls({
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => onToggleLitterAnimal(animal.id)}
-                        className="checkbox checkbox-sm"
+                        className="h-4 w-4 shrink-0 accent-green-forest"
                       />
                     </label>
                   );

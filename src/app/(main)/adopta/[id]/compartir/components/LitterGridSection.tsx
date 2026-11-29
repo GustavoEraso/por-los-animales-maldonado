@@ -438,7 +438,7 @@ export default function LitterGridSection({
                     data-html2canvas-ignore
                     className={`absolute top-1 right-1 z-10 rounded-full px-2 py-0.5 text-[11px] font-bold border-2 ${
                       isSelected
-                        ? 'bg-sun/35 border-sun text-ink'
+                        ? 'border-green-forest bg-green-forest/10 text-ink'
                         : 'bg-paper-light/90 border-ink/20 text-ink'
                     }`}
                     onClick={() => handleAdjustButtonClick(litterAnimal.id)}
