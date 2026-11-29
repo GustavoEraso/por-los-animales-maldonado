@@ -938,6 +938,10 @@ Rules:
 - The “Confirmar” item is only shown to emails in `NEXT_PUBLIC_SEGUIMIENTO_ADMIN_EMAILS`.
 - The footer actions are “Revalidar caché” (admin) and “Ver sitio”.
 - Navigation closes automatically after a route change on mobile.
+- The sidebar itself is `overflow-hidden`; the nav scrolls inside a `scrollbar-hide`
+  container so the native scrollbar never crosses the rounded sticker border.
+- The collapse button stays outside the scroll area, pinned to the bottom.
+- The mobile drawer uses the same inner scroll container.
 
 ### 7.14 Media and images
 

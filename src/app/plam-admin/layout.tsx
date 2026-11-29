@@ -422,17 +422,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         <div className="lg:flex lg:items-start">
           <aside
-            className={`sticky top-20 ml-3 mt-3 hidden h-[calc(100vh-6.5rem)] shrink-0 flex-col overflow-y-auto rounded-sticker-lg border-4 border-paper-light bg-green-forest p-3 text-paper-light shadow-sticker-lg transition-[width] duration-300 lg:flex ${
+            className={`sticky top-20 ml-3 mt-3 hidden h-[calc(100vh-6.5rem)] shrink-0 flex-col overflow-hidden rounded-sticker-lg border-4 border-paper-light bg-green-forest p-3 text-paper-light shadow-sticker-lg transition-[width] duration-300 lg:flex ${
               isSidebarOpen ? 'w-64' : 'w-20'
             }`}
           >
-            <AdminSidebarContent
-              compact={!isSidebarOpen}
-              pathname={pathname}
-              userEmail={firebaseUser.email}
-              isRevalidating={isRevalidating}
-              onRevalidate={handleRevalidate}
-            />
+            <div className="scrollbar-hide flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+              <AdminSidebarContent
+                compact={!isSidebarOpen}
+                pathname={pathname}
+                userEmail={firebaseUser.email}
+                isRevalidating={isRevalidating}
+                onRevalidate={handleRevalidate}
+              />
+            </div>
 
             <button
               type="button"
@@ -463,7 +465,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               aria-label="Cerrar menú del panel"
             />
 
-            <aside className="relative flex h-full w-[min(18rem,85vw)] flex-col overflow-y-auto border-r-4 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker-lg">
+            <aside className="relative flex h-full w-[min(18rem,85vw)] flex-col overflow-hidden border-r-4 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker-lg">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <span className="font-display text-xl font-extrabold leading-none">PLAM Admin</span>
                 <button
@@ -476,14 +478,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 </button>
               </div>
 
-              <AdminSidebarContent
-                compact={false}
-                pathname={pathname}
-                userEmail={firebaseUser.email}
-                isRevalidating={isRevalidating}
-                onRevalidate={handleRevalidate}
-                onNavigate={() => setIsMobileMenuOpen(false)}
-              />
+              <div className="scrollbar-hide flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+                <AdminSidebarContent
+                  compact={false}
+                  pathname={pathname}
+                  userEmail={firebaseUser.email}
+                  isRevalidating={isRevalidating}
+                  onRevalidate={handleRevalidate}
+                  onNavigate={() => setIsMobileMenuOpen(false)}
+                />
+              </div>
             </aside>
           </div>
         )}
