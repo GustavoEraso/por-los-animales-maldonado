@@ -130,7 +130,7 @@ export default async function Donaciones() {
               </p>
               <Link
                 href="/donaciones/paypalsuscripciones"
-                className="inline-block rounded-full border-2 border-paper-light bg-[#0070ba] px-5 py-3 text-center font-display text-sm font-extrabold uppercase tracking-wide text-white shadow-sticker-sm transition-colors hover:bg-[#005ea6]"
+                className="inline-block rounded-full border-2 border-paper-light bg-[#0070ba] px-5 py-3 text-center font-display text-sm font-extrabold uppercase tracking-wide text-paper-light shadow-sticker-sm transition-colors hover:bg-[#005ea6]"
               >
                 Ver planes de suscripción
               </Link>

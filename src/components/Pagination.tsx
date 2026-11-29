@@ -127,7 +127,7 @@ export default function Pagination({ currentPage, totalPages, total, limit }: Pa
                 }}
                 className={`flex h-11 min-w-[44px] items-center justify-center rounded-full border-2 px-3 font-display text-sm font-extrabold shadow-sticker-sm transition-all hover:-translate-y-0.5 ${
                   isActive
-                    ? 'pointer-events-none border-paper-light bg-signal text-white'
+                    ? 'pointer-events-none border-paper-light bg-signal text-paper-light'
                     : 'border-ink/10 bg-paper-light text-ink hover:bg-sun'
                 }`}
                 aria-label={`Ir a página ${page}`}

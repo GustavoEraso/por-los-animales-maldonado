@@ -14,7 +14,7 @@ const BUTTON_PRESS =
 export const BUTTON_VARIANTS = {
   primary: `${BUTTON_BASE} border-paper-light bg-green-forest text-paper-light shadow-sticker ${BUTTON_PRESS}`,
   secondary: `${BUTTON_BASE} border-ink bg-paper-light text-ink shadow-sticker ${BUTTON_PRESS}`,
-  donate: `${BUTTON_BASE} border-paper-light bg-signal text-white shadow-sticker ${BUTTON_PRESS}`,
+  donate: `${BUTTON_BASE} border-paper-light bg-signal text-paper-light shadow-sticker ${BUTTON_PRESS}`,
   accent: `${BUTTON_BASE} border-ink bg-sun text-ink shadow-sticker ${BUTTON_PRESS}`,
 } as const;
 

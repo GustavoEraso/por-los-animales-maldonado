@@ -149,13 +149,13 @@ export default function PhotoCarrousel({
       {carrouselFullSize && (
         <button
           onClick={() => setCarrouselFullSize(false)}
-          className=" absolute top-2 right-2 z-50 bg-white/60 rounded-full text-black"
+          className=" absolute top-2 right-2 z-50 bg-paper-light/60 rounded-full text-ink"
         >
           <XCircleIcon size={48} color="black" title="Cerrar" />
         </button>
       )}
       {/* Carousel wrapper */}
-      <div className={` relative overflow-hidden rounded-lg  h-full w-full`}>
+      <div className={` relative overflow-hidden rounded-2xl  h-full w-full`}>
         {items.map((item, index) => (
           <div
             key={`${item.imgUrl}-image-${index}`}
@@ -166,7 +166,7 @@ export default function PhotoCarrousel({
             {carrouselFullSize ? (
               <div className="w-full h-full flex items-center justify-center p-4">
                 <div
-                  className={`relative ${item.isEventImage ? 'outline-4 outline-dashed outline-green-600 -outline-offset-8' : ''}`}
+                  className={`relative ${item.isEventImage ? 'outline-4 outline-dashed outline-green-forest -outline-offset-8' : ''}`}
                   style={{ maxWidth: '90vw', maxHeight: '85vh' }}
                 >
                   <Image
@@ -175,10 +175,10 @@ export default function PhotoCarrousel({
                     onClick={() => setCarrouselFullSize(true)}
                     src={item.imgUrl}
                     alt={item.imgAlt}
-                    className="object-contain max-w-full max-h-[85vh] w-auto h-auto block rounded-lg"
+                    className="object-contain max-w-full max-h-[85vh] w-auto h-auto block rounded-2xl"
                   />
                   {item.isEventImage && (
-                    <span className="absolute top-2 left-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded z-10">
+                    <span className="absolute top-2 left-2 bg-green-forest text-paper-light text-xs font-bold px-2 py-1 rounded-full z-10">
                       Seguimiento (privada)
                     </span>
                   )}
@@ -192,10 +192,10 @@ export default function PhotoCarrousel({
                   onClick={() => setCarrouselFullSize(true)}
                   src={item.imgUrl}
                   alt={item.imgAlt}
-                  className={`object-cover absolute w-full h-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 ${item.isEventImage ? 'outline-4 outline-dashed outline-green-600 -outline-offset-8' : ''}`}
+                  className={`object-cover absolute w-full h-full -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 ${item.isEventImage ? 'outline-4 outline-dashed outline-green-forest -outline-offset-8' : ''}`}
                 />
                 {item.isEventImage && (
-                  <span className="absolute top-2 left-2 bg-green-600 text-white text-xs font-bold px-2 py-1 rounded z-10">
+                  <span className="absolute top-2 left-2 bg-green-forest text-paper-light text-xs font-bold px-2 py-1 rounded-full z-10">
                     Seguimiento (privada)
                   </span>
                 )}
@@ -221,7 +221,7 @@ export default function PhotoCarrousel({
               style={{ backgroundImage: `url(${items[index].imgUrl})` }}
               className={`w-8 h-8 sm:w-14 sm:h-14 cursor-pointer bg-center bg-no-repeat bg-cover rounded-2xl flex-shrink-0 snap-center transition-all duration-300 hover:opacity-90 ${
                 currentIndex === index
-                  ? 'ring-2 ring-white ring-offset-1 ring-offset-transparent scale-110'
+                  ? 'ring-2 ring-paper-light ring-offset-1 ring-offset-transparent scale-110'
                   : 'grayscale-100'
               }`}
               aria-current={currentIndex === index}
@@ -237,7 +237,7 @@ export default function PhotoCarrousel({
         type="button"
         className="absolute top-0 left-0 flex items-center justify-center h-full px-4 z-20"
       >
-        <span className="w-10 h-10 rounded-full bg-signal/30 hover:bg-white/50 flex items-center justify-center">
+        <span className="w-10 h-10 rounded-full bg-signal/30 hover:bg-paper-light/50 flex items-center justify-center">
           <ChevronLeftIcon size={16} className="w-4 h-4 text-signal" title="Anterior" />
         </span>
       </button>
@@ -246,7 +246,7 @@ export default function PhotoCarrousel({
         type="button"
         className="absolute top-0 right-0 flex items-center justify-center h-full px-4 z-20"
       >
-        <span className="w-10 h-10 rounded-full bg-signal/30 hover:bg-white/50 flex items-center justify-center">
+        <span className="w-10 h-10 rounded-full bg-signal/30 hover:bg-paper-light/50 flex items-center justify-center">
           <ChevronRightIcon size={16} className="w-4 h-4 text-signal" title="Siguiente" />
         </span>
       </button>

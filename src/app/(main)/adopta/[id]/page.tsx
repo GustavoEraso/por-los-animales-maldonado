@@ -82,7 +82,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
 
       <section className="flex flex-col lg:flex-row gap-4 py-4 w-full justify-center items-center">
         <div className="flex flex-col md:flex-row gap-4 px-9 py-4 w-full max-w-7xl">
-          <div className="flex flex-col gap-4 text-start text-black px-2 md:w-3/5">
+          <div className="flex flex-col gap-4 text-start text-ink px-2 md:w-3/5">
             <textarea
               className="field-sizing-content resize-none rounded-2xl border-2 border-ink/10 bg-paper-light p-4 text-base font-medium leading-relaxed text-ink"
               value={description}
@@ -213,7 +213,7 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 w-full">
             {parents.map((parent) => (
               <div key={parent.id} className="flex flex-col items-center gap-1">
-                <span className="text-sm font-semibold text-gray-600 capitalize">
+                <span className="text-sm font-semibold text-ink/70 capitalize">
                   {parent.parentRole}
                 </span>
                 <Card animal={parent} />

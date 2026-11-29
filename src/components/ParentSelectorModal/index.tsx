@@ -87,7 +87,7 @@ export default function ParentSelectorModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <button onClick={onClose} className="absolute inset-0 bg-ink/50" aria-label="Cerrar modal" />
-      <div className="relative bg-paper-light rounded-sticker shadow-2xl w-[95vw] max-w-4xl max-h-[85vh] flex flex-col z-10">
+      <div className="relative bg-paper-light rounded-sticker shadow-sticker-lg w-[95vw] max-w-4xl max-h-[85vh] flex flex-col z-10">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b-2">
           <h2 className="text-xl font-bold text-ink">{label}</h2>

@@ -173,13 +173,13 @@ async function AdoptadosContent({ searchParams }: AdoptadosPageProps): Promise<R
                   href={buildAdoptadosUrl(option.value)}
                   className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide shadow-sticker-sm transition-all hover:-translate-y-0.5 ${
                     isActive
-                      ? 'border-paper-light bg-signal text-white'
+                      ? 'border-paper-light bg-signal text-paper-light'
                       : 'border-ink/10 bg-paper-light text-ink hover:bg-sun'
                   }`}
                   aria-current={isActive ? 'page' : undefined}
                 >
                   {option.label}
-                  <span className={isActive ? 'text-white/70' : 'text-ink/45'}>
+                  <span className={isActive ? 'text-paper-light/70' : 'text-ink/45'}>
                     ({option.count})
                   </span>
                 </Link>

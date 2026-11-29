@@ -9,7 +9,7 @@ export interface SponsorHighlightOption {
 
 /** Available background tones for sections, groups and text blocks. */
 export const SPONSOR_HIGHLIGHT_OPTIONS: SponsorHighlightOption[] = [
-  { value: 'none', label: 'Sin fondo', swatchClass: 'bg-white border-dashed' },
+  { value: 'none', label: 'Sin fondo', swatchClass: 'bg-paper-light border-dashed' },
   { value: 'cream', label: 'Crema', swatchClass: 'bg-paper' },
   { value: 'amber', label: 'Ámbar', swatchClass: 'bg-sun' },
   { value: 'caramel', label: 'Caramelo', swatchClass: 'bg-signal' },
@@ -22,10 +22,10 @@ export const SPONSOR_HIGHLIGHT_WRAPPER_CLASSES: Record<
   Exclude<SponsorHighlightTone, 'none'>,
   string
 > = {
-  cream: 'bg-paper text-green-dark',
-  amber: 'bg-sun text-green-dark',
-  caramel: 'bg-signal text-white',
-  forest: 'bg-green-forest text-white',
+  cream: 'bg-paper text-ink',
+  amber: 'bg-sun text-ink',
+  caramel: 'bg-signal text-paper-light',
+  forest: 'bg-green-forest text-paper-light',
   dark: 'bg-green-dark text-paper',
 };
 

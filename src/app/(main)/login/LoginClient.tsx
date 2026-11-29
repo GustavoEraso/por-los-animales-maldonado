@@ -10,13 +10,13 @@ export default function LoginClient() {
   return (
     <main className="flex flex-col items-center justify-center min-h-screen p-4">
       {errorMessage && (
-        <div className="bg-red-100 text-red-800 p-4 rounded-md mb-4">
+        <div className="bg-signal/15 text-signal p-4 rounded-sticker mb-4">
           <p>{errorMessage}</p>
         </div>
       )}
       <Loginform />
       {errorMessage && (
-        <div className="bg-red-100 text-red-800 p-4 rounded-md mb-4">
+        <div className="bg-signal/15 text-signal p-4 rounded-sticker mb-4">
           <p>{errorMessage}</p>
         </div>
       )}

@@ -45,7 +45,7 @@ export default function AnimalDataControls({
 }: AnimalDataControlsProps) {
   return (
     <section
-      className={`flex flex-col gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm bg-amber-50 ${
+      className={`flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15 ${
         isLitterShareActive ? 'opacity-60' : ''
       }`}
     >
@@ -53,13 +53,13 @@ export default function AnimalDataControls({
         <h3 className="leading-none font-semibold text-2xl">Datos del animal</h3>
 
         {isLitterShareActive && (
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-ink/80">
             En modo camada, estos datos no se muestran en la placa grupal. Cambia a modo individual
             para usarlos.
           </p>
         )}
 
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300 ">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30 ">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center ">
             <span>Nombre:</span>
             <input
@@ -70,10 +70,10 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label htmlFor="nameSize">Tamaño del nombre: </label>
           <span className="text-center">{nameSize}px</span>
           <input
@@ -87,7 +87,7 @@ export default function AnimalDataControls({
             disabled={isLitterShareActive}
           />
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
             <span>Genero:</span>
             <input
@@ -98,10 +98,10 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
             <span>Edad aprox:</span>
             <input
@@ -112,10 +112,10 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
             <span>Etapa de vida:</span>
             <input
@@ -126,10 +126,10 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
             <span>Tamaño:</span>
             <input
@@ -140,10 +140,10 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
             <span>Esterilizado:</span>
             <input
@@ -154,10 +154,10 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
             <span>Disponinilidad para adoptar:</span>
             <input
@@ -168,11 +168,11 @@ export default function AnimalDataControls({
               onChange={onAnimalDataToShowChange}
               disabled={isLitterShareActive}
             />
-            <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+            <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
           </label>
         </div>
         {someCompatibility && (
-          <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+          <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
             <label className="flex gap-2 cursor-pointer w-fit  font-bold text-balance items-center">
               <span>Compatibilidad:</span>
               <input
@@ -183,22 +183,22 @@ export default function AnimalDataControls({
                 onChange={onAnimalDataToShowChange}
                 disabled={!someCompatibility || isLitterShareActive}
               />
-              <div className="relative min-w-11 w-11 h-6 bg-gray-200 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
+              <div className="relative min-w-11 w-11 h-6 bg-ink/10 rounded-full peer peer-focus:ring-4 peer-focus:ring-green-dark   peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-paper-light after:content-[''] after:absolute after:top-0.5 after:start-[2px] after:bg-sun peer-checked:after:bg-signal after:border-ink/20 after:border-2 after:rounded-full after:h-5 after:w-5 after:transition-all  peer-checked:bg-sun" />
             </label>
           </div>
         )}
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker">
           <label className="flex items-center justify-between">
             <textarea
               placeholder="descripción corta"
               onChange={(e) => onInfoTextChange(e.target.value)}
-              className="font-medium text-gray-900 outline-0 w-full field-sizing-content"
+              className="font-medium text-ink outline-0 w-full field-sizing-content"
               value={infoText}
               disabled={isLitterShareActive}
             ></textarea>
           </label>
         </div>
-        <div className="p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md border-gray-200 hover:border-red-300">
+        <div className="p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker border-ink/10 hover:border-signal/30">
           <label htmlFor="itemsSize">Tamaño de items: </label>
           <span className="text-center">{itemsSize}px</span>
           <input

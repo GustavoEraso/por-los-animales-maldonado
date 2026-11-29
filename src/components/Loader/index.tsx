@@ -108,7 +108,7 @@ export default function Loader(): React.ReactElement {
       {/* Logo + text */}
       <div className="relative z-20 flex flex-col items-center">
         <img src="/logo300.webp" alt="logo" className="w-40 md:w-56" />
-        <p className="mt-4 text-center text-2xl font-bold text-white select-none">
+        <p className="mt-4 text-center text-2xl font-bold text-ink select-none">
           Cargando
           <span className="loading-dot">.</span>
           <span className="loading-dot">.</span>

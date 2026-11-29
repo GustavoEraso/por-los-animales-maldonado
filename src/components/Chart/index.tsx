@@ -543,7 +543,7 @@ export default function Chart({
           {(data as PieData[]).map((item, index) => (
             <div key={item.name} className="flex items-center justify-center gap-2">
               <div
-                className="w-3 h-3 rounded"
+                className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: colors[index % colors.length] }}
               ></div>
               <span>
@@ -561,7 +561,7 @@ export default function Chart({
             {(data as PieData[]).map((item, index) => (
               <div key={item.name} className="flex items-center gap-2">
                 <div
-                  className="w-4 h-4 rounded"
+                  className="w-4 h-4 rounded-full"
                   style={{ backgroundColor: colors[index % colors.length] }}
                 ></div>
                 <span>
@@ -579,7 +579,7 @@ export default function Chart({
           {datasets.map((dataset, index) => (
             <div key={dataset.name} className="flex items-center justify-center gap-2">
               <div
-                className="w-3 h-3 rounded"
+                className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: colors[index % colors.length] }}
               ></div>
               <span>{dataset.name}</span>
@@ -595,7 +595,7 @@ export default function Chart({
             {datasets.map((dataset, index) => (
               <div key={dataset.name} className="flex items-center gap-2">
                 <div
-                  className="w-4 h-4 rounded"
+                  className="w-4 h-4 rounded-full"
                   style={{ backgroundColor: colors[index % colors.length] }}
                 ></div>
                 <span>{dataset.name}</span>

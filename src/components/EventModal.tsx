@@ -788,7 +788,7 @@ export default function EventModal({
                       <button
                         type="button"
                         onClick={handleReopenCase}
-                        className="mt-3 bg-sun hover:bg-sun/80 text-paper-light text-sm px-4 py-1.5 rounded-2xl transition-colors"
+                        className="mt-3 bg-sun hover:bg-sun/80 text-ink text-sm px-4 py-1.5 rounded-2xl transition-colors"
                       >
                         Reabrir caso
                       </button>
@@ -1054,7 +1054,7 @@ export default function EventModal({
                                 setQuickDayValue('');
                               }
                             }}
-                            className="w-4 h-4 accent-red-600"
+                            className="w-4 h-4 accent-signal"
                           />
                           <span className="text-sm text-signal font-medium">
                             Cerrar caso — no se hará más seguimiento

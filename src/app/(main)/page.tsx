@@ -179,7 +179,7 @@ export default async function Home() {
                   <PetsIcon size={16} color="currentColor" title="Huella" />
                   Por los Animales Maldonado
                 </span>
-                <span className="rotate-3 rounded-full border-2 border-paper-light bg-signal px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-white shadow-sticker-sm">
+                <span className="rotate-3 rounded-full border-2 border-paper-light bg-signal px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-paper-light shadow-sticker-sm">
                   Desde 2012
                 </span>
               </div>

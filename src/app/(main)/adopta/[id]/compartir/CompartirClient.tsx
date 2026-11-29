@@ -388,24 +388,24 @@ function CompartirContain({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
           <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm ">
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+            <section className="flex flex-col h-96 gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm ">
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
             </section>
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm ">
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
-              <div className="skeleton w-full h-16 rounded outline outline-sun" />
+            <section className="flex flex-col h-96 gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm ">
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
+              <div className="skeleton w-full h-16 rounded-2xl outline outline-sun" />
             </section>
           </aside>
 
-          <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-sun shadow-sm  p-16">
+          <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-sticker border-2 border-sun shadow-sticker-sm  p-16">
             <section className="flex flex-col gap-3 items-center sticky top-2">
-              <div className="skeleton flex flex-col items-center w-80 h-96 overflow-hidden select-none outline outline-sun rounded" />
-              <div className="skeleton text-transparent px-4 py-2 rounded">cargando...</div>
+              <div className="skeleton flex flex-col items-center w-80 h-96 overflow-hidden select-none outline outline-sun rounded-2xl" />
+              <div className="skeleton text-transparent px-4 py-2 rounded-2xl">cargando...</div>
             </section>
           </main>
         </div>
@@ -414,7 +414,7 @@ function CompartirContain({
   }
   if (!animal?.id) {
     return (
-      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-paper-light">
         <h1 className="text-2xl font-bold">ups parece que no encontramos el animal...</h1>
       </div>
     );
@@ -481,34 +481,34 @@ function CompartirContain({
             onItemsSizeChange={setItemsSize}
             onInfoTextChange={setInfoText}
           />
-          {/* <section className="flex flex-col gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm bg-amber-50">
+          {/* <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15">
             <div className="space-y-3">
               <h3 className="leading-none font-semibold text-2xl">Contactos a mostrar</h3>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-ink/70">
                 Selecciona uno o más contactos para mostrar en la imagen
               </p>
               {contacts.map((contact, index) => (
                 <div
                   key={index}
-                  className={`p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
+                  className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
                     selectedContacts.includes(index)
-                      ? 'border-red-600 bg-red-50'
-                      : 'border-gray-200 hover:border-red-300'
+                      ? 'border-signal bg-signal/10'
+                      : 'border-ink/10 hover:border-signal/30'
                   }`}
                   onClick={() => handleContactToggle(index)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-1">
-                      <span className="font-medium text-gray-900">{contact.name}</span>
-                      <span className="text-sm text-gray-600">
+                      <span className="font-medium text-ink">{contact.name}</span>
+                      <span className="text-sm text-ink/70">
                         {formatPhone({ countryCode: contact.countryCode, phone: contact.phone })}
                       </span>
                     </div>
                     <div
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
+                      className={`w-5 h-5 rounded-2xl border-2 flex items-center justify-center ${
                         selectedContacts.includes(index)
-                          ? 'bg-red-600 border-red-600'
-                          : 'border-gray-300'
+                          ? 'bg-signal border-signal'
+                          : 'border-ink/15'
                       }`}
                     >
                       {selectedContacts.includes(index) && <CheckIcon size={12} color="white" />}
@@ -521,13 +521,13 @@ function CompartirContain({
               <div className="flex gap-2 flex-wrap">
                 <button
                   onClick={() => setSelectedContacts(contacts.map((_, index) => index))}
-                  className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                  className="px-3 py-1 text-xs bg-ink text-paper-light rounded-2xl hover:bg-ink/90 transition-colors"
                 >
                   Seleccionar todos
                 </button>
                 <button
                   onClick={() => setSelectedContacts([])}
-                  className="px-3 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+                  className="px-3 py-1 text-xs bg-ink/40 text-paper-light rounded-2xl hover:bg-ink/60 transition-colors"
                 >
                   Deseleccionar todos
                 </button>
@@ -536,7 +536,7 @@ function CompartirContain({
           </section> */}
         </aside>
 
-        <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-sun  shadow-sm bg-amber-50 p-16">
+        <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-sticker border-2 border-sun  shadow-sticker-sm bg-sun/15 p-16">
           <section className="flex flex-col gap-3 items-center sticky top-2 ">
             {/* Área que se captura */}
             <SharePreview
@@ -565,7 +565,7 @@ function CompartirContain({
             <button
               onClick={capturar}
               disabled={isCapturing}
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="bg-ink text-paper-light px-4 py-2 rounded-2xl hover:bg-ink/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {isCapturing ? 'Generando...' : 'Descargar'}
             </button>

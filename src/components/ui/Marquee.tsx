@@ -13,7 +13,7 @@ interface MarqueeProps {
 const TONE_CLASSES: Record<NonNullable<MarqueeProps['tone']>, string> = {
   sun: 'bg-sun text-ink',
   ink: 'bg-ink text-paper-light',
-  signal: 'bg-signal text-white',
+  signal: 'bg-signal text-paper-light',
   green: 'bg-green-forest text-paper-light',
   paper: 'bg-paper-light text-ink',
 };

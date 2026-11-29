@@ -51,7 +51,7 @@ interface ModalProps {
  * // With custom button styling
  * <Modal
  *   buttonText="Ver Detalles"
- *   buttonStyles="bg-blue-500 text-white px-6 py-2 rounded"
+ *   buttonStyles="bg-ink text-paper-light px-6 py-2 rounded"
  * >
  *   <div>
  *     <h2>Título del Modal</h2>
@@ -84,7 +84,7 @@ interface ModalProps {
  *       <span>Eliminar</span>
  *     </>
  *   }
- *   buttonStyles="bg-red-500 text-white px-4 py-2 rounded flex items-center gap-2"
+ *   buttonStyles="bg-signal text-paper-light px-4 py-2 rounded flex items-center gap-2"
  * >
  *   <p>Confirmar eliminación</p>
  * </Modal>

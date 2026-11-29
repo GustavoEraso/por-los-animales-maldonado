@@ -124,7 +124,7 @@ export default function Header(): React.ReactElement {
                 </SmartLink>
 
                 {link.childs && (
-                  <ul className="absolute left-0 top-full z-10 hidden min-w-56 flex-col gap-1 rounded-3xl border-2 border-ink/10 bg-paper-light p-2 text-ink shadow-sticker group-hover:flex">
+                  <ul className="absolute left-0 top-full z-10 hidden min-w-56 flex-col gap-1 rounded-sticker-lg border-2 border-ink/10 bg-paper-light p-2 text-ink shadow-sticker group-hover:flex">
                     {link.childs.map((child) => (
                       <li key={`${child.id}-desktop`}>
                         <SmartLink
@@ -209,7 +209,7 @@ export default function Header(): React.ReactElement {
                 </SmartLink>
 
                 {link.childs && (
-                  <ul className="mt-2 flex flex-col gap-1.5 rounded-3xl border-2 border-ink/10 bg-paper-light p-3">
+                  <ul className="mt-2 flex flex-col gap-1.5 rounded-sticker-lg border-2 border-ink/10 bg-paper-light p-3">
                     {link.childs.map((child) => (
                       <li key={`${child.id}-mobile`}>
                         <SmartLink

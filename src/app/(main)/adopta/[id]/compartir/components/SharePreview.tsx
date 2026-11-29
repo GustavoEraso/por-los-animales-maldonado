@@ -226,7 +226,7 @@ export default function SharePreview({
 
                 return (
                   <div key={contact.phone} className="flex flex-col gap-0.5 items-center">
-                    <p className="text-green-dark text-sm text-center font-bold bg-paper px-1 rounded">
+                    <p className="text-green-dark text-sm text-center font-bold bg-paper px-1 rounded-2xl">
                       {formatPhone({
                         countryCode: contact.countryCode,
                         phone: contact.phone,

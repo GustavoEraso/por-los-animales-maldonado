@@ -85,12 +85,12 @@ export default function Card({
                 </span>
               )}
               {adminView && !isDeceased && !isAdopted && !animal.isVisible && (
-                <span className="rounded-full border-2 border-paper-light bg-signal px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                <span className="rounded-full border-2 border-paper-light bg-signal px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-paper-light">
                   No se está mostrando
                 </span>
               )}
               {adminView && !isDeceased && !isAdopted && !animal.isAvailable && (
-                <span className="rounded-full border-2 border-paper-light bg-signal px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">
+                <span className="rounded-full border-2 border-paper-light bg-signal px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-paper-light">
                   No está disponible
                 </span>
               )}

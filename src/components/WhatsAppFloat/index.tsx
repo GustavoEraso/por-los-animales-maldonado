@@ -91,7 +91,7 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
       >
         <WhatsAppIcon size={24} color="currentColor" title="WhatsApp" />
         {contacts?.length > 0 && (
-          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-light bg-signal text-xs font-bold text-white">
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-light bg-signal text-xs font-bold text-paper-light">
             {contacts.length}
           </span>
         )}
@@ -109,7 +109,7 @@ function WhatsAppFloat({ contacts = [], className = '' }: WhatsAppFloatProps): R
       >
         <WhatsAppIcon size={24} color="currentColor" title="WhatsApp" />
         {contacts?.length > 0 && (
-          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-light bg-signal text-xs font-bold text-white">
+          <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-paper-light bg-signal text-xs font-bold text-paper-light">
             {contacts.length}
           </span>
         )}

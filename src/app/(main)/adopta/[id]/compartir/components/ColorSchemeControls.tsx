@@ -27,32 +27,32 @@ export default function ColorSchemeControls({
   onSelectColorScheme,
 }: ColorSchemeControlsProps) {
   return (
-    <section className="flex flex-col gap-6 p-6 rounded-xl border border-sun py-6 shadow-sm bg-amber-50">
+    <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-sun py-6 shadow-sticker-sm bg-sun/15">
       <div className="space-y-3">
         <h3 className="leading-none font-semibold text-2xl">Selector de colores</h3>
         {colorSchemes.map((scheme) => (
           <div
             key={scheme.name}
-            className={`p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
+            className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
               selectedColorSchemeName === scheme.name
-                ? 'border-red-600 bg-red-50'
-                : 'border-gray-200 hover:border-red-300'
+                ? 'border-signal bg-signal/10'
+                : 'border-ink/10 hover:border-signal/30'
             }`}
             onClick={() => onSelectColorScheme(scheme.name)}
           >
             <div className="flex items-center justify-between">
-              <span className="font-medium text-gray-900">{scheme.name}</span>
+              <span className="font-medium text-ink">{scheme.name}</span>
               <div className="flex gap-1">
                 <div
-                  className="w-4 h-4 rounded-full border"
+                  className="w-4 h-4 rounded-full border-2"
                   style={{ backgroundColor: scheme.primary }}
                 />
                 <div
-                  className="w-4 h-4 rounded-full border"
+                  className="w-4 h-4 rounded-full border-2"
                   style={{ backgroundColor: scheme.secondary }}
                 />
                 <div
-                  className="w-4 h-4 rounded-full border"
+                  className="w-4 h-4 rounded-full border-2"
                   style={{ backgroundColor: scheme.accent }}
                 />
               </div>

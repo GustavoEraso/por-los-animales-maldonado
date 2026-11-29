@@ -12,7 +12,7 @@ interface StickerProps {
 
 const TONE_CLASSES: Record<NonNullable<StickerProps['tone']>, string> = {
   sun: 'bg-sun text-ink',
-  signal: 'bg-signal text-white',
+  signal: 'bg-signal text-paper-light',
   paper: 'bg-paper-light text-ink',
   ink: 'bg-ink text-paper-light',
   green: 'bg-green-forest text-paper-light',

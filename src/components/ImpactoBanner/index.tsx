@@ -93,7 +93,7 @@ export default function ImpactoBanner(): React.ReactElement {
         className="w-full h-full"
       >
         <div className="absolute top-0 left-0 right-0 bottom-0 flex flex-col justify-around pl-6">
-          <h3 className="banner_title font-display text-3xl uppercase leading-none tracking-tight text-white sm:text-5xl md:text-7xl">
+          <h3 className="banner_title font-display text-3xl uppercase leading-none tracking-tight text-paper-light sm:text-5xl md:text-7xl">
             Nos unimos!
           </h3>
           <div className="logo_container z-10 flex w-full translate-x-full items-center justify-around gap-8 rounded-sticker border-4 border-paper-light bg-paper-light/95 pl-2 shadow-sticker sm:z-0 sm:justify-normal">
@@ -121,7 +121,7 @@ export default function ImpactoBanner(): React.ReactElement {
             más info!
           </span>
 
-          <p className="banner_description text-white text-md lg:text-3xl leading-tight p-2 w-full  z-10">
+          <p className="banner_description text-paper-light text-md lg:text-3xl leading-tight p-2 w-full  z-10">
             Ahora puedes ayudarnos sumandote a la comunidad 3Impacto.eco.
           </p>
         </div>

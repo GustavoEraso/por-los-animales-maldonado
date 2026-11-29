@@ -103,7 +103,7 @@ export default function ConfirmDialog({
 
   // Confirm button styles based on variant
   const confirmButtonStyles = {
-    danger: 'bg-signal text-white',
+    danger: 'bg-signal text-paper-light',
     warning: 'bg-sun text-ink',
     primary: 'bg-green-forest text-paper',
   };

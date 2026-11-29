@@ -23,7 +23,7 @@ const TONE_CLASSES: Record<NonNullable<ActionPanelProps['tone']>, string> = {
   ink: 'bg-ink text-paper-light',
   sun: 'bg-sun text-ink',
   green: 'bg-green-forest text-paper-light',
-  signal: 'bg-signal text-white',
+  signal: 'bg-signal text-paper-light',
   paper: 'bg-paper-light text-ink',
 };
 
