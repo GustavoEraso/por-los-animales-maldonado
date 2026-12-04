@@ -119,7 +119,7 @@ export default function PosterStickerText({
 
       let fittedSize = fontSize;
       let lineWidth = measureLine(text, fittedSize);
-      const minimumSize = Math.max(10, Math.round(fontSize * 0.45));
+      const minimumSize = Math.max(7, Math.round(fontSize * 0.45));
 
       while (lineWidth > textWidth && fittedSize > minimumSize) {
         fittedSize = Math.max(minimumSize, Math.floor(fittedSize * (textWidth / lineWidth)));

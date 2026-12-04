@@ -4,10 +4,13 @@ import { Animal } from '@/types';
 import AdjustableImage from '@/elements/AdjustableImage';
 import { PetsIcon } from '@/components/Icons';
 
+import PosterStickerText from './poster/PosterStickerText';
+
 interface LitterGridSectionProps {
   animals: Animal[];
   rows: number;
-  nameTextClass: string;
+  nameFontSize: number;
+  nameFillColor: string;
 }
 
 interface LitterImageAdjustments {
@@ -66,13 +69,15 @@ function splitAnimalsByRows(animals: Animal[], requestedRows: number): Animal[][
  * <LitterGridSection
  *   animals={visibleLitterAnimals}
  *   rows={2}
- *   nameTextClass="text-xs"
+ *   nameFontSize={12}
+ *   nameFillColor="#ffd21e"
  * />
  */
 export default function LitterGridSection({
   animals,
   rows,
-  nameTextClass,
+  nameFontSize,
+  nameFillColor,
 }: LitterGridSectionProps) {
   const MIN_SCALE = 1;
 
@@ -416,15 +421,18 @@ export default function LitterGridSection({
               const adjustments = getAnimalAdjustments(litterAnimal.id);
               const isSelected = litterAnimal.id === effectiveSelectedAnimalId;
               const rotation = (rowIndex + animalIndex) % 2 === 0 ? '-rotate-1' : 'rotate-1';
-              const genderTone =
-                gender === 'hembra' ? 'bg-pink' : gender === 'macho' ? 'bg-sun' : 'bg-paper-light';
+              const genderFillColor =
+                gender === 'hembra' ? '#ff9eb5' : gender === 'macho' ? '#ffd21e' : '#fffdf7';
               const genderLabel =
                 gender === 'hembra' ? 'Hembra' : gender === 'macho' ? 'Macho' : 'Sin info';
+              const nameOutlineWidth = nameFontSize >= 13 ? 3 : 2;
+              const nameOuterWidth = nameFontSize >= 13 ? 6 : 4;
+              const genderFontSize = Math.max(7, nameFontSize - 4);
 
               return (
                 <article
                   key={litterAnimal.id}
-                  className={`litter-card relative min-w-0 flex-1 overflow-hidden rounded-sticker border-[3px] border-paper-light bg-paper-light shadow-sticker ${rotation}`}
+                  className={`litter-card relative min-w-0 flex-1 overflow-hidden rounded-2xl border-[3px] border-paper-light bg-paper-light ${rotation}`}
                 >
                   <span className="absolute left-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-paper-light bg-paper-light/90 text-ink shadow-[0_2px_0_rgb(36_31_25_/_0.12)]">
                     <PetsIcon size={12} color="currentColor" title="Huella" />
@@ -472,19 +480,28 @@ export default function LitterGridSection({
                     className="h-full w-full object-cover"
                   />
 
-                  <div className="absolute inset-x-1 bottom-1 z-10">
-                    <div
-                      className={`rounded-2xl border-2 border-paper-light px-1 py-0.5 text-center shadow-[0_2px_0_rgb(36_31_25_/_0.14)] ${genderTone}`}
-                    >
-                      <p
-                        className={`${nameTextClass} truncate font-display font-extrabold uppercase leading-none text-ink`}
-                      >
-                        {litterAnimal.name || 'Sin nombre'}
-                      </p>
-                      <p className="truncate text-[8px] font-bold uppercase leading-tight text-ink/80">
-                        {genderLabel} <span className="text-signal">♥</span>
-                      </p>
-                    </div>
+                  <div className="absolute inset-x-0.5 bottom-0.5 z-10 flex flex-col items-center gap-0">
+                    <PosterStickerText
+                      text={(litterAnimal.name || 'Sin nombre').toUpperCase()}
+                      fillColor={nameFillColor}
+                      outlineColor="#241f19"
+                      outerColor="#fffdf7"
+                      outlineWidth={nameOutlineWidth}
+                      outerWidth={nameOuterWidth}
+                      fontSize={nameFontSize}
+                      letterSpacing={0.04}
+                    />
+                    <PosterStickerText
+                      text={genderLabel.toUpperCase()}
+                      fillColor={genderFillColor}
+                      outlineColor="#241f19"
+                      outerColor="#fffdf7"
+                      outlineWidth={1}
+                      outerWidth={3}
+                      fontSize={genderFontSize}
+                      letterSpacing={0.02}
+                      className="-mt-1 max-w-[70%]"
+                    />
                   </div>
                 </article>
               );

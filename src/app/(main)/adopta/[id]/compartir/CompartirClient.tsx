@@ -17,6 +17,7 @@ import ImageAdjustmentPanel from './components/ImageAdjustmentPanel';
 import AdjustmentModal from './components/AdjustmentModal';
 import PillControls from './components/PillControls';
 import { getPillOffsetLimits, type PillAlignment } from './components/poster/pillLayout';
+import { POSTER_TITLES } from './components/poster/posterTitles';
 import { getButtonClass } from '@/lib/uiStyles';
 // import { CheckIcon } from '@/components/Icons';
 
@@ -145,7 +146,7 @@ const formatPresets: FormatPreset[] = [
   { key: 'story', label: 'Historia (9:16)', width: 324, height: 576 },
 ];
 
-const titles = ['EN ADOPCIÓN', 'NECESITA TRANSITORIO', 'NECESITA TU AYUDA'];
+const titles = POSTER_TITLES;
 const MIN_LOADING_TIME = 600;
 
 interface CompartirClientProps {
@@ -188,6 +189,7 @@ function CompartirContain({
   const [includeUnavailableInLitter, setIncludeUnavailableInLitter] = useState(false);
   const [litterRowsMode, setLitterRowsMode] = useState<LitterRowsMode>('auto');
   const [litterSubtitle, setLitterSubtitle] = useState('');
+  const [litterNameSizeOverride, setLitterNameSizeOverride] = useState<number | null>(null);
   const [selectedLitterAnimalIds, setSelectedLitterAnimalIds] = useState<string[]>([]);
   const [isCapturing, setIsCapturing] = useState(false);
 
@@ -331,11 +333,13 @@ function CompartirContain({
 
   const visibleLitterAnimalsInGrid = visibleLitterAnimals;
 
-  const litterNameTextClass = useMemo(() => {
-    if (visibleLitterAnimalsInGrid.length >= 7) return 'text-[10px]';
-    if (visibleLitterAnimalsInGrid.length >= 5) return 'text-xs';
-    return 'text-sm';
+  const autoLitterNameFontSize = useMemo(() => {
+    if (visibleLitterAnimalsInGrid.length >= 7) return 10;
+    if (visibleLitterAnimalsInGrid.length >= 5) return 12;
+    return 14;
   }, [visibleLitterAnimalsInGrid.length]);
+
+  const litterNameFontSize = litterNameSizeOverride ?? autoLitterNameFontSize;
 
   const isLitterShareActive = shareMode === 'litter' && canUseLitterMode;
 
@@ -469,6 +473,8 @@ function CompartirContain({
             includeUnavailableInLitter={includeUnavailableInLitter}
             litterRowsMode={litterRowsMode}
             litterSubtitle={litterSubtitle}
+            nameSize={litterNameFontSize}
+            isNameSizeAuto={litterNameSizeOverride === null}
             visibleLitterCount={visibleLitterAnimalsInGrid.length}
             totalLitterCount={litterAnimals.length}
             selectableLitterAnimals={selectableLitterAnimals}
@@ -477,6 +483,8 @@ function CompartirContain({
             onIncludeUnavailableChange={setIncludeUnavailableInLitter}
             onLitterRowsModeChange={setLitterRowsMode}
             onLitterSubtitleChange={setLitterSubtitle}
+            onNameSizeChange={setLitterNameSizeOverride}
+            onNameSizeReset={() => setLitterNameSizeOverride(null)}
             onToggleLitterAnimal={handleToggleLitterAnimal}
           />
 
@@ -510,16 +518,17 @@ function CompartirContain({
             onTitleSizeChange={setTitleSize}
           />
 
-          <AnimalDataControls
-            isLitterShareActive={isLitterShareActive}
-            someCompatibility={someCompatibility}
-            animalDataToShow={animalDataToShow}
-            nameSize={nameSize}
-            infoText={infoText}
-            onAnimalDataToShowChange={handleAnimalDataToShow}
-            onNameSizeChange={setNameSize}
-            onInfoTextChange={setInfoText}
-          />
+          {!isLitterShareActive && (
+            <AnimalDataControls
+              someCompatibility={someCompatibility}
+              animalDataToShow={animalDataToShow}
+              nameSize={nameSize}
+              infoText={infoText}
+              onAnimalDataToShowChange={handleAnimalDataToShow}
+              onNameSizeChange={setNameSize}
+              onInfoTextChange={setInfoText}
+            />
+          )}
 
           {/* <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
             <div className="space-y-3">
@@ -589,7 +598,7 @@ function CompartirContain({
               visibleLitterAnimals={visibleLitterAnimalsInGrid}
               litterAnimalsCount={litterAnimals.length}
               litterGridRows={litterRowCount}
-              litterNameTextClass={litterNameTextClass}
+              litterNameFontSize={litterNameFontSize}
               litterSubtitle={litterSubtitle}
               animal={animal}
               animalDataToShow={animalDataToShow}
@@ -697,9 +706,11 @@ function CompartirContain({
               </>
             )}
 
-            <p className="max-w-[280px] text-center text-[11px] font-semibold leading-snug text-ink/50">
-              Ajustá el fondo y las píldoras desde los botones de arriba.
-            </p>
+            {!isLitterShareActive && (
+              <p className="max-w-[280px] text-center text-[11px] font-semibold leading-snug text-ink/50">
+                Ajustá el fondo y las píldoras desde los botones de arriba.
+              </p>
+            )}
           </section>
         </main>
       </div>

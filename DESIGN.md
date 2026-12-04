@@ -1096,6 +1096,9 @@ Rules:
   poster behind it stays visible. It returns to full opacity on release.
 - They live outside the captured poster, so their controls never appear in the exported
   image. They close with the X or Escape.
+- Controls that cannot act in the current mode are not rendered. In litter mode, the
+  individual-only “Datos del animal” panel, background/pill buttons and their hint are
+  hidden; the litter mode switch is hidden when the animal has no litter.
 - The footer is transparent: logo, phones and URL each have their own sticker box, and
   the QR renders directly with its own light modules instead of a wrapper card.
 - Capture uses `scale: 3`; the 3:4 poster exports at roughly 972 × 1296.
@@ -1107,10 +1110,19 @@ Rules:
 - Background: selected scheme primary (default `sun`) with white and ink polka dots.
 - Header: logo sticker, litter name in a `signal` pill with hearts, count/species headline in
   paper-light with a dark outline, and a subtitle pill.
+- The headline follows the title selector: `EN ADOPCIÓN` renders “4 cachorritos en
+  adopción”, `NECESITA TRANSITORIO` and `NECESITA TU AYUDA` use the matching verb, and a
+  custom title is shown verbatim without the count or species. Its size follows the shared
+  title size control.
 - Subtitle: the editable `litterSubtitle`; fallback is the first animal age plus
   “Rescatados y listos para adopción”.
 - Grid: rows of sticker cards with paper-light borders, slight alternating rotation, paw
-  icon, animal photo, and a pastel `pink`/`sun` name pill with gender and a heart.
+  icon, animal photo, and `PosterStickerText` at the bottom. The name uses the scheme
+  primary fill, the gender uses `pink`, `sun` or `paper-light`, and both keep the ink
+  outline plus the paper-light outer border.
+- The card name size is adjustable from the litter panel. The automatic default is 14 px
+  for up to 4 animals, 12 px for 5–6 and 10 px for 7 or more; “Auto” restores it after a
+  manual change.
 - Footer: fixed institutional line
   “Adopción responsable · Seguimiento · Castración obligatoria” plus a phone CTA using the
   first selected contact.

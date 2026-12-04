@@ -7,6 +7,8 @@ interface LitterModeControlsProps {
   includeUnavailableInLitter: boolean;
   litterRowsMode: 'auto' | '1' | '2' | '3' | '4' | '5' | '6';
   litterSubtitle: string;
+  nameSize: number;
+  isNameSizeAuto: boolean;
   visibleLitterCount: number;
   totalLitterCount: number;
   selectableLitterAnimals: Array<{
@@ -19,6 +21,8 @@ interface LitterModeControlsProps {
   onIncludeUnavailableChange: (value: boolean) => void;
   onLitterRowsModeChange: (mode: 'auto' | '1' | '2' | '3' | '4' | '5' | '6') => void;
   onLitterSubtitleChange: (value: string) => void;
+  onNameSizeChange: (value: number) => void;
+  onNameSizeReset: () => void;
   onToggleLitterAnimal: (animalId: string) => void;
 }
 
@@ -55,6 +59,8 @@ export default function LitterModeControls({
   includeUnavailableInLitter,
   litterRowsMode,
   litterSubtitle,
+  nameSize,
+  isNameSizeAuto,
   visibleLitterCount,
   totalLitterCount,
   selectableLitterAnimals,
@@ -63,6 +69,8 @@ export default function LitterModeControls({
   onIncludeUnavailableChange,
   onLitterRowsModeChange,
   onLitterSubtitleChange,
+  onNameSizeChange,
+  onNameSizeReset,
   onToggleLitterAnimal,
 }: LitterModeControlsProps) {
   return (
@@ -81,17 +89,16 @@ export default function LitterModeControls({
           Individual
         </button>
 
-        <button
-          type="button"
-          aria-pressed={shareMode === 'litter'}
-          disabled={!canUseLitterMode}
-          onClick={() => onShareModeChange('litter')}
-          className={`${OPTION_BASE} ${
-            shareMode === 'litter' ? OPTION_SELECTED : OPTION_IDLE
-          } disabled:cursor-not-allowed disabled:opacity-50`}
-        >
-          Camada (cuadrícula)
-        </button>
+        {canUseLitterMode && (
+          <button
+            type="button"
+            aria-pressed={shareMode === 'litter'}
+            onClick={() => onShareModeChange('litter')}
+            className={`${OPTION_BASE} ${shareMode === 'litter' ? OPTION_SELECTED : OPTION_IDLE}`}
+          >
+            Camada (cuadrícula)
+          </button>
+        )}
 
         {!canUseLitterMode && (
           <p className="text-sm font-semibold leading-relaxed text-ink/70">
@@ -127,6 +134,40 @@ export default function LitterModeControls({
                 <option value="6">6 filas</option>
               </select>
             </label>
+
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="litter-name-size"
+                  className="text-xs font-extrabold uppercase tracking-wide text-ink/60"
+                >
+                  Tamaño de los nombres
+                </label>
+                <button
+                  type="button"
+                  onClick={onNameSizeReset}
+                  disabled={isNameSizeAuto}
+                  className="text-[10px] font-extrabold uppercase tracking-wide text-ink/60 underline decoration-2 underline-offset-2 disabled:cursor-default disabled:opacity-40"
+                >
+                  Auto
+                </button>
+              </div>
+              <div className="flex items-center gap-3">
+                <input
+                  id="litter-name-size"
+                  type="range"
+                  min="8"
+                  max="20"
+                  step="1"
+                  value={nameSize}
+                  onChange={(event) => onNameSizeChange(Number(event.target.value))}
+                  className="w-full accent-green-forest"
+                />
+                <span className="min-w-10 text-right text-xs font-extrabold text-ink/60">
+                  {nameSize}px
+                </span>
+              </div>
+            </div>
 
             <label className="flex flex-col gap-1">
               <span className="text-xs font-extrabold uppercase tracking-wide text-ink/60">

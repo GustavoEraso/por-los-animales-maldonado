@@ -2,7 +2,6 @@ import type { ChangeEvent } from 'react';
 import StickerSwitch from '@/components/ui/StickerSwitch';
 
 interface AnimalDataControlsProps {
-  isLitterShareActive: boolean;
   someCompatibility: boolean;
   animalDataToShow: Record<string, boolean>;
   nameSize: number;
@@ -27,11 +26,10 @@ const FIELD_CARD =
 
 /**
  * Controls which animal fields are visible in the individual poster mode.
- * This panel is disabled when litter mode is active.
+ * The parent only renders this panel while individual mode is active.
  *
  * @example
  * <AnimalDataControls
- *   isLitterShareActive={isLitterShareActive}
  *   someCompatibility={someCompatibility}
  *   animalDataToShow={animalDataToShow}
  *   nameSize={nameSize}
@@ -42,7 +40,6 @@ const FIELD_CARD =
  * />
  */
 export default function AnimalDataControls({
-  isLitterShareActive,
   someCompatibility,
   animalDataToShow,
   nameSize,
@@ -52,22 +49,11 @@ export default function AnimalDataControls({
   onInfoTextChange,
 }: AnimalDataControlsProps) {
   return (
-    <section
-      className={`flex flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm ${
-        isLitterShareActive ? 'opacity-60' : ''
-      }`}
-    >
+    <section className="flex flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
       <div className="space-y-3">
         <h3 className="font-display text-2xl font-extrabold leading-none text-ink">
           Datos del animal
         </h3>
-
-        {isLitterShareActive && (
-          <p className="text-sm font-semibold leading-relaxed text-ink/70">
-            En modo camada, estos datos no se muestran en la placa grupal. Cambiá a modo individual
-            para usarlos.
-          </p>
-        )}
 
         {ANIMAL_DATA_FIELDS.map((field) => (
           <label key={field.name} className={FIELD_CARD}>
@@ -76,7 +62,6 @@ export default function AnimalDataControls({
               name={field.name}
               defaultChecked={animalDataToShow[field.name]}
               onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
             />
           </label>
         ))}
@@ -88,7 +73,6 @@ export default function AnimalDataControls({
               name="compatibility"
               defaultChecked={animalDataToShow.compatibility}
               onChange={onAnimalDataToShowChange}
-              disabled={isLitterShareActive}
             />
           </label>
         )}
@@ -106,7 +90,6 @@ export default function AnimalDataControls({
               value={nameSize}
               onChange={(e) => onNameSizeChange(Number(e.target.value))}
               className="w-full accent-green-forest"
-              disabled={isLitterShareActive}
             />
             <span className="min-w-10 text-right text-xs font-extrabold text-ink/60">
               {nameSize}px
@@ -122,7 +105,6 @@ export default function AnimalDataControls({
               onChange={(e) => onInfoTextChange(e.target.value)}
               className="w-full resize-none bg-transparent text-sm font-medium text-ink outline-none placeholder:text-ink/40 field-sizing-content"
               value={infoText}
-              disabled={isLitterShareActive}
             />
           </label>
         </div>

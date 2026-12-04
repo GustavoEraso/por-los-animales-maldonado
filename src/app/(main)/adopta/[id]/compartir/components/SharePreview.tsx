@@ -13,6 +13,7 @@ import PosterPill from './poster/PosterPill';
 import PosterStickerText from './poster/PosterStickerText';
 import { clampPillOffset, type PillAlignment, type PillOffsetLimits } from './poster/pillLayout';
 import { buildIndividualPills, getPosterPillLimit, getShortAgeLabel } from './poster/posterData';
+import { getLitterHeadline } from './poster/posterTitles';
 import { getFittedNameSize, getPosterHeadlineShadow } from './poster/posterStyles';
 
 interface ColorSchemeProps {
@@ -51,7 +52,7 @@ interface SharePreviewProps {
   visibleLitterAnimals: Animal[];
   litterAnimalsCount: number;
   litterGridRows: number;
-  litterNameTextClass: string;
+  litterNameFontSize: number;
   litterSubtitle: string;
   animal: Animal;
   animalDataToShow: Record<string, boolean>;
@@ -98,9 +99,11 @@ interface LitterPosterProps {
   selectedColorScheme: ColorSchemeProps;
   visibleLitterAnimals: Animal[];
   litterGridRows: number;
-  litterNameTextClass: string;
+  litterNameFontSize: number;
   litterSubtitle: string;
   animal: Animal;
+  selectedTitle: string;
+  titleSize: number;
   selectedContacts: number[];
   contacts: WpContactType[];
 }
@@ -319,13 +322,16 @@ function LitterPoster({
   selectedColorScheme,
   visibleLitterAnimals,
   litterGridRows,
-  litterNameTextClass,
+  litterNameFontSize,
   litterSubtitle,
   animal,
+  selectedTitle,
+  titleSize,
   selectedContacts,
   contacts,
 }: LitterPosterProps): React.ReactElement {
   const count = visibleLitterAnimals.length;
+  const isSingular = count === 1;
   const allCats =
     count > 0 && visibleLitterAnimals.every((litterAnimal) => litterAnimal.species === 'gato');
   const allDogs =
@@ -336,14 +342,24 @@ function LitterPoster({
 
   const speciesLabel = allCats
     ? allBabies
-      ? 'gatitos'
-      : 'gatos'
+      ? isSingular
+        ? 'gatito'
+        : 'gatitos'
+      : isSingular
+        ? 'gato'
+        : 'gatos'
     : allDogs
       ? allBabies
-        ? 'cachorros'
-        : 'perros'
-      : 'animalitos';
-  const headline = `${count} ${speciesLabel} ${count === 1 ? 'busca' : 'buscan'} familia`;
+        ? isSingular
+          ? 'cachorrito'
+          : 'cachorritos'
+        : isSingular
+          ? 'perro'
+          : 'perros'
+      : isSingular
+        ? 'animalito'
+        : 'animalitos';
+  const headline = getLitterHeadline(`${count} ${speciesLabel}`, isSingular, selectedTitle);
   const litterName = animal.litterName?.trim() || `Camada de ${animal.name}`;
   const firstBirthDate = visibleLitterAnimals.find(
     (litterAnimal) => litterAnimal.aproxBirthDate > 0
@@ -404,10 +420,8 @@ function LitterPoster({
         </div>
 
         <h2
-          style={{ textShadow: headlineShadow }}
-          className={`w-full text-center font-display font-extrabold uppercase leading-[0.85] text-paper-light ${
-            isStory ? 'text-[28px]' : 'text-[24px]'
-          }`}
+          style={{ textShadow: headlineShadow, fontSize: titleSize }}
+          className="w-full text-center font-display font-extrabold uppercase leading-[0.85] text-paper-light"
         >
           {headline}
         </h2>
@@ -424,7 +438,8 @@ function LitterPoster({
         <LitterGridSection
           animals={visibleLitterAnimals}
           rows={litterGridRows}
-          nameTextClass={litterNameTextClass}
+          nameFontSize={litterNameFontSize}
+          nameFillColor={selectedColorScheme.primary}
         />
       </div>
 
@@ -458,7 +473,7 @@ function LitterPoster({
  *   visibleLitterAnimals={visibleLitterAnimals}
  *   litterAnimalsCount={litterAnimals.length}
  *   litterGridRows={litterGridRows}
- *   litterNameTextClass={litterNameTextClass}
+ *   litterNameFontSize={litterNameFontSize}
  *   animal={animal}
  *   animalDataToShow={animalDataToShow}
  *   nameSize={nameSize}
@@ -479,7 +494,7 @@ export default function SharePreview({
   isLitterShareActive,
   visibleLitterAnimals,
   litterGridRows,
-  litterNameTextClass,
+  litterNameFontSize,
   litterSubtitle,
   animal,
   animalDataToShow,
@@ -519,9 +534,11 @@ export default function SharePreview({
           selectedColorScheme={selectedColorScheme}
           visibleLitterAnimals={visibleLitterAnimals}
           litterGridRows={litterGridRows}
-          litterNameTextClass={litterNameTextClass}
+          litterNameFontSize={litterNameFontSize}
           litterSubtitle={litterSubtitle}
           animal={animal}
+          selectedTitle={selectedTitle}
+          titleSize={titleSize}
           selectedContacts={selectedContacts}
           contacts={contacts}
         />
