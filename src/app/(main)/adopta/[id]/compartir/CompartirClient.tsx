@@ -12,7 +12,11 @@ import AnimalDataControls from './components/AnimalDataControls';
 import ColorSchemeControls from './components/ColorSchemeControls';
 import FormatControls from './components/FormatControls';
 import TitleControls from './components/TitleControls';
-import SharePreview from './components/SharePreview';
+import SharePreview, { type PosterImageAdjustment } from './components/SharePreview';
+import ImageAdjustmentPanel from './components/ImageAdjustmentPanel';
+import AdjustmentModal from './components/AdjustmentModal';
+import PillControls from './components/PillControls';
+import { getPillOffsetLimits, type PillAlignment } from './components/poster/pillLayout';
 import { getButtonClass } from '@/lib/uiStyles';
 // import { CheckIcon } from '@/components/Icons';
 
@@ -190,11 +194,36 @@ function CompartirContain({
   const animal = initialAnimal;
 
   const [nameSize, setNameSize] = useState(60);
-  const [titleSize, setTitleSize] = useState(18);
+  const [titleSize, setTitleSize] = useState(20);
   const [itemsSize, setItemsSize] = useState(16);
+  const [pillOffsetX, setPillOffsetX] = useState(0);
+  const [pillOffsetY, setPillOffsetY] = useState(0);
+  const [pillAlignment, setPillAlignment] = useState<PillAlignment>('left');
+
+  const [isImageAdjustOpen, setIsImageAdjustOpen] = useState(false);
+  const [isPillAdjustOpen, setIsPillAdjustOpen] = useState(false);
+  const [backgroundImageIndex, setBackgroundImageIndex] = useState(0);
+  const [backgroundScale, setBackgroundScale] = useState(1);
+  const [backgroundPositionX, setBackgroundPositionX] = useState(0);
+  const [backgroundPositionY, setBackgroundPositionY] = useState(0);
+  const [backgroundPositionRange, setBackgroundPositionRange] = useState({ x: 0, y: 0 });
+
+  const backgroundImageAdjustment: PosterImageAdjustment = {
+    imageIndex: backgroundImageIndex,
+    scale: backgroundScale,
+    positionX: backgroundPositionX,
+    positionY: backgroundPositionY,
+    onImageIndexChange: setBackgroundImageIndex,
+    onScaleChange: setBackgroundScale,
+    onPositionXChange: setBackgroundPositionX,
+    onPositionYChange: setBackgroundPositionY,
+    onPositionRangeChange: setBackgroundPositionRange,
+  };
 
   const [selectedColorScheme, setSelectedColorScheme] = useState<ColorScheme>(colorSchemes[0]);
   const [selectedFormat, setSelectedFormat] = useState<FormatPreset>(formatPresets[0]);
+
+  const pillOffsetLimits = getPillOffsetLimits(selectedFormat.width, selectedFormat.height);
   const [selectedTitle, setSelectedTitle] = useState(titles[0]);
   const [infoText, setInfoText] = useState('');
 
@@ -413,7 +442,7 @@ function CompartirContain({
           </aside>
 
           <main className="flex w-full flex-col items-center gap-8 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-8 lg:col-span-2 lg:p-16">
-            <section className="flex flex-col gap-3 items-center sticky top-2">
+            <section className="sticky top-24 flex flex-col items-center gap-3">
               <div className="h-96 w-80 animate-pulse overflow-hidden rounded-2xl bg-ink/10" />
               <div className="skeleton text-transparent px-4 py-2 rounded-2xl">cargando...</div>
             </section>
@@ -486,13 +515,12 @@ function CompartirContain({
             someCompatibility={someCompatibility}
             animalDataToShow={animalDataToShow}
             nameSize={nameSize}
-            itemsSize={itemsSize}
             infoText={infoText}
             onAnimalDataToShowChange={handleAnimalDataToShow}
             onNameSizeChange={setNameSize}
-            onItemsSizeChange={setItemsSize}
             onInfoTextChange={setInfoText}
           />
+
           {/* <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
             <div className="space-y-3">
               <h3 className="leading-none font-semibold text-2xl">Contactos a mostrar</h3>
@@ -549,7 +577,7 @@ function CompartirContain({
         </aside>
 
         <main className="flex w-full flex-col items-center gap-8 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-8 lg:col-span-2 lg:p-16">
-          <section className="flex flex-col gap-3 items-center sticky top-2 ">
+          <section className="sticky top-24 flex flex-col items-center gap-3">
             {/* Área que se captura */}
             <SharePreview
               areaRef={areaRef}
@@ -565,6 +593,13 @@ function CompartirContain({
               litterSubtitle={litterSubtitle}
               animal={animal}
               animalDataToShow={animalDataToShow}
+              imageAdjustment={backgroundImageAdjustment}
+              pillOffsetX={pillOffsetX}
+              pillOffsetY={pillOffsetY}
+              onPillOffsetXChange={setPillOffsetX}
+              onPillOffsetYChange={setPillOffsetY}
+              pillOffsetLimits={pillOffsetLimits}
+              pillAlignment={pillAlignment}
               nameSize={nameSize}
               itemsSize={itemsSize}
               infoText={infoText}
@@ -574,20 +609,96 @@ function CompartirContain({
               contacts={contacts}
             />
 
-            {/* Botón descarga */}
-            <button
-              onClick={capturar}
-              disabled={isCapturing}
-              className={getButtonClass(
-                'primary',
-                'min-h-11 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60'
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                onClick={capturar}
+                disabled={isCapturing}
+                className={getButtonClass(
+                  'primary',
+                  'min-h-11 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60'
+                )}
+              >
+                {isCapturing ? 'Generando...' : 'Descargar'}
+              </button>
+
+              {!isLitterShareActive && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsImageAdjustOpen((isOpen) => !isOpen);
+                      setIsPillAdjustOpen(false);
+                    }}
+                    className={getButtonClass('secondary', 'min-h-11 px-5 py-2.5 text-sm')}
+                    aria-expanded={isImageAdjustOpen}
+                  >
+                    Ajustar imagen
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPillAdjustOpen((isOpen) => !isOpen);
+                      setIsImageAdjustOpen(false);
+                    }}
+                    className={getButtonClass('secondary', 'min-h-11 px-5 py-2.5 text-sm')}
+                    aria-expanded={isPillAdjustOpen}
+                  >
+                    Píldoras
+                  </button>
+                </>
               )}
-            >
-              {isCapturing ? 'Generando...' : 'Descargar'}
-            </button>
+            </div>
+
+            {!isLitterShareActive && (
+              <>
+                <AdjustmentModal
+                  isOpen={isImageAdjustOpen}
+                  title="Ajustar imagen"
+                  onClose={() => setIsImageAdjustOpen(false)}
+                >
+                  <ImageAdjustmentPanel
+                    scale={backgroundScale}
+                    positionX={backgroundPositionX}
+                    positionY={backgroundPositionY}
+                    positionRange={backgroundPositionRange}
+                    imageCount={currentImages.length}
+                    imageIndex={backgroundImageIndex}
+                    onScaleChange={setBackgroundScale}
+                    onPositionXChange={setBackgroundPositionX}
+                    onPositionYChange={setBackgroundPositionY}
+                    onImageIndexChange={setBackgroundImageIndex}
+                  />
+                </AdjustmentModal>
+
+                <AdjustmentModal
+                  isOpen={isPillAdjustOpen}
+                  title="Píldoras"
+                  onClose={() => setIsPillAdjustOpen(false)}
+                >
+                  <PillControls
+                    itemsSize={itemsSize}
+                    offsetX={pillOffsetX}
+                    offsetY={pillOffsetY}
+                    offsetLimits={pillOffsetLimits}
+                    alignment={pillAlignment}
+                    onItemsSizeChange={setItemsSize}
+                    onOffsetXChange={setPillOffsetX}
+                    onOffsetYChange={setPillOffsetY}
+                    onAlignmentChange={setPillAlignment}
+                    onReset={() => {
+                      setItemsSize(16);
+                      setPillOffsetX(0);
+                      setPillOffsetY(0);
+                      setPillAlignment('left');
+                    }}
+                  />
+                </AdjustmentModal>
+              </>
+            )}
 
             <p className="max-w-[280px] text-center text-[11px] font-semibold leading-snug text-ink/50">
-              Pasá el mouse sobre la placa para ajustar el zoom y la posición de la foto.
+              Ajustá el fondo y las píldoras desde los botones de arriba.
             </p>
           </section>
         </main>

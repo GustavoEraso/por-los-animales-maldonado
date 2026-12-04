@@ -9,7 +9,12 @@ import {
 import { yearsOrMonthsElapsed } from '@/lib/dateUtils';
 import type { Animal } from '@/types';
 
-import type { PosterPillSpec } from './posterStyles';
+import {
+  getPosterPillBorder,
+  getReadablePosterText,
+  type PosterColorScheme,
+  type PosterPillSpec,
+} from './posterStyles';
 
 const LIFE_STAGE_LABELS: Record<Animal['lifeStage'], string> = {
   cachorro: 'Cachorro',
@@ -87,9 +92,25 @@ function getCompatibilityLabel(animal: Animal): string | null {
 export function buildIndividualPills(
   animal: Animal,
   animalDataToShow: Record<string, boolean>,
-  infoText: string
+  infoText: string,
+  colorScheme: PosterColorScheme
 ): PosterPillSpec[] {
   const pills: PosterPillSpec[] = [];
+  const primaryPill = {
+    backgroundColor: colorScheme.primary,
+    textColor: getReadablePosterText(colorScheme.primary, colorScheme.primaryText),
+    borderColor: getPosterPillBorder(colorScheme.primary),
+  };
+  const secondaryPill = {
+    backgroundColor: colorScheme.secondary,
+    textColor: getReadablePosterText(colorScheme.secondary, colorScheme.secondaryText),
+    borderColor: getPosterPillBorder(colorScheme.secondary),
+  };
+  const accentPill = {
+    backgroundColor: colorScheme.accent,
+    textColor: getReadablePosterText(colorScheme.accent),
+    borderColor: getPosterPillBorder(colorScheme.accent),
+  };
 
   const ageLabel =
     animalDataToShow.aproxBirthDate && animal.aproxBirthDate > 0
@@ -103,7 +124,8 @@ export function buildIndividualPills(
       id: 'age',
       label: ageAndStage,
       tone: 'sun',
-      icon: <CalendarIcon size={16} color="currentColor" title="Edad" />,
+      icon: (size: number) => <CalendarIcon size={size} color="currentColor" title="Edad" />,
+      ...primaryPill,
     });
   }
 
@@ -114,7 +136,8 @@ export function buildIndividualPills(
       id: 'compatibility',
       label: compatibilityLabel,
       tone: 'paper',
-      icon: <HeartIcon size={16} color="currentColor" title="Compatibilidad" />,
+      icon: (size: number) => <HeartIcon size={size} color="currentColor" title="Compatibilidad" />,
+      ...secondaryPill,
     });
   }
 
@@ -124,21 +147,26 @@ export function buildIndividualPills(
         id: 'sterilization',
         label: 'Castración obligatoria',
         tone: 'signal',
-        icon: <XCircleIcon size={16} color="currentColor" title="Castración" />,
+        icon: (size: number) => <XCircleIcon size={size} color="currentColor" title="Castración" />,
+        ...accentPill,
       });
     } else if (animal.isSterilized === 'si') {
       pills.push({
         id: 'sterilization',
         label: 'Esterilizado',
         tone: 'green',
-        icon: <CheckIcon size={16} color="currentColor" title="Esterilizado" />,
+        icon: (size: number) => <CheckIcon size={size} color="currentColor" title="Esterilizado" />,
+        ...secondaryPill,
       });
     } else {
       pills.push({
         id: 'sterilization',
         label: 'Castración a confirmar',
         tone: 'sun',
-        icon: <SterilizationIcon size={16} color="currentColor" title="Castración" />,
+        icon: (size: number) => (
+          <SterilizationIcon size={size} color="currentColor" title="Castración" />
+        ),
+        ...primaryPill,
       });
     }
   }
@@ -148,9 +176,10 @@ export function buildIndividualPills(
 
     pills.push({
       id: 'availability',
-      label: isAvailable ? 'Disponible para adoptar' : 'En recuperación',
+      label: isAvailable ? 'Buscando hogar' : 'En recuperación',
       tone: isAvailable ? 'green' : 'paper',
-      icon: <CheckIcon size={16} color="currentColor" title="Disponibilidad" />,
+      icon: (size: number) => <CheckIcon size={size} color="currentColor" title="Disponibilidad" />,
+      ...(isAvailable ? secondaryPill : {}),
     });
   }
 
@@ -166,7 +195,7 @@ export function buildIndividualPills(
       id: 'gender-size',
       label: genderSizeLabel,
       tone: 'paper',
-      icon: <PetsIcon size={16} color="currentColor" title="Datos" />,
+      icon: (size: number) => <PetsIcon size={size} color="currentColor" title="Datos" />,
     });
   }
 
@@ -177,7 +206,7 @@ export function buildIndividualPills(
       id: 'info',
       label: trimmedInfo,
       tone: 'paper',
-      icon: <HeartIcon size={16} color="currentColor" title="Información" />,
+      icon: (size: number) => <HeartIcon size={size} color="currentColor" title="Información" />,
     });
   }
 

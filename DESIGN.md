@@ -1054,10 +1054,21 @@ Rules:
 `src/app/(main)/adopta/[id]/compartir/components/SharePreview.tsx`
 
 - The individual poster uses a full-bleed animal photo with a dark gradient overlay.
-- The animal name is display type with a layered `text-shadow` outline. Do not use
-  `StickerText` here: html2canvas-pro captures text-shadow more reliably than
-  pseudo-elements and `-webkit-text-stroke`.
-- The title sits in an inline SVG bone banner.
+- The animal name and title use `PosterStickerText`: a canvas renders the text with a
+  dark inner stroke and a paper-light outer stroke. Canvas keeps the preview and the
+  html2canvas capture pixel-identical because the download copies the bitmap, and it
+  gives exact control over letter spacing without text shadows.
+- The canvas draws with the Baloo 2 web font after `document.fonts.load`, and it
+  preserves the original text case instead of forcing uppercase.
+- Do not use the CSS `StickerText` component in the poster: its pseudo-elements and grid
+  are not captured correctly by html2canvas.
+- Do not stack multiple text nodes for the outline (`-webkit-text-stroke` layers):
+  html2canvas misaligns them in the download. Do not render the name or title with SVG
+  `<text>`: the browser does not embed the web font reliably, so the download falls back
+  to a different typeface.
+- The title is plain display text below the name with the same layered outline; there is
+  no background shape. A small positive letter-spacing keeps the outline of adjacent
+  letters from merging.
 - Information pills are built only from real animal data:
   - Age and life stage.
   - Compatibility.
@@ -1065,10 +1076,28 @@ Rules:
   - Availability.
   - Gender and size.
   - Optional free-text note.
+- Pill backgrounds follow the selected scheme (primary, secondary and accent). Text and
+  border colors are recalculated for contrast, falling back to ink or paper-light when the
+  scheme pair does not reach 4.5:1.
+- The poster title uses the scheme primary fill, the scheme accent inner outline and a
+  paper-light outer border, all drawn as canvas strokes.
 - “Primera vacuna” and “Seguimiento” are not hardcoded on individual posters.
 - The default scheme is `Clásico PLAM` (`sun`, `green-dark`, `ink`).
-- Poster image controls stay hidden until hover on devices with a pointer, and are always
-  visible on touch devices. They are ignored by html2canvas.
+- The pill block is adjusted from a floating `AdjustmentModal` opened with “Píldoras”:
+  text size (5–26px) plus X/Y position. Pill text is generated from animal data and is not
+  editable. Padding, gap, icon size and border scale with the pill size.
+- The pill block can also be dragged directly on the poster. Drag and sliders share the
+  same offsets, clamped to ±70px horizontally and ±120px vertically.
+- The background image is adjusted from a floating `AdjustmentModal` opened with “Ajustar
+  imagen”: zoom, previous/next image, and X/Y position sliders. There is no “arrastrar”
+  hint.
+- Both panels are draggable by their “Arrastrar” handle, like the litter image popup.
+- While a slider is held or the panel is being dragged, the panel fades to 16% opacity so the
+  poster behind it stays visible. It returns to full opacity on release.
+- They live outside the captured poster, so their controls never appear in the exported
+  image. They close with the X or Escape.
+- The footer is transparent: logo, phones and URL each have their own sticker box, and
+  the QR renders directly with its own light modules instead of a wrapper card.
 - Capture uses `scale: 3`; the 3:4 poster exports at roughly 972 × 1296.
 
 ### 7.19 Litter poster
@@ -1480,8 +1509,9 @@ Admin-specific checklist:
 | `src/components/Loader/index.tsx`           | Green loading screen with drifting bones    |
 | `src/app/(main)/adopta/[id]/compartir`      | Share poster builder and image controls     |
 | `.../components/SharePreview.tsx`           | Individual and litter poster composition    |
-| `.../components/poster/*`                   | Poster name, bone banner, pills and footer  |
+| `.../components/poster/*`                   | Poster name, title, pills and footer        |
 | `.../components/LitterGridSection.tsx`      | Litter card grid and image adjust popup     |
+| `.../components/ImageAdjustmentPanel.tsx`   | Floating zoom and position panel            |
 | `src/components/Modal/index.tsx`            | Sticker modal                               |
 | `src/components/ConfirmDialog.tsx`          | Destructive confirmation dialog             |
 | `src/components/Pagination.tsx`             | Sticker pagination                          |
@@ -1519,8 +1549,11 @@ Admin-specific checklist:
   `StickerSwitch`.
 - Reworked the loader with a forest-green background and CSS bone drift that starts
   mid-flight, so bones are visible even on short loads.
-- Redesigned the individual adoption poster with a full-bleed photo, sticker name, bone
-  banner and data-driven pills.
+- Redesigned the individual adoption poster with a full-bleed photo, sticker name, plain
+  title and data-driven pills.
+- Added floating adjustment modals for the background image and the pill block.
+- Added pill size and position controls without exposing pill text editing, plus direct
+  drag on the poster.
 - Redesigned the litter poster with the yellow polka-dot layout, sticker cards, fixed policy
   line and phone CTA.
 - Added public/admin rules, forbidden classes and admin recipes to this document.

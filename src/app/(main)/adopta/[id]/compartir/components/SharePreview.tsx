@@ -1,4 +1,4 @@
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import NextImage from 'next/image';
 
 import AdjustableImage from '@/elements/AdjustableImage';
@@ -7,15 +7,13 @@ import type { Animal, WpContactType } from '@/types';
 import { HeartIcon, PetsIcon } from '@/components/Icons';
 
 import LitterGridSection from './LitterGridSection';
-import PosterBoneBanner from './poster/PosterBoneBanner';
+import PosterTitle from './poster/PosterTitle';
 import PosterFooter from './poster/PosterFooter';
 import PosterPill from './poster/PosterPill';
+import PosterStickerText from './poster/PosterStickerText';
+import { clampPillOffset, type PillAlignment, type PillOffsetLimits } from './poster/pillLayout';
 import { buildIndividualPills, getPosterPillLimit, getShortAgeLabel } from './poster/posterData';
-import {
-  getFittedNameSize,
-  getPosterHeadlineShadow,
-  getPosterNameShadow,
-} from './poster/posterStyles';
+import { getFittedNameSize, getPosterHeadlineShadow } from './poster/posterStyles';
 
 interface ColorSchemeProps {
   primary: `#${string}`;
@@ -29,6 +27,18 @@ interface FormatPresetProps {
   key: 'story' | 'square' | 'post';
   width: number;
   height: number;
+}
+
+export interface PosterImageAdjustment {
+  imageIndex: number;
+  scale: number;
+  positionX: number;
+  positionY: number;
+  onImageIndexChange: (index: number) => void;
+  onScaleChange: (scale: number) => void;
+  onPositionXChange: (value: number) => void;
+  onPositionYChange: (value: number) => void;
+  onPositionRangeChange: (range: { x: number; y: number }) => void;
 }
 
 interface SharePreviewProps {
@@ -45,6 +55,13 @@ interface SharePreviewProps {
   litterSubtitle: string;
   animal: Animal;
   animalDataToShow: Record<string, boolean>;
+  imageAdjustment: PosterImageAdjustment;
+  pillOffsetX: number;
+  pillOffsetY: number;
+  onPillOffsetXChange: (value: number) => void;
+  onPillOffsetYChange: (value: number) => void;
+  pillOffsetLimits: PillOffsetLimits;
+  pillAlignment: PillAlignment;
   nameSize: number;
   itemsSize: number;
   infoText: string;
@@ -61,6 +78,13 @@ interface IndividualPosterProps {
   titleSize: number;
   animal: Animal;
   animalDataToShow: Record<string, boolean>;
+  imageAdjustment: PosterImageAdjustment;
+  pillOffsetX: number;
+  pillOffsetY: number;
+  onPillOffsetXChange: (value: number) => void;
+  onPillOffsetYChange: (value: number) => void;
+  pillOffsetLimits: PillOffsetLimits;
+  pillAlignment: PillAlignment;
   nameSize: number;
   itemsSize: number;
   infoText: string;
@@ -91,9 +115,17 @@ function getPosterName(animal: Animal): string {
   return animal.name?.trim() || 'Sin nombre';
 }
 
+interface PillDragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  originX: number;
+  originY: number;
+}
+
 /**
- * Individual adoption poster with a full-bleed photo, sticker name, bone banner
- * and data pills.
+ * Individual adoption poster with a full-bleed photo, sticker name, title and
+ * data pills.
  */
 function IndividualPoster({
   selectedFormat,
@@ -102,6 +134,13 @@ function IndividualPoster({
   titleSize,
   animal,
   animalDataToShow,
+  imageAdjustment,
+  pillOffsetX,
+  pillOffsetY,
+  onPillOffsetXChange,
+  onPillOffsetYChange,
+  pillOffsetLimits,
+  pillAlignment,
   nameSize,
   itemsSize,
   infoText,
@@ -111,19 +150,79 @@ function IndividualPoster({
 }: IndividualPosterProps): React.ReactElement {
   const displayName = getPosterName(animal);
   const fittedNameSize = getFittedNameSize(displayName, nameSize);
-  const nameShadow = getPosterNameShadow('#241f19', '#fffdf7');
-  const pills = buildIndividualPills(animal, animalDataToShow, infoText).slice(
+  const [pillDrag, setPillDrag] = useState<PillDragState | null>(null);
+
+  useEffect(() => {
+    if (!pillDrag) return;
+
+    const handlePointerMove = (event: PointerEvent): void => {
+      if (event.pointerId !== pillDrag.pointerId) return;
+
+      onPillOffsetXChange(
+        clampPillOffset(pillDrag.originX + event.clientX - pillDrag.startX, pillOffsetLimits.x)
+      );
+      onPillOffsetYChange(
+        clampPillOffset(pillDrag.originY + event.clientY - pillDrag.startY, pillOffsetLimits.y)
+      );
+    };
+
+    const handlePointerUp = (event: PointerEvent): void => {
+      if (event.pointerId === pillDrag.pointerId) setPillDrag(null);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [onPillOffsetXChange, onPillOffsetYChange, pillDrag, pillOffsetLimits.x, pillOffsetLimits.y]);
+
+  const pillAlignmentClass =
+    pillAlignment === 'right'
+      ? 'ml-auto items-end'
+      : pillAlignment === 'center'
+        ? 'mx-auto items-center'
+        : 'mr-auto items-start';
+
+  const handlePillPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    setPillDrag({
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: pillOffsetX,
+      originY: pillOffsetY,
+    });
+  };
+  const pills = buildIndividualPills(animal, animalDataToShow, infoText, selectedColorScheme).slice(
     0,
     getPosterPillLimit(selectedFormat.key)
   );
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-ink">
+    <div
+      style={{ width: selectedFormat.width, height: selectedFormat.height }}
+      className="relative overflow-hidden bg-ink"
+    >
       <div className="poster-image-area absolute inset-0 z-0">
         <AdjustableImage
           imageUrls={currentImages}
           width="100%"
           height="100%"
+          currentImageIndex={imageAdjustment.imageIndex}
+          onCurrentImageIndexChange={imageAdjustment.onImageIndexChange}
+          scale={imageAdjustment.scale}
+          onScaleChange={imageAdjustment.onScaleChange}
+          positionX={imageAdjustment.positionX}
+          onPositionXChange={imageAdjustment.onPositionXChange}
+          positionY={imageAdjustment.positionY}
+          onPositionYChange={imageAdjustment.onPositionYChange}
+          onPositionRangeChange={imageAdjustment.onPositionRangeChange}
+          showControls={false}
           className="h-full w-full"
         />
       </div>
@@ -131,7 +230,7 @@ function IndividualPoster({
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-ink/75 via-ink/10 to-ink/80" />
       <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-ink/70 via-ink/15 to-transparent" />
 
-      <div className="pointer-events-none relative z-20 flex h-full flex-col p-4">
+      <div className="pointer-events-none relative z-20 flex h-full flex-col p-4 pb-16">
         <header className="relative flex flex-col items-center gap-1.5 pt-1">
           <span
             className="absolute -left-1 top-0 flex -rotate-12 flex-col gap-1"
@@ -148,31 +247,51 @@ function IndividualPoster({
           </span>
 
           {animalDataToShow.name && (
-            <h2
-              style={{
-                color: selectedColorScheme.primary,
-                fontSize: fittedNameSize,
-                textShadow: nameShadow,
-              }}
-              className="w-full -rotate-2 break-words text-center font-display font-extrabold uppercase leading-[0.8] tracking-tight"
-            >
-              {displayName}
-            </h2>
+            <PosterStickerText
+              text={displayName}
+              fillColor={selectedColorScheme.primary}
+              outlineColor="#241f19"
+              outerColor="#fffdf7"
+              outlineWidth={6}
+              outerWidth={12}
+              fontSize={fittedNameSize}
+              letterSpacing={0.1}
+              className="-rotate-2"
+            />
           )}
 
-          <PosterBoneBanner
+          <PosterTitle
             text={selectedTitle}
             fontSize={titleSize}
-            fill={selectedColorScheme.secondary}
-            textColor={selectedColorScheme.secondaryText}
+            textColor={selectedColorScheme.primary}
+            outlineColor={selectedColorScheme.accent}
           />
         </header>
 
         <div className="flex flex-1 flex-col justify-center py-2">
           {pills.length > 0 && (
-            <div className="flex max-w-[82%] flex-col items-start gap-1.5">
+            <div
+              onPointerDown={handlePillPointerDown}
+              style={{
+                left: pillOffsetX,
+                top: pillOffsetY,
+                gap: Math.max(2, Math.round(itemsSize * 0.35)),
+              }}
+              className={`pointer-events-auto relative flex max-w-[82%] touch-none select-none flex-col ${pillAlignmentClass} ${
+                pillDrag ? 'cursor-grabbing' : 'cursor-grab'
+              }`}
+              title="Arrastrá para mover las píldoras"
+            >
               {pills.map((pill) => (
-                <PosterPill key={pill.id} tone={pill.tone} icon={pill.icon} fontSize={itemsSize}>
+                <PosterPill
+                  key={pill.id}
+                  tone={pill.tone}
+                  icon={pill.icon}
+                  fontSize={itemsSize}
+                  backgroundColor={pill.backgroundColor}
+                  textColor={pill.textColor}
+                  borderColor={pill.borderColor}
+                >
                   {pill.label}
                 </PosterPill>
               ))}
@@ -180,11 +299,13 @@ function IndividualPoster({
           )}
         </div>
 
-        <PosterFooter
-          animalId={animal.id}
-          contacts={contacts}
-          selectedContacts={selectedContacts}
-        />
+        <div className="absolute inset-x-4 bottom-4 z-30">
+          <PosterFooter
+            animalId={animal.id}
+            contacts={contacts}
+            selectedContacts={selectedContacts}
+          />
+        </div>
       </div>
     </div>
   );
@@ -362,6 +483,13 @@ export default function SharePreview({
   litterSubtitle,
   animal,
   animalDataToShow,
+  imageAdjustment,
+  pillOffsetX,
+  pillOffsetY,
+  onPillOffsetXChange,
+  onPillOffsetYChange,
+  pillOffsetLimits,
+  pillAlignment,
   nameSize,
   itemsSize,
   infoText,
@@ -405,6 +533,13 @@ export default function SharePreview({
           titleSize={titleSize}
           animal={animal}
           animalDataToShow={animalDataToShow}
+          imageAdjustment={imageAdjustment}
+          pillOffsetX={pillOffsetX}
+          pillOffsetY={pillOffsetY}
+          onPillOffsetXChange={onPillOffsetXChange}
+          onPillOffsetYChange={onPillOffsetYChange}
+          pillOffsetLimits={pillOffsetLimits}
+          pillAlignment={pillAlignment}
           nameSize={nameSize}
           itemsSize={itemsSize}
           infoText={infoText}

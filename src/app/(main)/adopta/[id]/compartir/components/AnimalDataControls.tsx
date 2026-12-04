@@ -6,11 +6,9 @@ interface AnimalDataControlsProps {
   someCompatibility: boolean;
   animalDataToShow: Record<string, boolean>;
   nameSize: number;
-  itemsSize: number;
   infoText: string;
   onAnimalDataToShowChange: (e: ChangeEvent<HTMLInputElement>) => void;
   onNameSizeChange: (value: number) => void;
-  onItemsSizeChange: (value: number) => void;
   onInfoTextChange: (value: string) => void;
 }
 
@@ -37,11 +35,9 @@ const FIELD_CARD =
  *   someCompatibility={someCompatibility}
  *   animalDataToShow={animalDataToShow}
  *   nameSize={nameSize}
- *   itemsSize={itemsSize}
  *   infoText={infoText}
  *   onAnimalDataToShowChange={handleAnimalDataToShow}
  *   onNameSizeChange={setNameSize}
- *   onItemsSizeChange={setItemsSize}
  *   onInfoTextChange={setInfoText}
  * />
  */
@@ -50,11 +46,9 @@ export default function AnimalDataControls({
   someCompatibility,
   animalDataToShow,
   nameSize,
-  itemsSize,
   infoText,
   onAnimalDataToShowChange,
   onNameSizeChange,
-  onItemsSizeChange,
   onInfoTextChange,
 }: AnimalDataControlsProps) {
   return (
@@ -131,27 +125,6 @@ export default function AnimalDataControls({
               disabled={isLitterShareActive}
             />
           </label>
-        </div>
-
-        <div className="rounded-2xl border-2 border-ink/10 p-3">
-          <label htmlFor="itemsSize" className="font-bold text-ink">
-            Tamaño de los datos
-          </label>
-          <div className="mt-1 flex items-center gap-3">
-            <input
-              type="range"
-              id="itemsSize"
-              min="12"
-              max="22"
-              value={itemsSize}
-              onChange={(e) => onItemsSizeChange(Number(e.target.value))}
-              className="w-full accent-green-forest"
-              disabled={isLitterShareActive}
-            />
-            <span className="min-w-10 text-right text-xs font-extrabold text-ink/60">
-              {itemsSize}px
-            </span>
-          </div>
         </div>
       </div>
     </section>

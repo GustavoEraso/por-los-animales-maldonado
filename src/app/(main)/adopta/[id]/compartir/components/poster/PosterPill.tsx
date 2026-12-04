@@ -4,12 +4,18 @@ import { POSTER_PILL_TONES, type PosterPillTone } from './posterStyles';
 interface PosterPillProps {
   /** Pill color treatment. */
   tone: PosterPillTone;
-  /** Leading icon. */
-  icon: ReactNode;
+  /** Leading icon renderer, receives the fitted pixel size. */
+  icon: (size: number) => ReactNode;
   /** Pill text. */
   children: ReactNode;
   /** Text size in pixels. */
   fontSize: number;
+  /** Optional scheme background color. */
+  backgroundColor?: string;
+  /** Optional scheme text color. */
+  textColor?: string;
+  /** Optional scheme border color. */
+  borderColor?: string;
 }
 
 /**
@@ -28,18 +34,40 @@ export default function PosterPill({
   icon,
   children,
   fontSize,
+  backgroundColor,
+  textColor,
+  borderColor,
 }: PosterPillProps): React.ReactElement {
   const toneClasses = POSTER_PILL_TONES[tone];
+  const hasCustomColors = Boolean(backgroundColor && textColor);
+  const borderWidth = Math.max(1, Math.round(fontSize * 0.12));
+  const shadowSize = Math.max(1, Math.round(fontSize * 0.18));
+  const iconSize = Math.max(5, Math.round(fontSize));
 
   return (
     <div
-      style={{ fontSize }}
-      className={`inline-flex max-w-full items-center gap-2 rounded-full border-2 px-3 py-1.5 font-extrabold leading-tight shadow-[0_3px_0_rgb(36_31_25_/_0.16)] ${toneClasses.container}`}
+      style={{
+        fontSize,
+        gap: '0.28em',
+        padding: '0.18em 0.55em',
+        borderWidth,
+        boxShadow: `0 ${shadowSize}px 0 rgb(36 31 25 / 0.16)`,
+        ...(backgroundColor ? { backgroundColor } : {}),
+        ...(textColor ? { color: textColor } : {}),
+        ...(borderColor ? { borderColor } : {}),
+      }}
+      className={`inline-flex max-w-full items-center rounded-full border-solid font-extrabold leading-none ${
+        hasCustomColors ? '' : toneClasses.container
+      }`}
     >
-      <span className={`flex shrink-0 items-center justify-center ${toneClasses.icon}`}>
-        {icon}
+      <span
+        className={`flex shrink-0 items-center justify-center ${
+          hasCustomColors ? '' : toneClasses.icon
+        }`}
+      >
+        {icon(iconSize)}
       </span>
-      <span className="min-w-0 break-words text-left">{children}</span>
+      <span className="min-w-0 break-words text-left leading-tight">{children}</span>
     </div>
   );
 }

@@ -1,5 +1,14 @@
 import type { ReactNode } from 'react';
 
+/** Color scheme values available to the poster. */
+export interface PosterColorScheme {
+  primary: string;
+  secondary: string;
+  accent: string;
+  primaryText: string;
+  secondaryText: string;
+}
+
 /** Visual tones available for poster information pills. */
 export type PosterPillTone = 'paper' | 'sun' | 'signal' | 'green';
 
@@ -35,23 +44,6 @@ const OUTLINE_DIRECTIONS = [
 ] as const;
 
 /**
- * Builds a layered text shadow that mimics a sticker outline.
- *
- * html2canvas-pro captures text-shadow more reliably than -webkit-text-stroke,
- * so the poster uses this stack instead of the public StickerText component.
- *
- * @param outline - Inner outline color
- * @param outer - Outer outline color
- * @returns A CSS text-shadow value
- */
-export function getPosterNameShadow(outline: string, outer: string): string {
-  const inner = OUTLINE_DIRECTIONS.map(([x, y]) => `${x * 3}px ${y * 3}px 0 ${outline}`);
-  const external = OUTLINE_DIRECTIONS.map(([x, y]) => `${x * 6}px ${y * 6}px 0 ${outer}`);
-
-  return [...inner, ...external, `0 8px 0 ${outline}`, '0 12px 16px rgb(0 0 0 / 0.35)'].join(', ');
-}
-
-/**
  * Builds a lighter outline for the litter headline.
  *
  * @param outline - Outline color
@@ -83,5 +75,93 @@ export interface PosterPillSpec {
   id: string;
   label: string;
   tone: PosterPillTone;
-  icon: ReactNode;
+  icon: (size: number) => ReactNode;
+  backgroundColor?: string;
+  textColor?: string;
+  borderColor?: string;
+}
+
+const INK = '#241f19';
+const PAPER_LIGHT = '#fffdf7';
+
+/**
+ * Parses a hex color into its RGB channels.
+ *
+ * @param hex - Hex color such as `#241f19`
+ * @returns RGB channels normalized to 0–1
+ */
+function parseHexColor(hex: string): [number, number, number] {
+  const normalized = hex.replace('#', '');
+  const value =
+    normalized.length === 3
+      ? normalized
+          .split('')
+          .map((channel) => `${channel}${channel}`)
+          .join('')
+      : normalized;
+
+  return [0, 2, 4].map((offset) => {
+    const channel = Number.parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+}
+
+/**
+ * Returns the relative luminance of a color.
+ *
+ * @param hex - Hex color
+ * @returns Relative luminance from 0 to 1
+ */
+function getLuminance(hex: string): number {
+  const [red, green, blue] = parseHexColor(hex);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}
+
+/**
+ * Returns the contrast ratio between two colors.
+ *
+ * @param first - First color
+ * @param second - Second color
+ * @returns Contrast ratio
+ */
+function getContrastRatio(first: string, second: string): number {
+  const firstLuminance = getLuminance(first);
+  const secondLuminance = getLuminance(second);
+  const lighter = Math.max(firstLuminance, secondLuminance);
+  const darker = Math.min(firstLuminance, secondLuminance);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/**
+ * Picks a readable text color for a poster pill.
+ *
+ * It respects the scheme's preferred text color when it meets a 4.5:1 contrast
+ * ratio, otherwise falls back to ink or paper-light.
+ *
+ * @param backgroundColor - Pill background
+ * @param preferredTextColor - Scheme text color
+ * @returns A readable text color
+ */
+export function getReadablePosterText(
+  backgroundColor: string,
+  preferredTextColor?: string
+): string {
+  if (preferredTextColor && getContrastRatio(backgroundColor, preferredTextColor) >= 4.5) {
+    return preferredTextColor;
+  }
+
+  return getContrastRatio(backgroundColor, INK) >= getContrastRatio(backgroundColor, PAPER_LIGHT)
+    ? INK
+    : PAPER_LIGHT;
+}
+
+/**
+ * Picks a visible border for a poster pill.
+ *
+ * @param backgroundColor - Pill background
+ * @returns Ink for light pills, paper-light for dark pills
+ */
+export function getPosterPillBorder(backgroundColor: string): string {
+  return getLuminance(backgroundColor) > 0.45 ? 'rgb(36 31 25 / 0.16)' : PAPER_LIGHT;
 }
