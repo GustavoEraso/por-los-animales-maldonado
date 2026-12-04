@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Loader from '@/components/Loader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import ReturnButton from '@/components/ReturnButton';
@@ -23,6 +23,8 @@ import ApplicantProfileButton from '@/components/ApplicantProfileButton';
 import ContactConflictBanner from '@/components/ContactConflictBanner';
 import { useRetryEvaluation } from '@/hooks/useRetryEvaluation';
 import { useEnsureApplicantProfile } from '@/hooks/useEnsureApplicantProfile';
+import { useEvaluationAutoRefresh } from '@/hooks/useEvaluationAutoRefresh';
+import { hasStaleEvaluation } from '@/lib/evaluation/state';
 import { downloadFormPdf } from '@/lib/generateFormPdf';
 import { logger } from '@/lib/logger';
 
@@ -120,6 +122,13 @@ export default function FormularioDetailContent({
       );
     },
   });
+
+  const handleFormUpdate = useCallback((updatedForm: GoogleFormEntry): void => {
+    setForm((previous) => (previous && previous.id === updatedForm.id ? updatedForm : previous));
+  }, []);
+
+  // Keep the evaluation result in sync while a background evaluation runs.
+  useEvaluationAutoRefresh({ form, onUpdate: handleFormUpdate });
 
   /**
    * Manually evaluates a form that was skipped because the applicant is on the
@@ -320,6 +329,7 @@ export default function FormularioDetailContent({
   }
 
   const evaluation = form.evaluation;
+  const isEvaluationRunning = form.evaluationState === 'running' && !hasStaleEvaluation(form);
   const status = resolvedStatus(form);
   const rawAnswers = form.rawData ? Object.entries(form.rawData).filter(([, v]) => v?.trim()) : [];
 
@@ -494,7 +504,7 @@ export default function FormularioDetailContent({
               </p>
             </div>
           </div>
-        ) : form.evaluationState === 'running' ? (
+        ) : isEvaluationRunning && !evaluation ? (
           <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex items-start gap-3">
             <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
               ⏳
@@ -506,13 +516,17 @@ export default function FormularioDetailContent({
               </p>
             </div>
           </div>
-        ) : !evaluation && form.evaluationState !== 'completed' ? (
+        ) : !evaluation ? (
           <EvaluationMissingCard
             formId={form.id}
             formName={form.fullName}
             rawFormData={form as unknown as Record<string, unknown>}
             onEvaluationComplete={(newEval) => {
-              setForm((prev) => (prev ? { ...prev, evaluation: newEval } : prev));
+              setForm((previous) =>
+                previous
+                  ? { ...previous, evaluation: newEval, evaluationState: 'completed' }
+                  : previous
+              );
             }}
           />
         ) : (

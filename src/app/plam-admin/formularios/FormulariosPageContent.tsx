@@ -21,6 +21,8 @@ import ContactConflictBanner from '@/components/ContactConflictBanner';
 import PostulanteDetailContent from '@/app/plam-admin/postulantes/[id]/PostulanteDetailContent';
 import { useRetryEvaluation } from '@/hooks/useRetryEvaluation';
 import { useEnsureApplicantProfile } from '@/hooks/useEnsureApplicantProfile';
+import { useEvaluationAutoRefresh } from '@/hooks/useEvaluationAutoRefresh';
+import { hasStaleEvaluation } from '@/lib/evaluation/state';
 import { downloadFormPdf } from '@/lib/generateFormPdf';
 import { getFormFieldDefinitions, resolveFormVersion } from '@/lib/googleForms/formPresentation';
 import {
@@ -707,6 +709,11 @@ const DetailPanel = memo(function DetailPanel({
     },
   });
 
+  // Keep the evaluation result in sync while a background evaluation runs.
+  useEvaluationAutoRefresh({ form, onUpdate: onFormUpdate });
+
+  const isEvaluationRunning = form.evaluationState === 'running' && !hasStaleEvaluation(form);
+
   // Reset the embedded applicant view when the user switches forms in the list.
   useEffect(() => {
     setShowApplicant(false);
@@ -956,7 +963,7 @@ const DetailPanel = memo(function DetailPanel({
                 </p>
               </div>
             </div>
-          ) : form.evaluationState === 'running' ? (
+          ) : isEvaluationRunning && !evaluation ? (
             <div className="border-2 border-sun bg-sun/15 rounded-sticker p-4 flex items-start gap-3">
               <span className="text-xl shrink-0 mt-0.5" aria-hidden="true">
                 ⏳
@@ -968,13 +975,13 @@ const DetailPanel = memo(function DetailPanel({
                 </p>
               </div>
             </div>
-          ) : !evaluation && form.evaluationState !== 'completed' ? (
+          ) : !evaluation ? (
             <EvaluationMissingCard
               formId={form.id}
               formName={form.fullName}
               rawFormData={form as unknown as Record<string, unknown>}
               onEvaluationComplete={(newEval) => {
-                onFormUpdate({ ...form, evaluation: newEval });
+                onFormUpdate({ ...form, evaluation: newEval, evaluationState: 'completed' });
               }}
             />
           ) : (

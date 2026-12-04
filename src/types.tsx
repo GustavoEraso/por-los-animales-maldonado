@@ -424,6 +424,11 @@ export interface GoogleFormEntry {
     | 'failed'
     | 'skipped_blacklist'
     | 'skipped_error';
+  /**
+   * When the current AI evaluation run started. Used by the admin UI to
+   * detect evaluations that were interrupted while `running`.
+   */
+  evaluationStartedAt?: string;
 }
 
 /**
