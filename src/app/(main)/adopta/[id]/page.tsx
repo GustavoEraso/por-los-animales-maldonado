@@ -13,6 +13,7 @@ import { Suspense, ViewTransition } from 'react';
 
 import { buildFormUrl } from '@/lib/buildFormUrl';
 import SmartLink from '@/lib/SmartLink';
+import { formatTotalCost, normalizeTotalCost } from '@/lib/animalTotalCost';
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -51,10 +52,18 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
     waitingSince,
     compatibility,
     isSterilized,
+    totalCost,
     litterId,
     motherId,
     fatherId,
   } = animal;
+
+  const normalizedTotalCost = normalizeTotalCost(totalCost);
+  const formattedTotalCost =
+    normalizedTotalCost !== null && normalizedTotalCost > 0
+      ? formatTotalCost(normalizedTotalCost)
+      : null;
+
   const img =
     images.length > 0
       ? images
@@ -183,6 +192,19 @@ async function AnimalDetails({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </div>
       </section>
+      {formattedTotalCost && (
+        <section className="w-full max-w-7xl px-9">
+          <div className="rounded-sticker border-4 border-sun bg-sun/25 p-4 shadow-sticker-sm">
+            <p className="font-display text-xl uppercase leading-tight text-ink">
+              Llevamos invertidos {formattedTotalCost} en su recuperación
+            </p>
+            <p className="mt-1 text-sm font-medium leading-relaxed text-ink/70">
+              Adoptarlo no tiene costo. Ese monto refleja todo lo que ya invertimos en rescatarlo,
+              atenderlo y cuidarlo.
+            </p>
+          </div>
+        </section>
+      )}
       <section className=" flex flex-col md:flex-row items-center justify-center gap-3 px-9 py-2 w-full max-w-7xl">
         <SmartLink
           variant="primary"

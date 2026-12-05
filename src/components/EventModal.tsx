@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import {
+  Animal,
   AnimalTransactionType,
   PrivateInfoType,
   AnimalActionModalProps,
@@ -324,7 +325,9 @@ export default function EventModal({
     setIsOpen(false);
 
     const notePrefix = `[${eventLabels[eventData.eventType]}] - `;
-    const costValue = eventData.cost.trim() ? parseFloat(eventData.cost) : undefined;
+    const parsedCost = eventData.cost.trim() ? parseFloat(eventData.cost) : undefined;
+    const costValue =
+      parsedCost !== undefined && Number.isFinite(parsedCost) ? parsedCost : undefined;
     const isDeceasedEvent = eventData.eventType === 'deceased';
     const isVaccination = eventData.eventType === 'vaccination';
     const isSterilization = eventData.eventType === 'sterilization';
@@ -354,8 +357,25 @@ export default function EventModal({
         : null;
 
     const shouldAddNote = eventData.note.trim() !== '';
-    const currentTotalCost = privateInfo.totalCost || 0;
+    const currentTotalCost = privateInfo.totalCost ?? animal.totalCost ?? 0;
     const newTotalCost = costValue ? currentTotalCost + costValue : currentTotalCost;
+    const shouldSyncTotalCost = Boolean(costValue);
+
+    // Public animal mirror plus any other animal fields changed by this event.
+    const animalPatch: Partial<Animal> = {};
+    if (shouldSyncTotalCost) {
+      animalPatch.totalCost = newTotalCost;
+    }
+    if (isDeceasedEvent) {
+      animalPatch.status = 'fallecido';
+      animalPatch.isAvailable = false;
+      animalPatch.isVisible = false;
+    }
+    if (isSterilization) {
+      animalPatch.isSterilized = 'si';
+    }
+    const shouldUpdateAnimal = Object.keys(animalPatch).length > 0;
+
     const now = createTimestamp();
 
     const updatedPrivateInfo: PrivateInfoType = {
@@ -392,14 +412,9 @@ export default function EventModal({
       }),
     };
 
-    const updatedAnimal = {
+    const updatedAnimal: Animal = {
       ...animal,
-      ...(isDeceasedEvent && {
-        status: 'fallecido' as const,
-        isAvailable: false,
-        isVisible: false,
-      }),
-      ...(isSterilization && { isSterilized: 'si' as const }),
+      ...animalPatch,
     };
 
     const newTransactionData: AnimalTransactionType = {
@@ -454,7 +469,7 @@ export default function EventModal({
     // Optimistic UI
     setPrivateInfo(updatedPrivateInfo);
     setAllAnimalTransactions((prev) => [newTransactionData, ...prev]);
-    if (isDeceasedEvent || isSterilization) {
+    if (shouldUpdateAnimal) {
       setAnimal(updatedAnimal);
     }
 
@@ -481,15 +496,7 @@ export default function EventModal({
         postTransactionData({
           data: newTransactionData,
         }),
-        ...(isDeceasedEvent || isSterilization
-          ? [
-              postFirestoreData({
-                data: updatedAnimal,
-                currentCollection: 'animals',
-                id: animal.id,
-              }),
-            ]
-          : []),
+        ...(shouldUpdateAnimal ? [updateDoc(doc(db, 'animals', animal.id), animalPatch)] : []),
       ];
 
       // If nextFollowUpDate was set, also update it directly via updateDoc
@@ -513,7 +520,7 @@ export default function EventModal({
         },
       });
 
-      if (isDeceasedEvent || isSterilization) {
+      if (shouldUpdateAnimal) {
         await revalidateAnimalCache(animal.id);
       }
 
@@ -533,7 +540,7 @@ export default function EventModal({
       });
       setPrivateInfo(privateInfo);
       setAllAnimalTransactions((prev) => prev.filter((t) => t.date !== newTransactionData.date));
-      if (isDeceasedEvent || isSterilization) {
+      if (shouldUpdateAnimal) {
         setAnimal(animal);
       }
     }

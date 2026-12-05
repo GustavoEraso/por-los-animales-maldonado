@@ -36,6 +36,12 @@ export interface Animal {
   size: 'pequeño' | 'mediano' | 'grande' | 'no_se_sabe';
   compatibility: CompatibilityType;
   isSterilized: YesNoUnknown;
+  /**
+   * Public mirror of `PrivateInfoType.totalCost`.
+   * The private collection remains the source of truth; this field is kept in
+   * sync so the public animal page can display the accumulated rescue cost.
+   */
+  totalCost?: number;
   isAvalible?: boolean; // Note: Typo is intentional to match existing code
   isAvailable?: boolean;
   isVisible: boolean;
@@ -78,6 +84,11 @@ export interface PrivateInfoType {
   contactName?: string;
   address?: string;
   contacts?: ContactType[];
+  /**
+   * Source of truth for the accumulated rescue cost.
+   * Mirrored into `Animal.totalCost` for the public animal page when costs are
+   * registered from the admin.
+   */
   totalCost?: number;
   adoptionFormId?: string;
   adoptionFormName?: string;
