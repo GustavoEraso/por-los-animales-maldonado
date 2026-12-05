@@ -36,6 +36,20 @@ export const viewport: Viewport = {
 };
 
 /**
+ * Captures the Chromium install prompt before React hydrates.
+ *
+ * The install action lives inside the auth-gated sidebar, which mounts after
+ * Firebase restores the session. Registering the listener there would miss the
+ * event, so the event is stored globally and read when the button mounts.
+ */
+const INSTALL_PROMPT_CAPTURE_SCRIPT = `
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    window.__plamDeferredInstallPrompt = event;
+  });
+`;
+
+/**
  * Admin route layout.
  *
  * Keeps the client shell inside a Suspense boundary so route-reading hooks such
@@ -47,9 +61,12 @@ export const viewport: Viewport = {
  */
 export default function AdminLayout({ children }: { children: React.ReactNode }): ReactElement {
   return (
-    <Suspense fallback={<Loader />}>
-      <DashboardLayout>{children}</DashboardLayout>
-      <ServiceWorkerRegister />
-    </Suspense>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_CAPTURE_SCRIPT }} />
+      <Suspense fallback={<Loader />}>
+        <DashboardLayout>{children}</DashboardLayout>
+        <ServiceWorkerRegister />
+      </Suspense>
+    </>
   );
 }

@@ -2,13 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import { Modal } from '@/components/Modal';
-import { PlusIcon, ShareIcon } from '@/components/Icons';
+import { PlusIcon } from '@/components/Icons';
 import { logger } from '@/lib/logger';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
   readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
   prompt: () => Promise<void>;
+}
+
+declare global {
+  interface Window {
+    /** Install prompt captured before the React tree hydrates. */
+    __plamDeferredInstallPrompt?: BeforeInstallPromptEvent;
+  }
 }
 
 interface InstallPwaButtonProps {
@@ -24,6 +31,15 @@ const BUTTON_CLASSES =
  */
 const isBeforeInstallPromptEvent = (event: Event): event is BeforeInstallPromptEvent => {
   return 'prompt' in event && 'userChoice' in event;
+};
+
+/**
+ * Returns the install prompt captured by the early inline script, if any.
+ */
+const getCapturedInstallPrompt = (): BeforeInstallPromptEvent | null => {
+  const capturedPrompt = window.__plamDeferredInstallPrompt;
+  if (!capturedPrompt) return null;
+  return isBeforeInstallPromptEvent(capturedPrompt) ? capturedPrompt : null;
 };
 
 /**
@@ -46,9 +62,10 @@ const isIosDevice = (): boolean => {
 /**
  * Renders the "Instalar app" action inside the admin sidebar.
  *
- * On Chromium it triggers the native install prompt. On iOS it opens a short
- * modal with the Share → Add to Home Screen instructions. It renders nothing
- * when the app is already installed or the browser cannot install it.
+ * On Chromium it triggers the native install prompt when it was captured. On
+ * iOS, or when the browser did not expose a prompt, it opens a short modal with
+ * the manual install steps. It renders nothing when the app is already
+ * installed.
  *
  * @example
  * <InstallPwaButton compact={!isSidebarOpen} />
@@ -63,14 +80,17 @@ export default function InstallPwaButton({
   useEffect(() => {
     setIsInstalled(isRunningStandalone());
     setIsIos(isIosDevice());
+    setDeferredPrompt(getCapturedInstallPrompt());
 
     const handleBeforeInstallPrompt = (event: Event): void => {
       if (!isBeforeInstallPromptEvent(event)) return;
       event.preventDefault();
+      window.__plamDeferredInstallPrompt = event;
       setDeferredPrompt(event);
     };
 
     const handleAppInstalled = (): void => {
+      window.__plamDeferredInstallPrompt = undefined;
       setDeferredPrompt(null);
       setIsInstalled(true);
     };
@@ -88,6 +108,12 @@ export default function InstallPwaButton({
 
   const buttonClasses = `${BUTTON_CLASSES} ${compact ? 'justify-center px-2' : ''}`;
   const label = <span className={compact ? 'sr-only' : ''}>Instalar app</span>;
+  const buttonContent = (
+    <>
+      <PlusIcon size={20} title="Instalar app" className="h-5 w-5 shrink-0" />
+      {label}
+    </>
+  );
 
   const handleInstall = async (): Promise<void> => {
     if (!deferredPrompt) return;
@@ -107,6 +133,9 @@ export default function InstallPwaButton({
         data: error,
       });
     } finally {
+      if (window.__plamDeferredInstallPrompt === deferredPrompt) {
+        window.__plamDeferredInstallPrompt = undefined;
+      }
       setDeferredPrompt(null);
     }
   };
@@ -119,38 +148,50 @@ export default function InstallPwaButton({
         className={buttonClasses}
         title="Instalar PLAM Admin"
       >
-        <PlusIcon size={20} title="Instalar app" className="h-5 w-5 shrink-0" />
-        {label}
+        {buttonContent}
       </button>
     );
   }
 
-  if (isIos) {
-    return (
-      <Modal
-        buttonText={
-          <>
-            <ShareIcon size={20} title="Compartir" className="h-5 w-5 shrink-0" />
-            {label}
-          </>
-        }
-        buttonStyles={buttonClasses}
-      >
-        <div className="flex flex-col gap-3">
-          <h2 className="font-display text-xl font-extrabold text-ink">Instalar PLAM Admin</h2>
-          <p className="text-sm text-ink/70">
-            En iPhone o iPad podés agregar la app a la pantalla de inicio desde Safari:
-          </p>
-          <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-ink/80">
-            <li>Abrí esta página en Safari.</li>
-            <li>Tocá el botón Compartir.</li>
-            <li>Elegí “Añadir a pantalla de inicio”.</li>
-            <li>Tocá “Añadir”.</li>
-          </ol>
-        </div>
-      </Modal>
-    );
-  }
+  return (
+    <Modal buttonText={buttonContent} buttonStyles={buttonClasses}>
+      <div className="flex flex-col gap-3">
+        <h2 className="font-display text-xl font-extrabold text-ink">Instalar PLAM Admin</h2>
 
-  return null;
+        {isIos ? (
+          <>
+            <p className="text-sm text-ink/70">
+              En iPhone o iPad podés agregar la app a la pantalla de inicio desde el menú Compartir
+              del navegador (Safari o Chrome):
+            </p>
+            <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-ink/80">
+              <li>Abrí esta página en el navegador.</li>
+              <li>Tocá el botón Compartir.</li>
+              <li>Elegí “Añadir a pantalla de inicio”.</li>
+              <li>Tocá “Añadir”.</li>
+            </ol>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-ink/70">
+              Podés instalar el panel como una app desde el navegador:
+            </p>
+            <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-ink/80">
+              <li>Abrí el menú del navegador (⋮ o ···).</li>
+              <li>Elegí “Instalar app” o “Agregar a pantalla de inicio”.</li>
+              <li>Confirmá la instalación.</li>
+            </ol>
+            <p className="text-sm text-ink/70">
+              En Chrome de escritorio también podés usar el ícono de instalar de la barra de
+              direcciones.
+            </p>
+            <p className="text-sm text-ink/70">
+              Si no ves la opción, tu navegador puede no permitir instalar apps web. Probá con
+              Chrome, Edge o Safari.
+            </p>
+          </>
+        )}
+      </div>
+    </Modal>
+  );
 }
