@@ -1077,19 +1077,16 @@ export default function SeguimientosPageContent(): React.ReactElement {
                     const rowStyle = getFollowupRowStyle(followup, now);
                     const sterilization = getSterilizationDisplay(followup.isSterilized);
                     const vaccination = getVaccinationDisplay(followup.vaccinations);
-                    const stickyAccent =
-                      isPastDue || isDueSoon
-                        ? 'bg-signal/10 border-l-4 border-l-signal'
-                        : 'bg-paper-light';
+                    const stickyAccent = isPastDue || isDueSoon ? 'border-l-4 border-l-signal' : '';
 
                     return (
                       <tr
                         key={followup.animalId}
-                        className={`group [&>td]:border-b-2 [&>td]:border-ink/5 hover:bg-paper transition-colors ${isClosed ? 'opacity-60' : ''} ${rowStyle}`}
+                        className={`group [&>td]:border-b-2 [&>td]:border-ink/5 hover:bg-paper transition-colors ${isClosed ? '[&>td:not(:first-child)]:opacity-60' : ''} ${rowStyle}`}
                       >
                         {/* Mascota */}
                         <td
-                          className={`px-4 py-3 sticky left-0 z-10 border-r-2 border-ink/10 group-hover:bg-paper ${stickyAccent}`}
+                          className={`px-4 py-3 sticky left-0 z-10 bg-paper-light border-r-2 border-ink/10 group-hover:bg-paper ${stickyAccent}`}
                         >
                           <Link
                             href={`/plam-admin/animales/${followup.animalId}`}
