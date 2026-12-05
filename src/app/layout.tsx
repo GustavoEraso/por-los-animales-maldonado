@@ -4,8 +4,6 @@ import './globals.css';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 import { AuthProvider } from '@/contexts/AuthContext';
 import UnauthorizedAlert from '@/components/UnauthorizedAlert';
 
@@ -40,9 +38,7 @@ export default function RootLayout({
       <body className={`${nunito.variable} ${baloo.variable} ${caveat.variable} antialiased`}>
         <AuthProvider>
           <UnauthorizedAlert />
-          <Header />
           {children}
-          <Footer />
           <ToastContainer position="bottom-right" theme="light" />
         </AuthProvider>
       </body>

@@ -368,18 +368,22 @@ Always use responsive grid classes instead of fixed widths.
 
 ### 5.5 Admin layout
 
-The admin shell is built in `src/app/plam-admin/layout.tsx`.
+The admin shell is built in `src/app/plam-admin/DashboardLayout.tsx`. The route
+`layout.tsx` wraps that client shell in a `Suspense` boundary so `usePathname` can
+suspend while Cache Components prerenders dynamic route segments. The panel owns its
+own chrome: the public header and footer rendered by the `(main)` layout are not
+mounted inside the panel.
 
-| Element         | Behavior                                                                                                   |
-| --------------- | ---------------------------------------------------------------------------------------------------------- |
-| Global header   | Public sticky header stays at the top (80px, `z-[60]`)                                                     |
-| Desktop sidebar | Sticky below the header, `top-20`, `h-[calc(100vh-6.5rem)]`, green sticker panel with `rounded-sticker-lg` |
-| Sidebar toggle  | Collapses between `w-64` and `w-20`; labels hide but icons remain                                          |
-| Mobile top bar  | Sticky at `top-20`, logo + menu button                                                                     |
-| Mobile drawer   | Fixed overlay `z-[70]`, full height, green panel, closes on navigation                                     |
-| Main content    | `min-w-0 flex-1`; pages own their `admin-page` padding                                                     |
-| Active nav item | `bg-sun text-ink shadow-sticker-sm` with `aria-current="page"`                                             |
-| Idle nav item   | `text-paper-light/80` with hover `bg-paper-light/10`                                                       |
+| Element         | Behavior                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| Desktop sidebar | Sticky at `top-3`, `h-[calc(100vh-1.5rem)]`, green sticker panel with `rounded-sticker-lg` |
+| Sidebar toggle  | Collapses between `w-64` and `w-20`; labels hide but icons remain                          |
+| Sidebar footer  | Revalidate (admins), "Ver sitio" and "Cerrar sesión" actions                               |
+| Mobile top bar  | Sticky at `top-0`, logo + menu button                                                      |
+| Mobile drawer   | Fixed overlay `z-[70]`, full height, green panel, closes on navigation                     |
+| Main content    | `min-w-0 flex-1`; pages own their `admin-page` padding                                     |
+| Active nav item | `bg-sun text-ink shadow-sticker-sm` with `aria-current="page"`                             |
+| Idle nav item   | `text-paper-light/80` with hover `bg-paper-light/10`                                       |
 
 Admin page shell:
 
@@ -402,6 +406,7 @@ Admin page shell:
 
 Rules:
 
+- Never mount the public header or footer inside the admin panel.
 - Never add another sidebar or top bar inside an admin page.
 - Page-level scroll belongs to the document, not to an inner `h-screen` wrapper.
 - Use `max-w-7xl` for dashboards and list pages, `max-w-4xl` for detail pages and
@@ -416,7 +421,7 @@ Rules:
 | Page content           | auto            | Cards, tables, forms       |
 | Sticky admin top bar   | `z-40`          | Mobile bar                 |
 | Floating action button | `z-40`          | `FloatButton`              |
-| Global header          | `z-[60]`        | Root layout header         |
+| Global header          | `z-[60]`        | Public `(main)` header     |
 | Mobile admin drawer    | `z-[70]`        | Full-screen navigation     |
 | Modal                  | `999`           | `Modal` CSS module         |
 | Toast                  | Library default | `react-toastify` container |
