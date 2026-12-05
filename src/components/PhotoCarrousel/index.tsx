@@ -140,18 +140,41 @@ export default function PhotoCarrousel({
     };
   }, [handleImg]);
 
+  // Close the fullscreen viewer with Escape and prevent background scrolling.
+  useEffect(() => {
+    if (!carrouselFullSize) return;
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        setCarrouselFullSize(false);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [carrouselFullSize]);
+
   return (
     <div
       ref={carrouselRef}
-      className={`${carrouselFullSize ? 'fixed z-50 top-0 bottom-0 left-0 right-0 bg-paper flex felx-col items-center justify-center' : 'w-full h-full aspect-[3/4] relative'}  `}
+      className={`${carrouselFullSize ? 'fixed z-[80] top-0 bottom-0 left-0 right-0 bg-paper flex flex-col items-center justify-center' : 'w-full h-full aspect-[3/4] relative'}`}
     >
       {/* Close button */}
       {carrouselFullSize && (
         <button
+          type="button"
           onClick={() => setCarrouselFullSize(false)}
-          className=" absolute top-2 right-2 z-50 bg-paper-light/60 rounded-full text-ink"
+          aria-label="Cerrar imagen ampliada"
+          title="Cerrar"
+          className="absolute top-3 right-3 z-50 rounded-full bg-paper-light/90 p-1 shadow-sticker-sm transition-colors hover:bg-paper-light"
         >
-          <XCircleIcon size={48} color="black" title="Cerrar" />
+          <XCircleIcon size={48} color="black" />
         </button>
       )}
       {/* Carousel wrapper */}
