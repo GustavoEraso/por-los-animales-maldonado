@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { type ComponentType, useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import {
+  ArrowUpRightIcon,
   CalendarIcon,
   CheckIcon,
   ChevronLeftIcon,
@@ -242,6 +243,22 @@ function AdminSidebarContent({
         )}
       </Link>
 
+      <Link
+        href="/"
+        prefetch={false}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={onNavigate}
+        title={compact ? 'Ver sitio público' : undefined}
+        aria-label="Abrir el sitio público en una nueva pestaña"
+        className={`mb-3 flex min-h-11 items-center gap-3 rounded-2xl border-2 border-sun/50 bg-sun/15 px-3 py-2.5 text-sm font-extrabold text-sun transition-all duration-200 hover:bg-sun/25 ${
+          compact ? 'justify-center px-2' : ''
+        }`}
+      >
+        <ArrowUpRightIcon size={20} className="h-5 w-5 shrink-0" />
+        {!compact && <span className="truncate">Ver sitio público</span>}
+      </Link>
+
       <nav aria-label="Navegación del panel" className="flex flex-col gap-1">
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => {
@@ -307,18 +324,6 @@ function AdminSidebarContent({
         </RoleGuard>
 
         <InstallPwaButton compact={compact} />
-
-        <Link
-          href="/"
-          prefetch={false}
-          onClick={onNavigate}
-          className={`flex min-h-11 items-center gap-3 rounded-2xl border-2 border-paper-light/15 bg-paper-light/5 px-3 py-2.5 text-sm font-extrabold text-paper-light/80 transition-all duration-200 hover:bg-paper-light/10 hover:text-paper-light ${
-            compact ? 'justify-center px-2' : ''
-          }`}
-        >
-          <HomeIcon size={20} title="Ver sitio" className="h-5 w-5 shrink-0" />
-          {!compact && <span>Ver sitio</span>}
-        </Link>
 
         <button
           type="button"
