@@ -80,9 +80,6 @@ export default function RevealSection({
     if (!root.current) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    // Normalize mobile scroll behavior once
-    ScrollTrigger.normalizeScroll(true);
-
     let split: SplitTextInstance | null = null;
 
     // Media queries container

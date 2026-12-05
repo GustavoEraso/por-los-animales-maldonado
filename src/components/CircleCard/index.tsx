@@ -70,7 +70,6 @@ export default function CircleCard({
     const el = root.current;
     if (!el) return;
 
-    ScrollTrigger.normalizeScroll(true);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     /* 1️⃣ Create a matchMedia container */
