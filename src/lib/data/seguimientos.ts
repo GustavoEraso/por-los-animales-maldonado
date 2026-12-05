@@ -1,4 +1,4 @@
-import { PrivateInfoType } from '@/types';
+import type { PrivateInfoType } from '@/types';
 
 /**
  * Normalizes legacy single-string or array values into a clean string[].
