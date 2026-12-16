@@ -43,7 +43,7 @@ export default function ApplicantProfileButton({
 }: ApplicantProfileButtonProps) {
   if (isProcessing) {
     return (
-      <span className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-300 rounded-lg animate-pulse">
+      <span className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink bg-sun/15 border-2 border-sun rounded-2xl animate-pulse">
         <Spinner />
         Generando ficha de postulante...
       </span>
@@ -62,7 +62,7 @@ export default function ApplicantProfileButton({
       return (
         <Link
           href={`/plam-admin/postulantes/${applicantId}`}
-          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border text-green-forest bg-green-50 border-green-300 hover:bg-green-100 transition-colors"
+          className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-2xl border-2 text-green-forest bg-green-forest/10 border-green-forest/30 hover:bg-green-forest/15 transition-colors"
         >
           {content}
         </Link>
@@ -74,7 +74,7 @@ export default function ApplicantProfileButton({
         type="button"
         onClick={onView}
         title="Ver la ficha del postulante en este panel"
-        className="shrink-0 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-50 border border-green-300 rounded-lg hover:bg-green-100 transition-colors flex items-center gap-1.5"
+        className="shrink-0 px-3 py-1.5 text-xs font-medium text-green-forest bg-green-forest/10 border-2 border-green-forest/30 rounded-2xl hover:bg-green-forest/15 transition-colors flex items-center gap-1.5"
       >
         {content}
       </button>
@@ -84,7 +84,7 @@ export default function ApplicantProfileButton({
   if (hasBeenProcessed) {
     return (
       <span
-        className="shrink-0 px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg"
+        className="shrink-0 px-3 py-1.5 text-xs font-medium text-ink/80 bg-sun/15 border-2 border-sun rounded-2xl"
         title="No se pudo asociar una ficha automáticamente; revisar el formulario"
       >
         Sin ficha · revisar

@@ -64,18 +64,18 @@ export default function PrivateInfoFields({
   }, []);
 
   return (
-    <section className="flex flex-col gap-4 bg-gray-100 p-2 rounded-lg">
+    <section className="flex flex-col gap-4 bg-paper p-2 rounded-2xl">
       <h3 className="font-semibold text-center">Datos privados del Animal</h3>
       <label className="flex flex-col font-bold gap-1">
         Responsable:
         {usersLoading ? (
-          <p className="text-xs text-gray-400 py-1 font-normal">Cargando...</p>
+          <p className="text-xs text-ink/50 py-1 font-normal">Cargando...</p>
         ) : (
           <div className="relative">
             <button
               type="button"
               onClick={() => setUsersOpen(!usersOpen)}
-              className="w-full p-2 border-2 border-green-dark bg-white rounded-lg text-left flex items-center justify-between font-normal"
+              className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-left flex items-center justify-between font-normal"
             >
               <span>
                 {privateInfo.caseManager?.length
@@ -83,10 +83,10 @@ export default function PrivateInfoFields({
                     privateInfo.caseManager![0])
                   : 'Seleccionar responsable'}
               </span>
-              <span className="text-xs text-gray-400 ml-2">{usersOpen ? '▲' : '▼'}</span>
+              <span className="text-xs text-ink/50 ml-2">{usersOpen ? '▲' : '▼'}</span>
             </button>
             {usersOpen && (
-              <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-white rounded-lg shadow-lg max-h-48 overflow-y-auto">
+              <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-48 overflow-y-auto">
                 {users
                   .filter((u) => u.role !== 'user')
                   .map((user) => (
@@ -98,14 +98,14 @@ export default function PrivateInfoFields({
                         setShowOtherCaseManager(false);
                         setUsersOpen(false);
                       }}
-                      className={`w-full text-left px-3 py-2 transition-colors border ${
+                      className={`w-full text-left px-3 py-2 transition-colors border-2 ${
                         privateInfo.caseManager?.includes(user.id)
-                          ? 'bg-green-100 border-green-300'
-                          : 'border-transparent hover:bg-green-50'
+                          ? 'bg-green-forest/15 border-green-forest/30'
+                          : 'border-transparent hover:bg-green-forest/10'
                       }`}
                     >
-                      <span className="block text-sm font-medium text-gray-900">{user.name}</span>
-                      <span className="block text-xs text-gray-500">{user.id}</span>
+                      <span className="block text-sm font-medium text-ink">{user.name}</span>
+                      <span className="block text-xs text-ink/60">{user.id}</span>
                     </button>
                   ))}
                 <button
@@ -115,14 +115,14 @@ export default function PrivateInfoFields({
                     setShowOtherCaseManager(true);
                     setUsersOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-2 transition-colors border ${
+                  className={`w-full text-left px-3 py-2 transition-colors border-2 ${
                     showOtherCaseManager
-                      ? 'bg-green-100 border-green-300'
-                      : 'border-transparent hover:bg-green-50'
+                      ? 'bg-green-forest/15 border-green-forest/30'
+                      : 'border-transparent hover:bg-green-forest/10'
                   }`}
                 >
-                  <span className="block text-sm font-medium text-gray-900">Otro</span>
-                  <span className="block text-xs text-gray-500">Escribir nombre manualmente</span>
+                  <span className="block text-sm font-medium text-ink">Otro</span>
+                  <span className="block text-xs text-ink/60">Escribir nombre manualmente</span>
                 </button>
               </div>
             )}
@@ -131,7 +131,7 @@ export default function PrivateInfoFields({
         {showOtherCaseManager && (
           <>
             <input
-              className="outline-2 bg-white outline-gray-200 rounded p-2 font-normal mt-1"
+              className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 font-normal mt-1"
               type="text"
               placeholder="Nombre del responsable"
               value={privateInfo.caseManager?.[0] || ''}
@@ -143,7 +143,7 @@ export default function PrivateInfoFields({
               }
               required
             />
-            <p className="text-xs text-amber-700 mt-1 font-normal">
+            <p className="text-xs text-ink/80 mt-1 font-normal">
               Conviene seleccionar de la lista.
             </p>
           </>
@@ -153,12 +153,12 @@ export default function PrivateInfoFields({
       <label className="flex flex-col font-bold gap-1">
         Nombre del contacto (transitorio/adoptante):
         {formErrors.contactName && (
-          <div className="bg-red-500 text-white text-sm rounded px-2">
+          <div className="bg-signal text-paper-light text-sm rounded-2xl px-2">
             {FIELD_ERROR_MESSAGES.contactName}
           </div>
         )}
         <input
-          className="outline-2  bg-white outline-gray-200 rounded p-2"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2"
           type="text"
           name="contactName"
           value={privateInfo.contactName ?? ''}
@@ -169,7 +169,7 @@ export default function PrivateInfoFields({
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-bold">Contactos:</h2>
         {formErrors.contacts && (
-          <div className="bg-red-500 text-white text-sm rounded px-2">
+          <div className="bg-signal text-paper-light text-sm rounded-2xl px-2">
             {FIELD_ERROR_MESSAGES.contacts}
           </div>
         )}
@@ -178,7 +178,7 @@ export default function PrivateInfoFields({
           {contacts.map((contact, index) => (
             <div key={index} className="flex gap-2 items-center">
               <select
-                className="outline-2 bg-white outline-gray-200 rounded p-2"
+                className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
                 value={contact.type}
                 onChange={(e) => {
                   const newContacts = [...contacts];
@@ -191,7 +191,7 @@ export default function PrivateInfoFields({
                 <option value="other">Otro</option>
               </select>
               <input
-                className="outline-2 bg-white outline-gray-200 rounded p-2 flex-1"
+                className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 flex-1"
                 type="text"
                 value={contact.value}
                 onChange={(e) => {
@@ -202,7 +202,7 @@ export default function PrivateInfoFields({
                 placeholder="Valor del contacto"
               />
               <button
-                className="bg-red-500 text-white px-3 py-2 rounded hover:bg-red-600"
+                className="bg-signal text-paper-light px-3 py-2 rounded-2xl hover:bg-signal/90"
                 onClick={(e) => {
                   e.preventDefault();
                   setContacts((prev) => prev.filter((_, i) => i !== index));
@@ -215,7 +215,7 @@ export default function PrivateInfoFields({
         </div>
 
         <button
-          className="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 w-fit"
+          className="bg-green-forest text-paper-light px-4 py-2 rounded-2xl hover:bg-green-dark w-fit"
           onClick={(e) => {
             e.preventDefault();
             setContacts((prev) => [...prev, { type: 'celular', value: '' }]);
@@ -231,7 +231,7 @@ export default function PrivateInfoFields({
           (Esta es la fecha en la que se tomo el caso){' '}
         </p>
         <input
-          className="outline-2  bg-white outline-gray-200 rounded p-2"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2"
           type="date"
           name="since"
           defaultValue={formatMillisForInputDate(createTimestamp())}
@@ -251,14 +251,14 @@ export default function PrivateInfoFields({
             {privateInfo.vaccinations.map((vaccine, index) => (
               <li
                 key={index}
-                className="flex gap-1 p-1 rounded justify-between items-center bg-amber-50"
+                className="flex gap-1 p-1 rounded-2xl justify-between items-center bg-sun/15"
               >
                 <span>
                   {new Date(vaccine.date).toLocaleDateString('es-UY', { timeZone: 'UTC' })} -{' '}
                   {vaccine.vaccine}
                 </span>
                 <button
-                  className="bg-red-500 text-white px-2 rounded"
+                  className="bg-signal text-paper-light px-2 rounded-2xl"
                   onClick={(e) => {
                     e.preventDefault();
                     const updatedVaccinations =
@@ -275,7 +275,7 @@ export default function PrivateInfoFields({
             ))}
           </ul>
         ) : (
-          <p className="text-gray-500">No se han registrado vacunas.</p>
+          <p className="text-ink/60">No se han registrado vacunas.</p>
         )}
       </label>
 
@@ -283,7 +283,7 @@ export default function PrivateInfoFields({
         <span className="font-bold">Agregar Vacuna:</span>
         <div className="flex flex-col gap-2">
           <input
-            className="outline-2  bg-white outline-gray-200 rounded p-2 w-full"
+            className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 w-full"
             type="text"
             name="vaccineName"
             placeholder="Ej: Antirrabica"
@@ -291,14 +291,14 @@ export default function PrivateInfoFields({
           />
           <div className="flex gap-2 sm:flex-row flex-col">
             <input
-              className="outline-2  bg-white outline-gray-200 rounded p-2"
+              className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2"
               type="date"
               name="vaccineDate"
               id="vaccineDate"
               defaultValue={formatMillisForInputDate(createTimestamp())}
             />
             <button
-              className="bg-green-500 w-full text-white px-4 py-2 rounded"
+              className="bg-green-forest w-full text-paper-light px-4 py-2 rounded-2xl"
               onClick={(e) => {
                 e.preventDefault();
                 const vaccineInput = document.getElementById('vaccineName') as HTMLInputElement;
@@ -328,7 +328,7 @@ export default function PrivateInfoFields({
       <label className="flex flex-col font-bold">
         <span className="font-bold">Patologias del animal:</span>
         <textarea
-          className="outline-2  bg-white outline-gray-200 rounded p-2 field-sizing-content"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
           name="medicalConditions"
           onChange={handlePrivateInfoChange}
           placeholder='Ejemplo: "Diabetes, Epilepsia, si toma medicacion etc"'
@@ -339,7 +339,7 @@ export default function PrivateInfoFields({
       <label className="flex flex-col font-bold">
         <span>Información adicional:</span>
         <textarea
-          className="outline-2  bg-white outline-gray-200 rounded p-2 field-sizing-content"
+          className="outline-2  bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
           name="notes"
           onChange={handlePrivateInfoChange}
           placeholder='Ejemplo: "tiene coordinada una visita al veterinario el 15/08"'

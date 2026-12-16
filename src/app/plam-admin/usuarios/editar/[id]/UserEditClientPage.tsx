@@ -271,15 +271,13 @@ export default function UserEditClientPage({
     <ProtectedRoute requiredRole="admin">
       <div className="mx-auto w-full min-w-0 max-w-3xl px-3 py-5 pb-24 sm:px-6 sm:py-8">
         <ReturnButton />
-        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-md sm:p-6 md:p-8">
-          <h1 className="mb-6 text-2xl font-bold leading-tight text-green-forest sm:text-3xl">
-            Editar Usuario
-          </h1>
+        <div className="rounded-2xl border-2 border-ink/5 bg-paper-light p-4 shadow-sticker sm:p-6 md:p-8">
+          <h1 className="admin-title mb-6">Editar Usuario</h1>
 
           <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
             {/* Email (read-only) */}
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="email" className="admin-label mb-2">
                 Email
               </label>
               <input
@@ -288,14 +286,14 @@ export default function UserEditClientPage({
                 name="email"
                 value={formData.id}
                 disabled
-                className="min-h-11 w-full rounded-lg border border-gray-300 bg-gray-100 px-3 py-2.5 text-base cursor-not-allowed sm:px-4"
+                className="min-h-11 w-full rounded-2xl border-2 border-ink/15 bg-paper px-3 py-2.5 text-base cursor-not-allowed sm:px-4"
               />
-              <p className="mt-2 text-sm leading-5 text-gray-500">El email no se puede modificar</p>
+              <p className="mt-2 text-sm leading-5 text-ink/60">El email no se puede modificar</p>
             </div>
 
             {/* Name */}
             <div>
-              <label htmlFor="name" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="name" className="admin-label mb-2">
                 Nombre Completo *
               </label>
               <input
@@ -306,14 +304,14 @@ export default function UserEditClientPage({
                 onChange={handleInputChange}
                 required
                 disabled={saving}
-                className="min-h-11 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-base focus:border-transparent focus:ring-2 focus:ring-green-forest disabled:cursor-not-allowed disabled:bg-gray-100 sm:px-4"
+                className="min-h-11 w-full rounded-2xl border-2 border-ink/15 px-3 py-2.5 text-base focus:border-transparent focus:ring-2 focus:ring-green-forest disabled:cursor-not-allowed disabled:bg-paper sm:px-4"
                 placeholder="Juan Pérez"
               />
             </div>
 
             {/* Role */}
             <div>
-              <label htmlFor="role" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="role" className="admin-label mb-2">
                 Rol *
               </label>
               <select
@@ -323,7 +321,7 @@ export default function UserEditClientPage({
                 onChange={handleInputChange}
                 required
                 disabled={saving}
-                className="min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base focus:border-transparent focus:ring-2 focus:ring-green-forest disabled:cursor-not-allowed disabled:bg-gray-100 sm:px-4"
+                className="min-h-11 w-full rounded-2xl border-2 border-ink/15 bg-paper-light px-3 py-2.5 text-base focus:border-transparent focus:ring-2 focus:ring-green-forest disabled:cursor-not-allowed disabled:bg-paper sm:px-4"
               >
                 {availableRoles.map((role) => (
                   <option key={role} value={role}>
@@ -331,17 +329,17 @@ export default function UserEditClientPage({
                   </option>
                 ))}
               </select>
-              <div className="mt-3 grid gap-2 text-sm leading-5 text-gray-600 sm:grid-cols-3">
-                <p className="rounded-lg bg-gray-50 p-3">
-                  <strong className="mb-1 block text-gray-800">Rescatista</strong>
+              <div className="mt-3 grid gap-2 text-sm leading-5 text-ink/70 sm:grid-cols-3">
+                <p className="rounded-2xl bg-paper p-3">
+                  <strong className="mb-1 block text-ink">Rescatista</strong>
                   Puede gestionar animales y adopciones
                 </p>
-                <p className="rounded-lg bg-gray-50 p-3">
-                  <strong className="mb-1 block text-gray-800">Admin</strong>
+                <p className="rounded-2xl bg-paper p-3">
+                  <strong className="mb-1 block text-ink">Admin</strong>
                   Puede gestionar rescatistas y todo el contenido
                 </p>
-                <p className="rounded-lg bg-gray-50 p-3">
-                  <strong className="mb-1 block text-gray-800">Superadmin</strong>
+                <p className="rounded-2xl bg-paper p-3">
+                  <strong className="mb-1 block text-ink">Superadmin</strong>
                   Acceso completo al sistema
                 </p>
               </div>
@@ -352,7 +350,7 @@ export default function UserEditClientPage({
               <button
                 type="submit"
                 disabled={saving || !hasChanges()}
-                className="min-h-11 w-full rounded-lg bg-green-forest px-6 py-3 font-semibold text-white transition-colors hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-gray-400 sm:flex-1"
+                className="min-h-11 w-full rounded-2xl bg-green-forest px-6 py-3 font-semibold text-paper-light transition-colors hover:bg-green-dark disabled:cursor-not-allowed disabled:bg-ink/20 sm:flex-1"
               >
                 {saving ? 'Guardando...' : 'Guardar Cambios'}
               </button>
@@ -360,7 +358,7 @@ export default function UserEditClientPage({
                 type="button"
                 onClick={handleCancel}
                 disabled={saving}
-                className="min-h-11 w-full rounded-lg bg-gray-200 px-6 py-3 font-semibold text-gray-700 transition-colors hover:bg-gray-300 disabled:cursor-not-allowed sm:flex-1"
+                className="min-h-11 w-full rounded-2xl bg-ink/10 px-6 py-3 font-semibold text-ink/80 transition-colors hover:bg-ink/15 disabled:cursor-not-allowed sm:flex-1"
               >
                 Cancelar
               </button>
@@ -368,17 +366,17 @@ export default function UserEditClientPage({
           </form>
 
           {/* Information Box */}
-          <div className="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 sm:p-5">
-            <h3 className="mb-2 flex items-start gap-2 font-semibold text-blue-900">
+          <div className="mt-6 rounded-2xl border-2 border-sun bg-sun/15 p-4 sm:p-5">
+            <h3 className="mb-2 flex items-start gap-2 font-semibold text-ink">
               <span
                 aria-hidden="true"
-                className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-200 text-xs font-bold"
+                className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sun/35 text-xs font-bold"
               >
                 i
               </span>
               <span>Información Importante</span>
             </h3>
-            <ul className="list-disc space-y-1 pl-5 text-sm leading-5 text-blue-800">
+            <ul className="list-disc space-y-1 pl-5 text-sm leading-5 text-ink">
               <li>El email no se puede modificar</li>
               <li>Los cambios en el rol afectarán los permisos del usuario</li>
               <li>Los cambios tardan 10 minutos en reflejarse en el sistema</li>

@@ -476,6 +476,16 @@ function CopyIcon({ size = DEFAULT_SIZE, title, ...props }: IconProps): React.Re
     </SvgBase>
   );
 }
+
+/** Log out / sign out icon */
+function LogoutIcon({ size = DEFAULT_SIZE, title, ...props }: IconProps): React.ReactElement {
+  return (
+    <SvgBase {...props} size={size} title={title}>
+      <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z" />
+    </SvgBase>
+  );
+}
+
 function SvgBase({ title, size, color, viewBox, children, ...props }: IconProps) {
   const iconSize = typeof size === 'string' ? sizeMap[size] || DEFAULT_SIZE : size || DEFAULT_SIZE;
 
@@ -553,4 +563,5 @@ export {
   SterilizationIcon,
   VaccinationIcon,
   CopyIcon,
+  LogoutIcon,
 };

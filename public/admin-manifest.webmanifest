@@ -1,0 +1,35 @@
+{
+  "id": "/plam-admin",
+  "name": "PLAM Admin - Por Los Animales Maldonado",
+  "short_name": "PLAM Admin",
+  "description": "Panel de administración de Por Los Animales Maldonado.",
+  "start_url": "/plam-admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6efd8",
+  "theme_color": "#3f7d2e",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": ["productivity", "lifestyle"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

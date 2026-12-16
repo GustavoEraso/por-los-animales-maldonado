@@ -47,7 +47,11 @@ function SponsorCardBlock({
       const text = block.text.trim();
       if (!text) return null;
 
-      return <h5 className="text-lg font-bold text-center text-balance">{text}</h5>;
+      return (
+        <h5 className="text-center font-display text-lg font-extrabold leading-tight text-ink text-balance">
+          {text}
+        </h5>
+      );
     }
     case 'badge': {
       const text = block.text.trim();
@@ -64,7 +68,7 @@ function SponsorCardBlock({
 
       return (
         <mark
-          className={`inline-flex max-w-full items-center justify-center rounded-full px-6 py-3 text-center text-lg font-extrabold uppercase leading-tight text-balance sm:text-xl ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`}
+          className={`inline-flex max-w-full items-center justify-center rounded-2xl border-2 border-ink/10 px-6 py-3 text-center text-lg font-extrabold uppercase leading-tight text-balance sm:text-xl ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`}
         >
           {text}
         </mark>
@@ -75,7 +79,9 @@ function SponsorCardBlock({
       if (!text) return null;
 
       const tone = resolveSponsorHighlightTone(block.highlightTone, block.highlight);
-      const toneClass = tone ? `rounded-lg p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}` : '';
+      const toneClass = tone
+        ? `rounded-2xl border-2 border-ink/10 p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`
+        : '';
 
       return (
         <div className={`w-full ${toneClass}`}>
@@ -102,7 +108,9 @@ function SponsorCardBlock({
       if (!block.blocks.some(hasSponsorBlockContent)) return null;
 
       const tone = resolveSponsorHighlightTone(block.highlightTone, block.highlight);
-      const toneClass = tone ? `rounded-lg p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}` : '';
+      const toneClass = tone
+        ? `rounded-2xl border-2 border-ink/10 p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`
+        : '';
 
       return (
         <div className={`w-full flex flex-col items-center gap-3 ${toneClass}`}>
@@ -174,8 +182,8 @@ function SponsorCardSection({
 
     const tone = resolveSponsorHighlightTone(section.highlightTone, section.highlight);
     const toneClass = tone
-      ? `rounded-lg p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`
-      : 'text-green-dark';
+      ? `rounded-2xl border-2 border-ink/10 p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`
+      : 'text-ink';
 
     return (
       <div className={`w-full flex flex-col items-center gap-3 ${toneClass}`}>
@@ -194,18 +202,22 @@ function SponsorCardSection({
   const sectionLabel = title || sponsorName;
   const hasBody = Boolean(badge) || Boolean(description) || buttons.length > 0;
   const tone = resolveSponsorHighlightTone(section.highlightTone, section.highlight);
-  const bodyToneClass = tone ? `rounded-lg p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}` : '';
+  const bodyToneClass = tone
+    ? `rounded-2xl border-2 border-ink/10 p-4 ${SPONSOR_HIGHLIGHT_WRAPPER_CLASSES[tone]}`
+    : '';
 
   return (
-    <div className="w-full flex flex-col items-center gap-3 text-green-dark">
+    <div className="w-full flex flex-col items-center gap-3 text-ink">
       {title && (
-        <h5 className="text-lg font-bold text-green-dark text-center text-balance">{title}</h5>
+        <h5 className="font-display text-lg font-extrabold text-ink text-center text-balance">
+          {title}
+        </h5>
       )}
 
       {hasBody && (
         <div className={`w-full flex flex-col items-center gap-3 ${bodyToneClass}`}>
           {badge && (
-            <mark className="inline-flex max-w-full items-center justify-center rounded-full bg-green-forest px-6 py-3 text-center text-lg font-extrabold uppercase leading-tight text-white text-balance sm:text-xl">
+            <mark className="inline-flex max-w-full items-center justify-center rounded-2xl border-2 border-ink/10 bg-green-forest px-6 py-3 text-center text-lg font-extrabold uppercase leading-tight text-paper text-balance sm:text-xl">
               {badge}
             </mark>
           )}
@@ -314,7 +326,7 @@ export default function SponsorCard({
   const showPreviewEmptyState = preview && !hasSections && !hasLegacyContent;
 
   return (
-    <article className="flex flex-col items-center justify-between bg-white rounded-lg shadow-lg w-full py-8 px-4 gap-6">
+    <article className="flex flex-col items-center justify-between rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker w-full py-8 px-4 gap-6">
       <header className="flex flex-col items-center gap-4 w-full">
         {hasImage ? (
           hasLogoWidth ? (
@@ -324,7 +336,7 @@ export default function SponsorCard({
                 alt={imageAlt}
                 width={1200}
                 height={600}
-                className="h-auto w-full object-contain"
+                className="h-auto max-h-40 w-full object-contain"
                 sizes={imageSizes}
               />
             </div>
@@ -334,7 +346,7 @@ export default function SponsorCard({
                 src={sponsor.image.imgUrl}
                 alt={imageAlt}
                 fill
-                className="object-contain"
+                className="max-h-40 object-contain"
                 sizes={imageSizes}
               />
             </div>
@@ -344,13 +356,13 @@ export default function SponsorCard({
               alt={imageAlt}
               width={1200}
               height={600}
-              className="h-auto w-full object-contain"
+              className="h-auto max-h-40 w-full object-contain"
               sizes={imageSizes}
             />
           )
         ) : preview ? (
           <div
-            className={`flex w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 text-sm text-gray-400 ${
+            className={`flex w-full items-center justify-center rounded-2xl border-2 border-ink/10 border-2 border-dashed border-ink/30 bg-paper text-sm text-ink/40 ${
               hasLogoWidth ? 'h-40' : (aspectClass ?? 'h-40')
             }`}
             style={hasLogoWidth ? { width: `${logoWidth}%` } : undefined}
@@ -360,7 +372,7 @@ export default function SponsorCard({
         ) : null}
         <h4
           className={`font-bold text-2xl text-center text-balance ${
-            displayName ? 'text-green-dark' : 'text-gray-400 italic'
+            displayName ? 'text-ink' : 'text-ink/40 italic'
           }`}
         >
           {displayName || 'Nombre del colaborador'}
@@ -369,8 +381,8 @@ export default function SponsorCard({
 
       <main className="w-full flex flex-col items-center gap-4">
         {showLegacyContent && (
-          <section className="bg-cream-light p-6 rounded-lg text-center w-full">
-            <p className="text-base leading-relaxed whitespace-pre-line text-green-dark">
+          <section className="bg-paper p-6 rounded-2xl border-2 border-ink/10 text-center w-full">
+            <p className="text-base leading-relaxed whitespace-pre-line text-ink">
               {legacyDescription}
             </p>
           </section>
@@ -381,7 +393,7 @@ export default function SponsorCard({
         ))}
 
         {showPreviewEmptyState && (
-          <div className="w-full rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-400">
+          <div className="w-full border-2 border-dashed border-ink/30 bg-paper p-6 text-center text-sm text-ink/40">
             La tarjeta todavía no tiene contenido. Agregá una sección para sumar títulos,
             descripciones o botones.
           </div>

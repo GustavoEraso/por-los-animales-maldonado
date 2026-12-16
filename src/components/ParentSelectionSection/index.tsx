@@ -84,20 +84,20 @@ export default function ParentSelectionSection({
   }, [fatherId]);
 
   return (
-    <section className="bg-gray-100 p-4 rounded-lg flex flex-col gap-3">
+    <section className="bg-paper p-4 rounded-2xl flex flex-col gap-3">
       <h3 className="font-semibold text-center">Padres (opcional)</h3>
       <div className="grid grid-cols-2 gap-4">
         {/* Mother */}
         <div className="flex flex-col items-center gap-2">
           <span className="font-bold text-sm">Madre</span>
           {motherAnimal ? (
-            <div className="flex flex-col items-center gap-1 bg-white rounded-lg p-2 shadow w-full">
+            <div className="flex flex-col items-center gap-1 bg-paper-light rounded-2xl p-2 shadow w-full">
               <Image
                 src={motherAnimal.images?.[0]?.imgUrl || '/logo300.webp'}
                 alt={motherAnimal.images?.[0]?.imgAlt || motherAnimal.name}
                 width={80}
                 height={80}
-                className="w-20 h-20 object-cover rounded-lg"
+                className="w-20 h-20 object-cover rounded-2xl"
               />
               <p className="font-semibold text-sm text-center truncate w-full">
                 {motherAnimal.name}
@@ -106,14 +106,14 @@ export default function ParentSelectionSection({
                 <button
                   type="button"
                   onClick={() => setModalOpen('mother')}
-                  className="text-blue-600 text-xs hover:underline"
+                  className="text-green-forest text-xs hover:underline"
                 >
                   Cambiar
                 </button>
                 <button
                   type="button"
                   onClick={() => onMotherSelect('')}
-                  className="text-red-600 text-xs hover:underline"
+                  className="text-signal text-xs hover:underline"
                 >
                   Quitar
                 </button>
@@ -123,7 +123,7 @@ export default function ParentSelectionSection({
             <button
               type="button"
               onClick={() => setModalOpen('mother')}
-              className="w-full py-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-green-600 hover:text-green-600 transition text-sm"
+              className="w-full py-4 border-2 border-dashed border-ink/15 rounded-2xl text-ink/60 hover:border-green-forest hover:text-ink transition text-sm"
             >
               Seleccionar madre
             </button>
@@ -134,13 +134,13 @@ export default function ParentSelectionSection({
         <div className="flex flex-col items-center gap-2">
           <span className="font-bold text-sm">Padre</span>
           {fatherAnimal ? (
-            <div className="flex flex-col items-center gap-1 bg-white rounded-lg p-2 shadow w-full">
+            <div className="flex flex-col items-center gap-1 bg-paper-light rounded-2xl p-2 shadow w-full">
               <Image
                 src={fatherAnimal.images?.[0]?.imgUrl || '/logo300.webp'}
                 alt={fatherAnimal.images?.[0]?.imgAlt || fatherAnimal.name}
                 width={80}
                 height={80}
-                className="w-20 h-20 object-cover rounded-lg"
+                className="w-20 h-20 object-cover rounded-2xl"
               />
               <p className="font-semibold text-sm text-center truncate w-full">
                 {fatherAnimal.name}
@@ -149,14 +149,14 @@ export default function ParentSelectionSection({
                 <button
                   type="button"
                   onClick={() => setModalOpen('father')}
-                  className="text-blue-600 text-xs hover:underline"
+                  className="text-green-forest text-xs hover:underline"
                 >
                   Cambiar
                 </button>
                 <button
                   type="button"
                   onClick={() => onFatherSelect('')}
-                  className="text-red-600 text-xs hover:underline"
+                  className="text-signal text-xs hover:underline"
                 >
                   Quitar
                 </button>
@@ -166,7 +166,7 @@ export default function ParentSelectionSection({
             <button
               type="button"
               onClick={() => setModalOpen('father')}
-              className="w-full py-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-green-600 hover:text-green-600 transition text-sm"
+              className="w-full py-4 border-2 border-dashed border-ink/15 rounded-2xl text-ink/60 hover:border-green-forest hover:text-ink transition text-sm"
             >
               Seleccionar padre
             </button>

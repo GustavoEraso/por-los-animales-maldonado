@@ -38,6 +38,12 @@ function getGoogleAiClient(): GoogleGenAI {
 const googleModels = ['gemini-3.1-flash-lite', 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'];
 const GROQ_MODEL = 'openai/gpt-oss-120b';
 
+/** Maximum time the parallel Google AI attempts may take. */
+const GOOGLE_AI_BUDGET_MS = 4500;
+
+/** Maximum time the Groq fallback may take. */
+const GROQ_TIMEOUT_MS = 2500;
+
 // ---------------------------------------------------------------------------
 // System prompts
 // ---------------------------------------------------------------------------
@@ -480,24 +486,111 @@ export function prepareEvaluationData(
 // AI evaluation — Google AI
 // ---------------------------------------------------------------------------
 
+const RECOMMENDATION_OPTIONS = ['high', 'medium', 'low'] as const;
+const SPECIES_OPTIONS = ['perro', 'gato', 'cualquiera'] as const;
+const SIZE_OPTIONS = ['pequeño', 'mediano', 'grande', 'cualquiera'] as const;
+
 /**
- * Attempts evaluation using Google AI models sequentially.
- * Tries each model from the googleModels list; returns the first successful result.
+ * Type guard for a string value contained in a list of allowed options.
+ */
+const isOneOf = <T extends string>(value: unknown, options: readonly T[]): value is T => {
+  return options.some((option) => option === value);
+};
+
+/**
+ * Type guard for an array of strings.
+ */
+const isStringArray = (value: unknown): value is string[] => {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+};
+
+/**
+ * Type guard for the applicant preferences embedded in an evaluation.
+ */
+const isFormPreferences = (value: unknown): value is FormEvaluation['preferences'] => {
+  if (!value || typeof value !== 'object') return false;
+
+  if (!('species' in value) || !isOneOf(value.species, SPECIES_OPTIONS)) return false;
+  if (!('size' in value) || !isOneOf(value.size, SIZE_OPTIONS)) return false;
+  if (!('hasKids' in value) || typeof value.hasKids !== 'boolean') return false;
+  if (!('hasOtherDogs' in value) || typeof value.hasOtherDogs !== 'boolean') return false;
+  if (!('hasOtherCats' in value) || typeof value.hasOtherCats !== 'boolean') return false;
+  if (!('hasYard' in value) || typeof value.hasYard !== 'boolean') return false;
+
+  return true;
+};
+
+/**
+ * Parses and validates the raw JSON returned by an AI provider.
+ * Returning null lets another model or provider win the race.
+ *
+ * @param raw - Raw model response, optionally wrapped in a markdown code fence
+ * @returns A validated evaluation, or null when the payload is invalid
+ */
+const parseEvaluationResponse = (raw: string): FormEvaluation | null => {
+  const content = raw
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+
+  if (!content) return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return null;
+  }
+
+  if (!parsed || typeof parsed !== 'object') return null;
+  if (!('score' in parsed) || typeof parsed.score !== 'number') return null;
+  if (!Number.isFinite(parsed.score) || parsed.score < 0 || parsed.score > 100) return null;
+  if (!('recommendation' in parsed) || !isOneOf(parsed.recommendation, RECOMMENDATION_OPTIONS)) {
+    return null;
+  }
+  if (!('strengths' in parsed) || !isStringArray(parsed.strengths)) return null;
+  if (!('concerns' in parsed) || !isStringArray(parsed.concerns)) return null;
+  if (!('missingInformation' in parsed) || !isStringArray(parsed.missingInformation)) return null;
+  if (!('summary' in parsed) || typeof parsed.summary !== 'string') return null;
+  if (!('preferences' in parsed) || !isFormPreferences(parsed.preferences)) return null;
+
+  return {
+    score: parsed.score,
+    recommendation: parsed.recommendation,
+    strengths: parsed.strengths,
+    concerns: parsed.concerns,
+    missingInformation: parsed.missingInformation,
+    summary: parsed.summary,
+    preferences: parsed.preferences,
+  };
+};
+
+// ---------------------------------------------------------------------------
+// AI evaluation — Google AI
+// ---------------------------------------------------------------------------
+
+/**
+ * Evaluates a form by racing every configured Google AI model in parallel.
+ * The first valid response wins and the remaining requests are aborted.
  *
  * @param mappedData - The prepared evaluation data
  * @param systemPrompt - The system prompt for the selected evaluation profile
- * @returns The evaluation result, or null if all models fail.
+ * @returns The first valid evaluation, or null if all models fail or time out.
  */
 async function evaluateWithGoogleAI(
   mappedData: Record<string, unknown>,
   systemPrompt: string
 ): Promise<FormEvaluation | null> {
-  for (const model of googleModels) {
+  const controller = new AbortController();
+  const budgetTimeoutId = setTimeout(() => controller.abort(), GOOGLE_AI_BUDGET_MS);
+
+  const attemptModel = async (model: string): Promise<FormEvaluation> => {
     try {
       const response = await getGoogleAiClient().models.generateContent({
         model,
         config: {
           systemInstruction: systemPrompt,
+          abortSignal: controller.signal,
         },
         contents: [
           {
@@ -507,23 +600,43 @@ async function evaluateWithGoogleAI(
         ],
       });
 
-      const raw = response.text ?? '';
-      const content = raw
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
-      return JSON.parse(content) as FormEvaluation;
+      const evaluation = parseEvaluationResponse(response.text ?? '');
+
+      if (!evaluation) {
+        throw new Error(`Google AI model ${model} returned an invalid evaluation payload`);
+      }
+
+      return evaluation;
     } catch (err) {
-      logger({
-        level: 'error',
-        code: 'GOOGLE_AI_FAILED',
-        errorType: 'GoogleAI',
-        message: model,
-        data: err,
-      });
+      // Losers are aborted once another model wins; don't log those expected aborts.
+      if (!controller.signal.aborted) {
+        logger({
+          level: 'error',
+          code: 'GOOGLE_AI_FAILED',
+          errorType: 'GoogleAI',
+          message: model,
+          data: err,
+        });
+      }
+      throw err;
     }
+  };
+
+  try {
+    return await Promise.any(googleModels.map((model) => attemptModel(model)));
+  } catch (err) {
+    logger({
+      level: 'error',
+      code: 'GOOGLE_AI_ALL_FAILED',
+      errorType: 'GoogleAI',
+      message: `All Google AI models failed or timed out (${GOOGLE_AI_BUDGET_MS} ms budget)`,
+      data: err,
+    });
+    return null;
+  } finally {
+    clearTimeout(budgetTimeoutId);
+    controller.abort();
   }
-  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -531,52 +644,55 @@ async function evaluateWithGoogleAI(
 // ---------------------------------------------------------------------------
 
 /**
- * Fallback evaluation using Groq with up to 3 retries.
+ * Single-attempt Groq fallback. Retries are intentionally disabled so the
+ * whole pipeline fits inside the serverless function duration limit.
  *
  * @param mappedData - The prepared evaluation data
  * @param systemPrompt - The system prompt for the selected evaluation profile
- * @returns The evaluation result, or null if all retries fail.
+ * @returns The evaluation result, or null when Groq fails or returns invalid data.
  */
 async function evaluateWithGroq(
   mappedData: Record<string, unknown>,
   systemPrompt: string
 ): Promise<FormEvaluation | null> {
-  const MAX_RETRIES = 3;
-
-  for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
-    try {
-      const completion = await getGroqClient().chat.completions.create({
+  try {
+    const completion = await getGroqClient().chat.completions.create(
+      {
         model: GROQ_MODEL,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: JSON.stringify(mappedData, null, 2) },
         ],
         temperature: 0.2,
-      });
+      },
+      {
+        maxRetries: 0,
+        timeout: GROQ_TIMEOUT_MS,
+      }
+    );
 
-      const raw = completion.choices[0]?.message?.content ?? '';
-      const content = raw
-        .replace(/^```(?:json)?\s*/i, '')
-        .replace(/\s*```$/i, '')
-        .trim();
+    const evaluation = parseEvaluationResponse(completion.choices[0]?.message?.content ?? '');
 
-      return JSON.parse(content) as FormEvaluation;
-    } catch (err) {
+    if (!evaluation) {
       logger({
         level: 'error',
-        code: 'GROQ_FAILED',
+        code: 'GROQ_INVALID_RESPONSE',
         errorType: 'Groq',
-        message: `attempt ${attempt}/${MAX_RETRIES}`,
-        data: err,
+        message: 'Groq returned an invalid evaluation payload',
       });
-      if (attempt === MAX_RETRIES) {
-        return null;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
-  }
 
-  return null;
+    return evaluation;
+  } catch (err) {
+    logger({
+      level: 'error',
+      code: 'GROQ_FAILED',
+      errorType: 'Groq',
+      message: 'Groq fallback failed',
+      data: err,
+    });
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -825,14 +941,18 @@ Reglas:
 
 /**
  * Runs the full evaluation pipeline for a given profile:
- * 1. Google AI (3 models, first-success)
- * 2. Groq fallback (3 retries)
+ * 1. Google AI (all models raced in parallel, first valid response wins)
+ * 2. Groq fallback (single attempt)
  * 3. Writes the result to Firestore googleForms/{docId} with merge
+ *
+ * The pipeline is bounded to fit inside the serverless function duration
+ * limit: ~4.5 s for Google AI, ~2.5 s for Groq and the remaining time for the
+ * Firestore writes.
  *
  * @param docId - The Firestore document ID of the form to evaluate
  * @param evaluationData - Pre-processed form data (already filtered via prepareEvaluationData)
  * @param profile - The evaluation profile to use ('legacy' or 'v2'). Defaults to 'legacy' for backward compatibility.
- * @returns The evaluation result, or null if all providers + retries fail
+ * @returns The evaluation result, or null if all providers fail
  */
 export async function runFullEvaluation(
   docId: string,
@@ -841,10 +961,16 @@ export async function runFullEvaluation(
 ): Promise<FormEvaluation | null> {
   const systemPromptGoogle = profile === 'v2' ? SYSTEM_PROMPT_GOOGLE_V2 : SYSTEM_PROMPT_GOOGLE;
   const systemPromptGroq = profile === 'v2' ? SYSTEM_PROMPT_GROQ_V2 : SYSTEM_PROMPT_GROQ;
+  const evaluationStartedAt = new Date().toISOString();
 
   // Mark the form as being evaluated so the UI can show a "running" indicator.
+  // `evaluationStartedAt` also lets the admin UI detect interrupted runs.
   try {
-    await setDoc(doc(db, 'googleForms', docId), { evaluationState: 'running' }, { merge: true });
+    await setDoc(
+      doc(db, 'googleForms', docId),
+      { evaluationState: 'running', evaluationStartedAt },
+      { merge: true }
+    );
   } catch (err) {
     logger({
       level: 'error',
@@ -855,42 +981,39 @@ export async function runFullEvaluation(
     });
   }
 
-  let evaluation = await evaluateWithGoogleAI(evaluationData, systemPromptGoogle);
+  let evaluation: FormEvaluation | null = null;
 
-  if (!evaluation) {
-    evaluation = await evaluateWithGroq(evaluationData, systemPromptGroq);
+  try {
+    evaluation = await evaluateWithGoogleAI(evaluationData, systemPromptGoogle);
+
+    if (!evaluation) {
+      evaluation = await evaluateWithGroq(evaluationData, systemPromptGroq);
+    }
+  } catch (err) {
+    logger({
+      level: 'error',
+      code: 'EVALUATION_PIPELINE_FAILED',
+      errorType: 'AI',
+      message: docId,
+      data: err,
+    });
+    evaluation = null;
   }
 
-  if (evaluation) {
-    try {
-      await setDoc(
-        doc(db, 'googleForms', docId),
-        { evaluation, evaluationState: 'completed' },
-        { merge: true }
-      );
-    } catch (err) {
-      logger({
-        level: 'error',
-        code: 'FIRESTORE_MERGE_FAILED',
-        errorType: 'Firestore',
-        message: docId,
-        data: err,
-      });
-    }
-  } else {
-    // All AI providers failed; record the failure so the UI can show it and
-    // allow a manual retry later.
-    try {
-      await setDoc(doc(db, 'googleForms', docId), { evaluationState: 'failed' }, { merge: true });
-    } catch (err) {
-      logger({
-        level: 'error',
-        code: 'FIRESTORE_MERGE_FAILED',
-        errorType: 'Firestore',
-        message: `${docId} (failed state)`,
-        data: err,
-      });
-    }
+  try {
+    await setDoc(
+      doc(db, 'googleForms', docId),
+      evaluation ? { evaluation, evaluationState: 'completed' } : { evaluationState: 'failed' },
+      { merge: true }
+    );
+  } catch (err) {
+    logger({
+      level: 'error',
+      code: 'FIRESTORE_MERGE_FAILED',
+      errorType: 'Firestore',
+      message: docId,
+      data: err,
+    });
   }
 
   return evaluation;

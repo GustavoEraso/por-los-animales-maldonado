@@ -1,13 +1,20 @@
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import NextImage from 'next/image';
-import QRCode from 'react-qr-code';
 
-import { yearsOrMonthsElapsed } from '@/lib/dateUtils';
-import { formatPhone } from '@/lib/formatPhone';
 import AdjustableImage from '@/elements/AdjustableImage';
+import { formatPhone } from '@/lib/formatPhone';
 import type { Animal, WpContactType } from '@/types';
+import { HeartIcon, PetsIcon } from '@/components/Icons';
 
 import LitterGridSection from './LitterGridSection';
+import PosterTitle from './poster/PosterTitle';
+import PosterFooter from './poster/PosterFooter';
+import PosterPill from './poster/PosterPill';
+import PosterStickerText from './poster/PosterStickerText';
+import { clampPillOffset, type PillAlignment, type PillOffsetLimits } from './poster/pillLayout';
+import { buildIndividualPills, getPosterPillLimit, getShortAgeLabel } from './poster/posterData';
+import { getLitterHeadline } from './poster/posterTitles';
+import { getFittedNameSize, getPosterHeadlineShadow } from './poster/posterStyles';
 
 interface ColorSchemeProps {
   primary: `#${string}`;
@@ -23,6 +30,18 @@ interface FormatPresetProps {
   height: number;
 }
 
+export interface PosterImageAdjustment {
+  imageIndex: number;
+  scale: number;
+  positionX: number;
+  positionY: number;
+  onImageIndexChange: (index: number) => void;
+  onScaleChange: (scale: number) => void;
+  onPositionXChange: (value: number) => void;
+  onPositionYChange: (value: number) => void;
+  onPositionRangeChange: (range: { x: number; y: number }) => void;
+}
+
 interface SharePreviewProps {
   areaRef: RefObject<HTMLDivElement | null>;
   selectedFormat: FormatPresetProps;
@@ -33,9 +52,17 @@ interface SharePreviewProps {
   visibleLitterAnimals: Animal[];
   litterAnimalsCount: number;
   litterGridRows: number;
-  litterNameTextClass: string;
+  litterNameFontSize: number;
+  litterSubtitle: string;
   animal: Animal;
   animalDataToShow: Record<string, boolean>;
+  imageAdjustment: PosterImageAdjustment;
+  pillOffsetX: number;
+  pillOffsetY: number;
+  onPillOffsetXChange: (value: number) => void;
+  onPillOffsetYChange: (value: number) => void;
+  pillOffsetLimits: PillOffsetLimits;
+  pillAlignment: PillAlignment;
   nameSize: number;
   itemsSize: number;
   infoText: string;
@@ -43,6 +70,392 @@ interface SharePreviewProps {
   currentImages: string[];
   selectedContacts: number[];
   contacts: WpContactType[];
+}
+
+interface IndividualPosterProps {
+  selectedFormat: FormatPresetProps;
+  selectedColorScheme: ColorSchemeProps;
+  selectedTitle: string;
+  titleSize: number;
+  animal: Animal;
+  animalDataToShow: Record<string, boolean>;
+  imageAdjustment: PosterImageAdjustment;
+  pillOffsetX: number;
+  pillOffsetY: number;
+  onPillOffsetXChange: (value: number) => void;
+  onPillOffsetYChange: (value: number) => void;
+  pillOffsetLimits: PillOffsetLimits;
+  pillAlignment: PillAlignment;
+  nameSize: number;
+  itemsSize: number;
+  infoText: string;
+  currentImages: string[];
+  selectedContacts: number[];
+  contacts: WpContactType[];
+}
+
+interface LitterPosterProps {
+  selectedFormat: FormatPresetProps;
+  selectedColorScheme: ColorSchemeProps;
+  visibleLitterAnimals: Animal[];
+  litterGridRows: number;
+  litterNameFontSize: number;
+  litterSubtitle: string;
+  animal: Animal;
+  selectedTitle: string;
+  titleSize: number;
+  selectedContacts: number[];
+  contacts: WpContactType[];
+}
+
+/**
+ * Returns the animal name with a safe fallback for the poster hero.
+ *
+ * @param animal - Animal data
+ * @returns The display name
+ */
+function getPosterName(animal: Animal): string {
+  return animal.name?.trim() || 'Sin nombre';
+}
+
+interface PillDragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  originX: number;
+  originY: number;
+}
+
+/**
+ * Individual adoption poster with a full-bleed photo, sticker name, title and
+ * data pills.
+ */
+function IndividualPoster({
+  selectedFormat,
+  selectedColorScheme,
+  selectedTitle,
+  titleSize,
+  animal,
+  animalDataToShow,
+  imageAdjustment,
+  pillOffsetX,
+  pillOffsetY,
+  onPillOffsetXChange,
+  onPillOffsetYChange,
+  pillOffsetLimits,
+  pillAlignment,
+  nameSize,
+  itemsSize,
+  infoText,
+  currentImages,
+  selectedContacts,
+  contacts,
+}: IndividualPosterProps): React.ReactElement {
+  const displayName = getPosterName(animal);
+  const fittedNameSize = getFittedNameSize(displayName, nameSize);
+  const [pillDrag, setPillDrag] = useState<PillDragState | null>(null);
+
+  useEffect(() => {
+    if (!pillDrag) return;
+
+    const handlePointerMove = (event: PointerEvent): void => {
+      if (event.pointerId !== pillDrag.pointerId) return;
+
+      onPillOffsetXChange(
+        clampPillOffset(pillDrag.originX + event.clientX - pillDrag.startX, pillOffsetLimits.x)
+      );
+      onPillOffsetYChange(
+        clampPillOffset(pillDrag.originY + event.clientY - pillDrag.startY, pillOffsetLimits.y)
+      );
+    };
+
+    const handlePointerUp = (event: PointerEvent): void => {
+      if (event.pointerId === pillDrag.pointerId) setPillDrag(null);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
+  }, [onPillOffsetXChange, onPillOffsetYChange, pillDrag, pillOffsetLimits.x, pillOffsetLimits.y]);
+
+  const pillAlignmentClass =
+    pillAlignment === 'right'
+      ? 'ml-auto items-end'
+      : pillAlignment === 'center'
+        ? 'mx-auto items-center'
+        : 'mr-auto items-start';
+
+  const handlePillPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    event.preventDefault();
+    setPillDrag({
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: pillOffsetX,
+      originY: pillOffsetY,
+    });
+  };
+  const pills = buildIndividualPills(animal, animalDataToShow, infoText, selectedColorScheme).slice(
+    0,
+    getPosterPillLimit(selectedFormat.key)
+  );
+
+  return (
+    <div
+      style={{ width: selectedFormat.width, height: selectedFormat.height }}
+      className="relative overflow-hidden bg-ink"
+    >
+      <div className="poster-image-area absolute inset-0 z-0">
+        <AdjustableImage
+          imageUrls={currentImages}
+          width="100%"
+          height="100%"
+          currentImageIndex={imageAdjustment.imageIndex}
+          onCurrentImageIndexChange={imageAdjustment.onImageIndexChange}
+          scale={imageAdjustment.scale}
+          onScaleChange={imageAdjustment.onScaleChange}
+          positionX={imageAdjustment.positionX}
+          onPositionXChange={imageAdjustment.onPositionXChange}
+          positionY={imageAdjustment.positionY}
+          onPositionYChange={imageAdjustment.onPositionYChange}
+          onPositionRangeChange={imageAdjustment.onPositionRangeChange}
+          showControls={false}
+          className="h-full w-full"
+        />
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-ink/75 via-ink/10 to-ink/80" />
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-ink/70 via-ink/15 to-transparent" />
+
+      <div className="pointer-events-none relative z-20 flex h-full flex-col p-4 pb-16">
+        <header className="relative flex flex-col items-center gap-1.5 pt-1">
+          <span
+            className="absolute -left-1 top-0 flex -rotate-12 flex-col gap-1"
+            aria-hidden="true"
+          >
+            <span className="h-1 w-7 rounded-full bg-sun" />
+            <span className="ml-2 h-1 w-5 rounded-full bg-sun" />
+            <span className="h-1 w-4 rounded-full bg-sun" />
+          </span>
+
+          <span className="absolute -right-1 -top-2 z-30 -rotate-12" aria-hidden="true">
+            <PetsIcon size={44} color="#fffdf7" className="absolute inset-0" />
+            <PetsIcon size={36} color="#241f19" className="relative" />
+          </span>
+
+          {animalDataToShow.name && (
+            <PosterStickerText
+              text={displayName}
+              fillColor={selectedColorScheme.primary}
+              outlineColor="#241f19"
+              outerColor="#fffdf7"
+              outlineWidth={6}
+              outerWidth={12}
+              fontSize={fittedNameSize}
+              letterSpacing={0.1}
+              className="-rotate-2"
+            />
+          )}
+
+          <PosterTitle
+            text={selectedTitle}
+            fontSize={titleSize}
+            textColor={selectedColorScheme.primary}
+            outlineColor={selectedColorScheme.accent}
+          />
+        </header>
+
+        <div className="flex flex-1 flex-col justify-center py-2">
+          {pills.length > 0 && (
+            <div
+              onPointerDown={handlePillPointerDown}
+              style={{
+                left: pillOffsetX,
+                top: pillOffsetY,
+                gap: Math.max(2, Math.round(itemsSize * 0.35)),
+              }}
+              className={`pointer-events-auto relative flex max-w-[82%] touch-none select-none flex-col ${pillAlignmentClass} ${
+                pillDrag ? 'cursor-grabbing' : 'cursor-grab'
+              }`}
+              title="Arrastrá para mover las píldoras"
+            >
+              {pills.map((pill) => (
+                <PosterPill
+                  key={pill.id}
+                  tone={pill.tone}
+                  icon={pill.icon}
+                  fontSize={itemsSize}
+                  backgroundColor={pill.backgroundColor}
+                  textColor={pill.textColor}
+                  borderColor={pill.borderColor}
+                >
+                  {pill.label}
+                </PosterPill>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="absolute inset-x-4 bottom-4 z-30">
+          <PosterFooter
+            animalId={animal.id}
+            contacts={contacts}
+            selectedContacts={selectedContacts}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Litter poster with the yellow polka-dot layout, sticker cards and contact CTA.
+ */
+function LitterPoster({
+  selectedFormat,
+  selectedColorScheme,
+  visibleLitterAnimals,
+  litterGridRows,
+  litterNameFontSize,
+  litterSubtitle,
+  animal,
+  selectedTitle,
+  titleSize,
+  selectedContacts,
+  contacts,
+}: LitterPosterProps): React.ReactElement {
+  const count = visibleLitterAnimals.length;
+  const isSingular = count === 1;
+  const allCats =
+    count > 0 && visibleLitterAnimals.every((litterAnimal) => litterAnimal.species === 'gato');
+  const allDogs =
+    count > 0 && visibleLitterAnimals.every((litterAnimal) => litterAnimal.species === 'perro');
+  const allBabies =
+    count > 0 &&
+    visibleLitterAnimals.every((litterAnimal) => litterAnimal.lifeStage === 'cachorro');
+
+  const speciesLabel = allCats
+    ? allBabies
+      ? isSingular
+        ? 'gatito'
+        : 'gatitos'
+      : isSingular
+        ? 'gato'
+        : 'gatos'
+    : allDogs
+      ? allBabies
+        ? isSingular
+          ? 'cachorrito'
+          : 'cachorritos'
+        : isSingular
+          ? 'perro'
+          : 'perros'
+      : isSingular
+        ? 'animalito'
+        : 'animalitos';
+  const headline = getLitterHeadline(`${count} ${speciesLabel}`, isSingular, selectedTitle);
+  const litterName = animal.litterName?.trim() || `Camada de ${animal.name}`;
+  const firstBirthDate = visibleLitterAnimals.find(
+    (litterAnimal) => litterAnimal.aproxBirthDate > 0
+  )?.aproxBirthDate;
+  const ageLabel = firstBirthDate ? getShortAgeLabel(firstBirthDate) : null;
+  const subtitle =
+    litterSubtitle.trim() ||
+    (ageLabel
+      ? `${ageLabel} · Rescatados y listos para adopción`
+      : 'Rescatados y listos para adopción');
+  const firstContact = contacts[selectedContacts[0]] ?? contacts[0];
+  const phoneLabel = firstContact
+    ? formatPhone({
+        countryCode: firstContact.countryCode,
+        phone: firstContact.phone,
+      })
+    : null;
+  const headlineShadow = getPosterHeadlineShadow(selectedColorScheme.accent);
+  const isStory = selectedFormat.key === 'story';
+  const headerHeight = isStory ? 122 : 112;
+  const footerHeight = 70;
+
+  return (
+    <>
+      <header
+        style={{ height: headerHeight }}
+        className="absolute inset-x-0 top-0 z-20 flex flex-col items-center justify-center gap-1 overflow-hidden px-2"
+      >
+        <div className="relative flex w-full items-center justify-center">
+          <span className="absolute left-0 flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-paper-light p-0.5 shadow-sticker-sm">
+            <NextImage
+              src="/logo300.webp"
+              alt="Por los Animales Maldonado"
+              width={40}
+              height={40}
+              priority
+              className="h-full w-full object-contain"
+            />
+          </span>
+
+          <HeartIcon
+            size={14}
+            color={selectedColorScheme.accent}
+            title="Corazón"
+            className="absolute left-12 -rotate-12"
+          />
+
+          <span className="max-w-[60%] truncate rounded-full border-2 border-paper-light bg-signal px-3 py-0.5 font-display text-base font-extrabold uppercase leading-none text-paper-light shadow-[0_2px_0_rgb(36_31_25_/_0.2)]">
+            {litterName}
+          </span>
+
+          <HeartIcon
+            size={14}
+            color={selectedColorScheme.accent}
+            title="Corazón"
+            className="absolute right-2 rotate-12"
+          />
+        </div>
+
+        <h2
+          style={{ textShadow: headlineShadow, fontSize: titleSize }}
+          className="w-full text-center font-display font-extrabold uppercase leading-[0.85] text-paper-light"
+        >
+          {headline}
+        </h2>
+
+        <span className="max-w-[92%] truncate rounded-full border-2 border-paper-light bg-signal px-3 py-0.5 text-[9px] font-extrabold uppercase leading-tight text-paper-light">
+          {subtitle}
+        </span>
+      </header>
+
+      <div
+        style={{ top: headerHeight, bottom: footerHeight }}
+        className="absolute inset-x-0 z-10 flex flex-col overflow-hidden px-0.5 py-1"
+      >
+        <LitterGridSection
+          animals={visibleLitterAnimals}
+          rows={litterGridRows}
+          nameFontSize={litterNameFontSize}
+          nameFillColor={selectedColorScheme.primary}
+        />
+      </div>
+
+      <footer
+        style={{ height: footerHeight }}
+        className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center justify-center gap-1 px-2"
+      >
+        <div className="rounded-full border-2 border-ink/20 bg-paper-light px-1.5 py-0.5 text-center text-[6px] font-extrabold uppercase leading-tight tracking-normal text-ink">
+          Adopción responsable · Seguimiento · Castración obligatoria
+        </div>
+        <div className="rounded-full border-2 border-signal bg-paper-light px-3 py-1 text-center font-display text-[11px] font-extrabold leading-none text-ink shadow-sticker-sm">
+          Escribinos para adoptar{phoneLabel ? `: ${phoneLabel}` : ''}
+        </div>
+      </footer>
+    </>
+  );
 }
 
 /**
@@ -60,7 +473,7 @@ interface SharePreviewProps {
  *   visibleLitterAnimals={visibleLitterAnimals}
  *   litterAnimalsCount={litterAnimals.length}
  *   litterGridRows={litterGridRows}
- *   litterNameTextClass={litterNameTextClass}
+ *   litterNameFontSize={litterNameFontSize}
  *   animal={animal}
  *   animalDataToShow={animalDataToShow}
  *   nameSize={nameSize}
@@ -81,13 +494,20 @@ export default function SharePreview({
   isLitterShareActive,
   visibleLitterAnimals,
   litterGridRows,
-  litterNameTextClass,
+  litterNameFontSize,
+  litterSubtitle,
   animal,
   animalDataToShow,
+  imageAdjustment,
+  pillOffsetX,
+  pillOffsetY,
+  onPillOffsetXChange,
+  onPillOffsetYChange,
+  pillOffsetLimits,
+  pillAlignment,
   nameSize,
   itemsSize,
   infoText,
-  someCompatibility,
   currentImages,
   selectedContacts,
   contacts,
@@ -95,158 +515,56 @@ export default function SharePreview({
   return (
     <div
       ref={areaRef}
-      style={{ height: selectedFormat.height, width: selectedFormat.width }}
-      className="flex flex-col items-center  overflow-hidden select-none shadow-[0px_0px_15px_#000000] "
+      data-share-poster
+      style={{
+        height: selectedFormat.height,
+        width: selectedFormat.width,
+        backgroundColor: isLitterShareActive ? selectedColorScheme.primary : undefined,
+        backgroundImage: isLitterShareActive
+          ? 'radial-gradient(rgb(255 253 247 / 0.45) 1.5px, transparent 1.5px), radial-gradient(rgb(36 31 25 / 0.05) 1.5px, transparent 1.5px)'
+          : undefined,
+        backgroundSize: isLitterShareActive ? '18px 18px, 18px 18px' : undefined,
+        backgroundPosition: isLitterShareActive ? '0 0, 9px 9px' : undefined,
+      }}
+      className="relative flex flex-col items-center overflow-hidden select-none shadow-[0px_0px_15px_#000000]"
     >
-      <section
-        style={{
-          backgroundColor: selectedColorScheme.primary,
-          color: selectedColorScheme.primaryText,
-        }}
-        className="flex felx-col items-center justify-center w-full "
-      >
-        <h3
-          style={{ fontSize: `${titleSize}px` }}
-          className={` w-full  text-center text-balance font-extrabold leading-none uppercase ${selectedFormat.key === 'story' ? ' py-4' : 'py-1'} `}
-        >
-          {selectedTitle}
-        </h3>
-      </section>
-
       {isLitterShareActive ? (
-        <LitterGridSection
-          animals={visibleLitterAnimals}
-          rows={litterGridRows}
-          nameTextClass={litterNameTextClass}
-          secondaryBgColor={selectedColorScheme.secondary}
-          secondaryTextColor={selectedColorScheme.secondaryText}
+        <LitterPoster
+          selectedFormat={selectedFormat}
+          selectedColorScheme={selectedColorScheme}
+          visibleLitterAnimals={visibleLitterAnimals}
+          litterGridRows={litterGridRows}
+          litterNameFontSize={litterNameFontSize}
+          litterSubtitle={litterSubtitle}
+          animal={animal}
+          selectedTitle={selectedTitle}
+          titleSize={titleSize}
+          selectedContacts={selectedContacts}
+          contacts={contacts}
         />
       ) : (
-        <section
-          style={{
-            backgroundColor: selectedColorScheme.secondary,
-            color: selectedColorScheme.secondaryText,
-          }}
-          className=" relative grid grid-cols-7 bg-green-forest text-cream-light w-full overflow-hidden flex-1 min-h-0"
-        >
-          <div
-            className={`col-span-3  flex flex-col items-stretch justify-around p-1 relative overflow-hidden ${selectedFormat.key === 'story' ? 'py-8' : ''}`}
-          >
-            {animalDataToShow.name && (
-              <h3
-                className="break-words font-bold uppercase text-center leading-none"
-                style={{ fontSize: `${nameSize}px` }}
-              >
-                {animal.name || 'Nombre no disponible.'}
-              </h3>
-            )}
-
-            <ul
-              style={{ fontSize: `${itemsSize}px` }}
-              className="flex flex-col h-full justify-around"
-            >
-              {animalDataToShow.gender && <li className="capitalize"> {animal.gender}</li>}
-              {animalDataToShow.aproxBirthDate && (
-                <li className="capitalize"> {yearsOrMonthsElapsed(animal.aproxBirthDate)}</li>
-              )}
-              {animalDataToShow.size && <li className="capitalize"> {animal.size}</li>}
-              {animalDataToShow.lifeStage && <li className="capitalize"> {animal.lifeStage}</li>}
-              {animalDataToShow.isAvailable && (
-                <li className="text-balance leading-none">
-                  {animal.isAvailable ? 'Pronto para encontrar hogar' : 'En recuperación'}
-                </li>
-              )}
-              {animalDataToShow.isSterilized && (
-                <li className="text-balance leading-none">
-                  {animal.isSterilized === 'si' && 'Esterilizado'}
-                  {animal.isSterilized === 'no' && 'Sin esterelizar'}
-                  {animal.isSterilized === 'no_se' && 'No sabemos si esta esterilizado'}
-                </li>
-              )}
-            </ul>
-
-            <div className="py-2">
-              {((animalDataToShow.compatibility && someCompatibility) || infoText !== '') && (
-                <p className="border-b-2 mb-1">+info</p>
-              )}
-              <p className="leading-none max-w-full break-words">{infoText}</p>
-
-              {animalDataToShow.compatibility && someCompatibility && (
-                <div className="flex flex-col">
-                  <p className="font-semibold text-sm">se lleva bien con:</p>
-                  <div className="flex gap-1 text-2xl justify-center">
-                    {animal.compatibility.dogs === 'si' && <span>🐶 </span>}
-                    {animal.compatibility.cats === 'si' && <span>🐱 </span>}
-                    {animal.compatibility.kids === 'si' && <span>👶 </span>}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="col-span-4 overflow-hidden min-h-0">
-            <AdjustableImage
-              imageUrls={currentImages}
-              width="100%"
-              height="100%"
-              className="text-green-dark"
-            />
-          </div>
-        </section>
+        <IndividualPoster
+          selectedFormat={selectedFormat}
+          selectedColorScheme={selectedColorScheme}
+          selectedTitle={selectedTitle}
+          titleSize={titleSize}
+          animal={animal}
+          animalDataToShow={animalDataToShow}
+          imageAdjustment={imageAdjustment}
+          pillOffsetX={pillOffsetX}
+          pillOffsetY={pillOffsetY}
+          onPillOffsetXChange={onPillOffsetXChange}
+          onPillOffsetYChange={onPillOffsetYChange}
+          pillOffsetLimits={pillOffsetLimits}
+          pillAlignment={pillAlignment}
+          nameSize={nameSize}
+          itemsSize={itemsSize}
+          infoText={infoText}
+          currentImages={currentImages}
+          selectedContacts={selectedContacts}
+          contacts={contacts}
+        />
       )}
-
-      <footer
-        style={{ backgroundColor: selectedColorScheme.accent }}
-        className="relative flex flex-col w-full pb-1"
-      >
-        <div
-          style={{
-            backgroundColor: selectedColorScheme.primary,
-            color: selectedColorScheme.primaryText,
-          }}
-          className="relative w-full flex items-center justify-around p-1"
-        >
-          <NextImage
-            src="/logo300.webp"
-            alt="Logo de Adopta"
-            width={80}
-            height={80}
-            priority
-            className="object-contain shrink-0"
-          />
-          {selectedContacts.length > 0 && (
-            <div className="flex flex-col gap-0.5 items-center justify-around">
-              <p className="text-sm text-center font-bold">
-                Contacto{`${selectedContacts.length > 1 ? 's:' : ':'}`}
-              </p>
-
-              {selectedContacts.map((contactIndex) => {
-                const contact = contacts[contactIndex];
-                if (!contact) return null;
-
-                return (
-                  <div key={contact.phone} className="flex flex-col gap-0.5 items-center">
-                    <p className="text-green-dark text-sm text-center font-bold bg-cream-light px-1 rounded">
-                      {formatPhone({
-                        countryCode: contact.countryCode,
-                        phone: contact.phone,
-                      })}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          <QRCode
-            value={`www.porlosanimalesmaldonado.org/adopta/${animal.id}`}
-            size={60}
-            level="H"
-          />
-        </div>
-        <p className="text-xs text-cream-light text-center">
-          {`www.porlosanimalesmaldonado.org/adopta/${animal.id}`}
-        </p>
-      </footer>
     </div>
   );
 }

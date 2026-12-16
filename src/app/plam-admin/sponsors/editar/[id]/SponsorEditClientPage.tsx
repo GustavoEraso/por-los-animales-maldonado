@@ -239,16 +239,16 @@ export default function SponsorEditClientPage({
     <ProtectedRoute requiredRole="admin" redirectPath="/plam-admin">
       <section className="flex flex-col gap-6 justify-center items-center p-8 lg:px-32 w-full">
         <ReturnButton />
-        <h1 className="text-4xl font-bold">Editar Sponsor</h1>
+        <h1 className="admin-title">Editar Sponsor</h1>
         <p>Modificá los datos del sponsor. El contenido de la tarjeta se arma con secciones.</p>
         <div className="grid gap-8 w-full max-w-5xl lg:grid-cols-2 items-start">
           <form onSubmit={handleSubmit} autoComplete="off" className="flex flex-col gap-4 w-full">
             <div className="flex flex-col gap-2">
               <div>
                 <p className="font-semibold">
-                  Logo <span className="text-red-500">*</span>
+                  Logo <span className="text-signal">*</span>
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink/60">
                   Subí y recortá el logo del colaborador. Se recomienda una imagen con fondo
                   transparente.
                 </p>
@@ -260,7 +260,7 @@ export default function SponsorEditClientPage({
                     <button
                       type="button"
                       onClick={() => handleImageDelete(sponsor.image.imgId)}
-                      className="bg-white rounded-full w-8 h-8 absolute top-1 right-1 shadow z-10"
+                      className="bg-paper-light rounded-full w-8 h-8 absolute top-1 right-1 shadow z-10"
                     >
                       ✕
                     </button>
@@ -269,7 +269,7 @@ export default function SponsorEditClientPage({
                       alt={sponsor.image.imgAlt}
                       width={200}
                       height={200}
-                      className="object-contain rounded-lg border"
+                      className="object-contain rounded-2xl border-2"
                     />
                   </div>
                 ) : (
@@ -292,7 +292,7 @@ export default function SponsorEditClientPage({
 
             <div className="flex flex-col gap-1">
               <label htmlFor="name" className="font-semibold">
-                Nombre <span className="text-red-500">*</span>
+                Nombre <span className="text-signal">*</span>
               </label>
               <input
                 id="name"
@@ -301,7 +301,7 @@ export default function SponsorEditClientPage({
                 value={sponsor.name}
                 onChange={handleChange}
                 placeholder="Ej: Raciones La Coronilla"
-                className="border rounded px-3 py-2 w-full"
+                className="border-2 rounded-2xl px-3 py-2 w-full"
                 required
               />
             </div>
@@ -343,12 +343,12 @@ export default function SponsorEditClientPage({
                   />
                   <span
                     aria-hidden="true"
-                    className="w-12 shrink-0 text-right text-sm font-semibold text-green-dark"
+                    className="w-12 shrink-0 text-right text-sm font-semibold text-ink"
                   >
                     {sponsor.logoWidth ?? 100}%
                   </span>
                 </div>
-                <p id="logo-width-help" className="text-xs text-gray-500">
+                <p id="logo-width-help" className="text-xs text-ink/60">
                   Ajustá el ancho del logo dentro de la tarjeta. 100% ocupa todo el ancho
                   disponible.
                 </p>
@@ -362,7 +362,7 @@ export default function SponsorEditClientPage({
 
             <button
               type="submit"
-              className="bg-green-forest text-white px-6 py-3 rounded-lg hover:bg-green-dark transition-colors font-semibold"
+              className="bg-green-forest text-paper-light px-6 py-3 rounded-2xl hover:bg-green-dark transition-colors font-semibold"
             >
               Guardar cambios
             </button>
@@ -370,8 +370,8 @@ export default function SponsorEditClientPage({
 
           <aside className="flex flex-col gap-3 w-full lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-3">
             <div>
-              <h2 className="text-xl font-bold text-green-dark">Vista previa en Donaciones</h2>
-              <p className="text-sm text-gray-500">
+              <h2 className="text-xl font-bold text-ink">Vista previa en Donaciones</h2>
+              <p className="text-sm text-ink/60">
                 {sponsor.showInDonations
                   ? 'Así se verá la tarjeta con los datos que estás editando.'
                   : 'La tarjeta no se mostrará en Donaciones.'}
@@ -380,13 +380,13 @@ export default function SponsorEditClientPage({
             {sponsor.showInDonations ? (
               <>
                 <SponsorCard sponsor={sponsor} preview />
-                <p className="text-xs text-gray-400">
+                <p className="text-xs text-ink/50">
                   La tarjeta se publica si agregás al menos una sección con contenido. El link del
                   sponsor se usa en los carruseles de logos.
                 </p>
               </>
             ) : (
-              <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center text-sm text-gray-500">
+              <div className="rounded-2xl border-2 border-dashed border-ink/15 bg-paper p-6 text-center text-sm text-ink/60">
                 Activá &quot;Mostrar en Donaciones&quot; para ver la vista previa de la tarjeta.
               </div>
             )}

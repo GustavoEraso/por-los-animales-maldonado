@@ -12,7 +12,13 @@ import AnimalDataControls from './components/AnimalDataControls';
 import ColorSchemeControls from './components/ColorSchemeControls';
 import FormatControls from './components/FormatControls';
 import TitleControls from './components/TitleControls';
-import SharePreview from './components/SharePreview';
+import SharePreview, { type PosterImageAdjustment } from './components/SharePreview';
+import ImageAdjustmentPanel from './components/ImageAdjustmentPanel';
+import AdjustmentModal from './components/AdjustmentModal';
+import PillControls from './components/PillControls';
+import { getPillOffsetLimits, type PillAlignment } from './components/poster/pillLayout';
+import { POSTER_TITLES } from './components/poster/posterTitles';
+import { getButtonClass } from '@/lib/uiStyles';
 // import { CheckIcon } from '@/components/Icons';
 
 interface ColorScheme {
@@ -25,6 +31,14 @@ interface ColorScheme {
 }
 
 const colorSchemes: ColorScheme[] = [
+  {
+    name: 'Clásico PLAM',
+    primary: '#ffd21e',
+    secondary: '#28551f',
+    primaryText: '#241f19',
+    secondaryText: '#fffdf7',
+    accent: '#241f19',
+  },
   {
     name: 'Cielo de Paseo',
     primary: '#7bb1df',
@@ -132,7 +146,7 @@ const formatPresets: FormatPreset[] = [
   { key: 'story', label: 'Historia (9:16)', width: 324, height: 576 },
 ];
 
-const titles = ['EN ADOPCIóN RESPONSABLE', 'NECESITA TRANSITORIO', 'NECESITA TU AYUDA'];
+const titles = POSTER_TITLES;
 const MIN_LOADING_TIME = 600;
 
 interface CompartirClientProps {
@@ -174,17 +188,44 @@ function CompartirContain({
   const [shareMode, setShareMode] = useState<ShareMode>('individual');
   const [includeUnavailableInLitter, setIncludeUnavailableInLitter] = useState(false);
   const [litterRowsMode, setLitterRowsMode] = useState<LitterRowsMode>('auto');
+  const [litterSubtitle, setLitterSubtitle] = useState('');
+  const [litterNameSizeOverride, setLitterNameSizeOverride] = useState<number | null>(null);
   const [selectedLitterAnimalIds, setSelectedLitterAnimalIds] = useState<string[]>([]);
   const [isCapturing, setIsCapturing] = useState(false);
 
   const animal = initialAnimal;
 
-  const [nameSize, setNameSize] = useState(30);
-  const [titleSize, setTitleSize] = useState(30);
-  const [itemsSize, setItemsSize] = useState(20);
+  const [nameSize, setNameSize] = useState(60);
+  const [titleSize, setTitleSize] = useState(20);
+  const [itemsSize, setItemsSize] = useState(16);
+  const [pillOffsetX, setPillOffsetX] = useState(0);
+  const [pillOffsetY, setPillOffsetY] = useState(0);
+  const [pillAlignment, setPillAlignment] = useState<PillAlignment>('left');
+
+  const [isImageAdjustOpen, setIsImageAdjustOpen] = useState(false);
+  const [isPillAdjustOpen, setIsPillAdjustOpen] = useState(false);
+  const [backgroundImageIndex, setBackgroundImageIndex] = useState(0);
+  const [backgroundScale, setBackgroundScale] = useState(1);
+  const [backgroundPositionX, setBackgroundPositionX] = useState(0);
+  const [backgroundPositionY, setBackgroundPositionY] = useState(0);
+  const [backgroundPositionRange, setBackgroundPositionRange] = useState({ x: 0, y: 0 });
+
+  const backgroundImageAdjustment: PosterImageAdjustment = {
+    imageIndex: backgroundImageIndex,
+    scale: backgroundScale,
+    positionX: backgroundPositionX,
+    positionY: backgroundPositionY,
+    onImageIndexChange: setBackgroundImageIndex,
+    onScaleChange: setBackgroundScale,
+    onPositionXChange: setBackgroundPositionX,
+    onPositionYChange: setBackgroundPositionY,
+    onPositionRangeChange: setBackgroundPositionRange,
+  };
 
   const [selectedColorScheme, setSelectedColorScheme] = useState<ColorScheme>(colorSchemes[0]);
   const [selectedFormat, setSelectedFormat] = useState<FormatPreset>(formatPresets[0]);
+
+  const pillOffsetLimits = getPillOffsetLimits(selectedFormat.width, selectedFormat.height);
   const [selectedTitle, setSelectedTitle] = useState(titles[0]);
   const [infoText, setInfoText] = useState('');
 
@@ -195,8 +236,8 @@ function CompartirContain({
     lifeStage: true,
     size: false,
     compatibility: true,
-    isSterilized: false,
-    isAvailable: false,
+    isSterilized: true,
+    isAvailable: true,
   };
 
   const [animalDataToShow, setAnimalDataToShow] =
@@ -292,11 +333,13 @@ function CompartirContain({
 
   const visibleLitterAnimalsInGrid = visibleLitterAnimals;
 
-  const litterNameTextClass = useMemo(() => {
-    if (visibleLitterAnimalsInGrid.length >= 7) return 'text-[10px]';
-    if (visibleLitterAnimalsInGrid.length >= 5) return 'text-xs';
-    return 'text-sm';
+  const autoLitterNameFontSize = useMemo(() => {
+    if (visibleLitterAnimalsInGrid.length >= 7) return 10;
+    if (visibleLitterAnimalsInGrid.length >= 5) return 12;
+    return 14;
   }, [visibleLitterAnimalsInGrid.length]);
+
+  const litterNameFontSize = litterNameSizeOverride ?? autoLitterNameFontSize;
 
   const isLitterShareActive = shareMode === 'litter' && canUseLitterMode;
 
@@ -383,29 +426,29 @@ function CompartirContain({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-cream-light to-amber-sunset">
+      <div className="min-h-screen bg-paper">
         <Loader />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
+        <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-3 lg:gap-8 lg:p-8">
           <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm ">
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
+            <section className="flex h-96 flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
             </section>
-            <section className="flex flex-col h-96 gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm ">
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
-              <div className="skeleton w-full h-16 rounded outline outline-amber-sunset" />
+            <section className="flex h-96 flex-col gap-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
+              <div className="h-16 w-full animate-pulse rounded-2xl bg-ink/10" />
             </section>
           </aside>
 
-          <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-amber-sunset shadow-sm  p-16">
-            <section className="flex flex-col gap-3 items-center sticky top-2">
-              <div className="skeleton flex flex-col items-center w-80 h-96 overflow-hidden select-none outline outline-amber-sunset rounded" />
-              <div className="skeleton text-transparent px-4 py-2 rounded">cargando...</div>
+          <main className="flex w-full flex-col items-center gap-8 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-8 lg:col-span-2 lg:p-16">
+            <section className="sticky top-24 flex flex-col items-center gap-3">
+              <div className="h-96 w-80 animate-pulse overflow-hidden rounded-2xl bg-ink/10" />
+              <div className="skeleton text-transparent px-4 py-2 rounded-2xl">cargando...</div>
             </section>
           </main>
         </div>
@@ -414,21 +457,24 @@ function CompartirContain({
   }
   if (!animal?.id) {
     return (
-      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+      <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-paper-light">
         <h1 className="text-2xl font-bold">ups parece que no encontramos el animal...</h1>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cream-light to-amber-sunset">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 p-1 sm:p-8">
+    <div className="min-h-screen bg-paper">
+      <div className="grid grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-3 lg:gap-8 lg:p-8">
         <aside className="flex flex-col gap-6 lg:col-span-1 w-full">
           <LitterModeControls
             shareMode={shareMode}
             canUseLitterMode={canUseLitterMode}
             includeUnavailableInLitter={includeUnavailableInLitter}
             litterRowsMode={litterRowsMode}
+            litterSubtitle={litterSubtitle}
+            nameSize={litterNameFontSize}
+            isNameSizeAuto={litterNameSizeOverride === null}
             visibleLitterCount={visibleLitterAnimalsInGrid.length}
             totalLitterCount={litterAnimals.length}
             selectableLitterAnimals={selectableLitterAnimals}
@@ -436,6 +482,9 @@ function CompartirContain({
             onShareModeChange={setShareMode}
             onIncludeUnavailableChange={setIncludeUnavailableInLitter}
             onLitterRowsModeChange={setLitterRowsMode}
+            onLitterSubtitleChange={setLitterSubtitle}
+            onNameSizeChange={setLitterNameSizeOverride}
+            onNameSizeReset={() => setLitterNameSizeOverride(null)}
             onToggleLitterAnimal={handleToggleLitterAnimal}
           />
 
@@ -469,46 +518,46 @@ function CompartirContain({
             onTitleSizeChange={setTitleSize}
           />
 
-          <AnimalDataControls
-            isLitterShareActive={isLitterShareActive}
-            someCompatibility={someCompatibility}
-            animalDataToShow={animalDataToShow}
-            nameSize={nameSize}
-            itemsSize={itemsSize}
-            infoText={infoText}
-            onAnimalDataToShowChange={handleAnimalDataToShow}
-            onNameSizeChange={setNameSize}
-            onItemsSizeChange={setItemsSize}
-            onInfoTextChange={setInfoText}
-          />
-          {/* <section className="flex flex-col gap-6 p-6 rounded-xl border border-amber-sunset py-6 shadow-sm bg-amber-50">
+          {!isLitterShareActive && (
+            <AnimalDataControls
+              someCompatibility={someCompatibility}
+              animalDataToShow={animalDataToShow}
+              nameSize={nameSize}
+              infoText={infoText}
+              onAnimalDataToShowChange={handleAnimalDataToShow}
+              onNameSizeChange={setNameSize}
+              onInfoTextChange={setInfoText}
+            />
+          )}
+
+          {/* <section className="flex flex-col gap-6 p-6 rounded-sticker border-2 border-ink/10 bg-paper-light p-6 shadow-sticker-sm">
             <div className="space-y-3">
               <h3 className="leading-none font-semibold text-2xl">Contactos a mostrar</h3>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-ink/70">
                 Selecciona uno o más contactos para mostrar en la imagen
               </p>
               {contacts.map((contact, index) => (
                 <div
                   key={index}
-                  className={`p-3 rounded-lg border-2 cursor-pointer transition-all hover:shadow-md ${
+                  className={`p-3 rounded-2xl border-2 cursor-pointer transition-all hover:shadow-sticker ${
                     selectedContacts.includes(index)
-                      ? 'border-red-600 bg-red-50'
-                      : 'border-gray-200 hover:border-red-300'
+                      ? 'border-green-forest bg-green-forest/10'
+                      : 'border-ink/10 hover:border-green-forest/40'
                   }`}
                   onClick={() => handleContactToggle(index)}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col gap-1">
-                      <span className="font-medium text-gray-900">{contact.name}</span>
-                      <span className="text-sm text-gray-600">
+                      <span className="font-medium text-ink">{contact.name}</span>
+                      <span className="text-sm text-ink/70">
                         {formatPhone({ countryCode: contact.countryCode, phone: contact.phone })}
                       </span>
                     </div>
                     <div
-                      className={`w-5 h-5 rounded border-2 flex items-center justify-center ${
+                      className={`w-5 h-5 rounded-2xl border-2 flex items-center justify-center ${
                         selectedContacts.includes(index)
-                          ? 'bg-red-600 border-red-600'
-                          : 'border-gray-300'
+                          ? 'bg-green-forest border-green-forest'
+                          : 'border-ink/15'
                       }`}
                     >
                       {selectedContacts.includes(index) && <CheckIcon size={12} color="white" />}
@@ -521,13 +570,13 @@ function CompartirContain({
               <div className="flex gap-2 flex-wrap">
                 <button
                   onClick={() => setSelectedContacts(contacts.map((_, index) => index))}
-                  className="px-3 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+                  className="px-3 py-1 text-xs bg-ink text-paper-light rounded-2xl hover:bg-ink/90 transition-colors"
                 >
                   Seleccionar todos
                 </button>
                 <button
                   onClick={() => setSelectedContacts([])}
-                  className="px-3 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+                  className="px-3 py-1 text-xs bg-ink/40 text-paper-light rounded-2xl hover:bg-ink/60 transition-colors"
                 >
                   Deseleccionar todos
                 </button>
@@ -536,8 +585,8 @@ function CompartirContain({
           </section> */}
         </aside>
 
-        <main className="lg:col-span-2 flex flex-col gap-8 items-center w-full rounded-xl border border-amber-sunset  shadow-sm bg-amber-50 p-16">
-          <section className="flex flex-col gap-3 items-center sticky top-2 ">
+        <main className="flex w-full flex-col items-center gap-8 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-8 lg:col-span-2 lg:p-16">
+          <section className="sticky top-24 flex flex-col items-center gap-3">
             {/* Área que se captura */}
             <SharePreview
               areaRef={areaRef}
@@ -549,9 +598,17 @@ function CompartirContain({
               visibleLitterAnimals={visibleLitterAnimalsInGrid}
               litterAnimalsCount={litterAnimals.length}
               litterGridRows={litterRowCount}
-              litterNameTextClass={litterNameTextClass}
+              litterNameFontSize={litterNameFontSize}
+              litterSubtitle={litterSubtitle}
               animal={animal}
               animalDataToShow={animalDataToShow}
+              imageAdjustment={backgroundImageAdjustment}
+              pillOffsetX={pillOffsetX}
+              pillOffsetY={pillOffsetY}
+              onPillOffsetXChange={setPillOffsetX}
+              onPillOffsetYChange={setPillOffsetY}
+              pillOffsetLimits={pillOffsetLimits}
+              pillAlignment={pillAlignment}
               nameSize={nameSize}
               itemsSize={itemsSize}
               infoText={infoText}
@@ -561,14 +618,99 @@ function CompartirContain({
               contacts={contacts}
             />
 
-            {/* Botón descarga */}
-            <button
-              onClick={capturar}
-              disabled={isCapturing}
-              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {isCapturing ? 'Generando...' : 'Descargar'}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                onClick={capturar}
+                disabled={isCapturing}
+                className={getButtonClass(
+                  'primary',
+                  'min-h-11 px-5 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60'
+                )}
+              >
+                {isCapturing ? 'Generando...' : 'Descargar'}
+              </button>
+
+              {!isLitterShareActive && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsImageAdjustOpen((isOpen) => !isOpen);
+                      setIsPillAdjustOpen(false);
+                    }}
+                    className={getButtonClass('secondary', 'min-h-11 px-5 py-2.5 text-sm')}
+                    aria-expanded={isImageAdjustOpen}
+                  >
+                    Ajustar imagen
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsPillAdjustOpen((isOpen) => !isOpen);
+                      setIsImageAdjustOpen(false);
+                    }}
+                    className={getButtonClass('secondary', 'min-h-11 px-5 py-2.5 text-sm')}
+                    aria-expanded={isPillAdjustOpen}
+                  >
+                    Píldoras
+                  </button>
+                </>
+              )}
+            </div>
+
+            {!isLitterShareActive && (
+              <>
+                <AdjustmentModal
+                  isOpen={isImageAdjustOpen}
+                  title="Ajustar imagen"
+                  onClose={() => setIsImageAdjustOpen(false)}
+                >
+                  <ImageAdjustmentPanel
+                    scale={backgroundScale}
+                    positionX={backgroundPositionX}
+                    positionY={backgroundPositionY}
+                    positionRange={backgroundPositionRange}
+                    imageCount={currentImages.length}
+                    imageIndex={backgroundImageIndex}
+                    onScaleChange={setBackgroundScale}
+                    onPositionXChange={setBackgroundPositionX}
+                    onPositionYChange={setBackgroundPositionY}
+                    onImageIndexChange={setBackgroundImageIndex}
+                  />
+                </AdjustmentModal>
+
+                <AdjustmentModal
+                  isOpen={isPillAdjustOpen}
+                  title="Píldoras"
+                  onClose={() => setIsPillAdjustOpen(false)}
+                >
+                  <PillControls
+                    itemsSize={itemsSize}
+                    offsetX={pillOffsetX}
+                    offsetY={pillOffsetY}
+                    offsetLimits={pillOffsetLimits}
+                    alignment={pillAlignment}
+                    onItemsSizeChange={setItemsSize}
+                    onOffsetXChange={setPillOffsetX}
+                    onOffsetYChange={setPillOffsetY}
+                    onAlignmentChange={setPillAlignment}
+                    onReset={() => {
+                      setItemsSize(16);
+                      setPillOffsetX(0);
+                      setPillOffsetY(0);
+                      setPillAlignment('left');
+                    }}
+                  />
+                </AdjustmentModal>
+              </>
+            )}
+
+            {!isLitterShareActive && (
+              <p className="max-w-[280px] text-center text-[11px] font-semibold leading-snug text-ink/50">
+                Ajustá el fondo y las píldoras desde los botones de arriba.
+              </p>
+            )}
           </section>
         </main>
       </div>

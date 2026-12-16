@@ -1,220 +1,274 @@
 'use client';
-import React from 'react';
+
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
 import SmartLink from '@/lib/SmartLink';
 import { navLinks } from '@/lib/navLinks';
-import styles from './styles.module.css';
-import { ChevronDownIcon, MenuIcon, XIcon } from '../Icons';
-
-import { useEffect, useState } from 'react';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
 import { auth } from '@/firebase';
 import { logger } from '@/lib/logger';
+import {
+  ChevronDownIcon,
+  HeartIcon,
+  HomeIcon,
+  MenuIcon,
+  PetsIcon,
+  StarIcon,
+  UserIcon,
+  XIcon,
+} from '../Icons';
 
 /**
- * Main navigation header component with responsive menu and authentication features.
+ * Main navigation header for the public site.
  *
- * Renders the website header with logo, navigation menu, authentication status,
- * and responsive mobile menu. Includes login/logout functionality and admin dashboard
- * access for authenticated users.
+ * Renders a sticky cream bar with the PLAM logo, rounded navigation pills,
+ * authentication actions and a full-screen mobile menu.
  *
- * @returns {React.ReactElement} The rendered header component
+ * @returns The rendered header
  *
  * @example
- * // Basic usage
  * <Header />
  */
 export default function Header(): React.ReactElement {
   const router = useRouter();
-
   const [isUserLoggedIn, setIsUserLoggedIn] = useState<boolean>(false);
-
-  const handleLogout = () => {
-    signOut(auth)
-      .then(() => {
-        // Successful logout, redirect user
-        router.replace('/');
-      })
-      .catch((error) => {
-        logger({ level: 'error', code: 'LOGOUT_ERROR', message: 'Error al cerrar sesión:', data: error });
-      });
-  };
+  const [visible, setVisible] = useState<boolean>(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        setIsUserLoggedIn(false);
-      } else {
-        setIsUserLoggedIn(true);
-      }
+      setIsUserLoggedIn(Boolean(user));
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, []);
 
-  const [visible, setVisible] = useState<boolean>(false);
+  useEffect(() => {
+    document.body.style.overflow = visible ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [visible]);
+
+  const handleLogout = (): void => {
+    signOut(auth)
+      .then(() => {
+        router.replace('/');
+      })
+      .catch((error) => {
+        logger({
+          level: 'error',
+          code: 'LOGOUT_ERROR',
+          message: 'Error al cerrar sesión:',
+          data: error,
+        });
+      });
+  };
+
+  const getNavIcon = (url: string): React.ReactNode => {
+    switch (url) {
+      case '/':
+        return <HomeIcon size={18} color="currentColor" title="Inicio" />;
+      case '/adopta':
+        return <PetsIcon size={18} color="currentColor" title="Adoptá" />;
+      case '/donaciones':
+        return <HeartIcon size={18} color="currentColor" title="Doná" />;
+      case '/involucrate':
+        return <StarIcon size={18} color="currentColor" title="Involucrate" />;
+      case '/nosotros':
+        return <UserIcon size={18} color="currentColor" title="Nosotros" />;
+      default:
+        return null;
+    }
+  };
 
   return (
-    <header className="flex justify-between w-full items-center relative z-50 bg-white shadow-md p-4">
-      <SmartLink
-        href="/"
-        className="w-32 h-32 flex-shrink-0"
-        aria-label="Ir al inicio - Por los animales Maldonado"
-      >
-        <img
-          className="block w-32 h-32 object-contain"
-          src="/logo300.webp"
-          alt="logo de por los animales maldonado"
-        />
-      </SmartLink>
-      <nav className="hidden md:block">
-        <ul className="flex space-x-4 text-md flex-wrap justify-center bg-white">
-          {navLinks.map((link) => (
-            <li className="group relative flex flex-col items-center" key={link.id + 'desktop'}>
-              <SmartLink
-                className={`inline-flex items-center gap-1 relative text-center p-2 ${styles.outline_bottom}`}
-                href={link.url}
-                aria-label={`Enlace a ${link.name}`}
-              >
-                {link.name}
+    <header className="sticky top-0 z-[60] w-full border-b-2 border-ink/10 bg-paper">
+      <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <SmartLink
+          href="/"
+          className="flex shrink-0 items-center gap-2"
+          aria-label="Ir al inicio - Por los animales Maldonado"
+        >
+          <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-ink/10 bg-paper-light p-1 shadow-sticker-sm">
+            <img
+              className="block h-full w-full object-contain"
+              src="/logo300.webp"
+              alt="Logo de Por los Animales Maldonado"
+            />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+              PLAM
+            </span>
+            <span className="mt-0.5 hidden text-[9px] font-extrabold uppercase tracking-[0.14em] text-ink/55 sm:block">
+              Por los Animales Maldonado
+            </span>
+          </span>
+        </SmartLink>
+
+        <nav className="hidden xl:block" aria-label="Navegación principal">
+          <ul className="flex items-center gap-1.5">
+            {navLinks.map((link) => (
+              <li className="group relative" key={`${link.id}-desktop`}>
+                <SmartLink
+                  href={link.url}
+                  aria-label={`Enlace a ${link.name}`}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink/10 bg-paper-light px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink shadow-sticker-sm transition-colors hover:bg-sun"
+                >
+                  {getNavIcon(link.url)}
+                  {link.name}
+                  {link.childs && (
+                    <ChevronDownIcon size={12} color="currentColor" title="Expandir menú" />
+                  )}
+                </SmartLink>
+
                 {link.childs && (
-                  <ChevronDownIcon
-                    size={12}
-                    color="currentColor"
-                    title="Expandir menú"
-                    className="w-3 h-3"
-                  />
-                )}
-              </SmartLink>
-              {link.childs && (
-                <ul className="absolute hidden group-hover:flex flex-col bottom-0 translate-y-full z-10 bg-white">
-                  {link.childs.map((child) => (
-                    <li key={child.id + 'desktop'}>
-                      <SmartLink
-                        className={`block text-center p-2 whitespace-nowrap ${styles.outline_bottom}`}
-                        href={child.url}
-                        aria-label={`Enlace a ${child.name}`}
-                      >
-                        {child.name}
-                      </SmartLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {isUserLoggedIn ? (
-        <div className="hidden md:flex justify-center items-stretch gap-4">
-          <SmartLink href="/plam-admin/animales/crear" variant="secondary">
-            <span className=" lg:hidden text-2xl ">+</span>
-            <span className="hidden lg:block">+ Nuevo Caso</span>
-          </SmartLink>
-          <SmartLink
-            variant="primary"
-            href={'/plam-admin'}
-            aria-label={'Enlace al panel de administración'}
-          >
-            Panel
-          </SmartLink>
-
-          <button
-            onClick={handleLogout}
-            className="w-fit inline-flex items-center justify-center rounded-full border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
-          >
-            Salir
-          </button>
-        </div>
-      ) : (
-        <div>
-          <SmartLink href="/donaciones" variant="primary">
-            Doná ahora
-          </SmartLink>
-        </div>
-      )}
-
-      {/* Menu button */}
-      <div className="bg-gray-200 p-2 rounded-md  md:hidden w-10 h-10 inline-flex items-center justify-center  border border-gray-100 bg-gradient-to-b from-gray-200 to-gray-300  text-lg font-semibold  shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0'">
-        <button
-          aria-label="boton menu"
-          onClick={(e) => {
-            e.preventDefault();
-            setVisible(!visible);
-          }}
-        >
-          <MenuIcon size={24} color="#5f6368" title="Abrir menú" />
-        </button>
-      </div>
-      {/* Responsive menu */}
-      <nav
-        className={`${visible ? 'block' : 'hidden'} md:hidden  fixed top-0 right-0 left-0 bottom-0 bg-gray-200 flex flex-col items-center overflow-scroll`}
-      >
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            setVisible(!visible);
-          }}
-          className="bg-gray-100 p-2 rounded-full self-end m-2"
-        >
-          <XIcon size={24} color="currentColor" title="Cerrar menú" className="w-6 h-6" />
-        </button>
-        <ul className="flex flex-col w-full gap-4 px-4 text-lg">
-          {isUserLoggedIn && (
-            <div className="flex flex-col-reverse justify-center items-center gap-4">
-              <SmartLink
-                className={`block text-center p-2 whitespace-nowrap text-2xl font-semibold ${styles.outline_bottom}`}
-                href={'/plam-admin'}
-                aria-label={'Enlace al panel de administración'}
-                onClick={() => setVisible(false)}
-              >
-                Panel
-              </SmartLink>
-
-              <button
-                onClick={handleLogout}
-                className=" block text-lg  text-white leading-tight p-2 bg-caramel-deep hover:bg-amber-sunset uppercase text-wrap text-center w-32 md:w-fit px-6 py-3 rounded-full"
-              >
-                Salir
-              </button>
-            </div>
-          )}
-
-          {navLinks.map((link) => (
-            <li key={link.id + 'mobile'} className="w-full rounded-2xl overflow-hidden">
-              {link.childs ? (
-                <>
-                  <h3 className="text-sm text-center font-bold">{link.name}:</h3>
-                  <ul className="pl-4">
+                  <ul className="absolute left-0 top-full z-10 hidden min-w-56 flex-col gap-1 rounded-sticker-lg border-2 border-ink/10 bg-paper-light p-2 text-ink shadow-sticker group-hover:flex">
                     {link.childs.map((child) => (
-                      <li key={child.id + 'mobile'} className="w-full rounded-2xl overflow-hidden">
+                      <li key={`${child.id}-desktop`}>
                         <SmartLink
-                          className="block text-center hover:bg-gray-300 p-2"
                           href={child.url}
+                          className="block rounded-full px-3 py-2 text-xs font-extrabold uppercase tracking-wide hover:bg-sun"
                           aria-label={`Enlace a ${child.name}`}
-                          onClick={() => setVisible(false)}
                         >
                           {child.name}
                         </SmartLink>
                       </li>
                     ))}
                   </ul>
-                </>
-              ) : (
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="hidden items-center gap-2 xl:flex">
+          {isUserLoggedIn ? (
+            <>
+              <SmartLink
+                href="/plam-admin/animales/crear"
+                variant="secondary"
+                className="px-3.5 py-2 text-xs"
+              >
+                + Nuevo caso
+              </SmartLink>
+              <SmartLink href="/plam-admin" variant="accent" className="px-3.5 py-2 text-xs">
+                Panel
+              </SmartLink>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="rounded-full border-2 border-ink/20 px-3.5 py-2 text-xs font-extrabold uppercase tracking-wide text-ink transition-colors hover:bg-sun"
+              >
+                Salir
+              </button>
+            </>
+          ) : (
+            <SmartLink href="/donaciones" variant="donate" className="px-5 py-2.5 text-sm">
+              <HeartIcon size={18} color="currentColor" title="Doná ahora" />
+              Doná ahora
+            </SmartLink>
+          )}
+        </div>
+
+        <button
+          type="button"
+          aria-label={visible ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={visible}
+          onClick={() => setVisible((previous) => !previous)}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink/15 bg-paper-light text-ink shadow-sticker-sm xl:hidden"
+        >
+          {visible ? (
+            <XIcon size={22} color="currentColor" title="Cerrar menú" />
+          ) : (
+            <MenuIcon size={22} color="currentColor" title="Abrir menú" />
+          )}
+        </button>
+      </div>
+
+      {visible && (
+        <nav
+          className="fixed inset-0 top-20 z-40 flex flex-col overflow-y-auto bg-paper px-4 py-6 text-ink xl:hidden"
+          aria-label="Navegación móvil"
+        >
+          <ul className="flex flex-col gap-3">
+            {navLinks.map((link) => (
+              <li key={`${link.id}-mobile`}>
                 <SmartLink
-                  className="block w-full text-center hover:bg-gray-300 p-2"
                   href={link.url}
                   onClick={() => setVisible(false)}
                   aria-label={`Enlace a ${link.name}`}
+                  className="flex items-center justify-between rounded-full border-2 border-ink/10 bg-paper-light px-5 py-4 font-display text-xl font-extrabold shadow-sticker-sm hover:bg-sun"
                 >
-                  {link.name}
+                  <span className="flex items-center gap-2">
+                    {getNavIcon(link.url)}
+                    {link.name}
+                  </span>
+                  <span aria-hidden="true">→</span>
                 </SmartLink>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
+
+                {link.childs && (
+                  <ul className="mt-2 flex flex-col gap-1.5 rounded-sticker-lg border-2 border-ink/10 bg-paper-light p-3">
+                    {link.childs.map((child) => (
+                      <li key={`${child.id}-mobile`}>
+                        <SmartLink
+                          href={child.url}
+                          onClick={() => setVisible(false)}
+                          className="block rounded-full px-4 py-2 text-sm font-extrabold uppercase tracking-wide hover:bg-sun"
+                          aria-label={`Enlace a ${child.name}`}
+                        >
+                          {child.name}
+                        </SmartLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-6 flex flex-col gap-3">
+            {isUserLoggedIn ? (
+              <>
+                <SmartLink
+                  href="/plam-admin/animales/crear"
+                  variant="secondary"
+                  onClick={() => setVisible(false)}
+                  className="w-full"
+                >
+                  + Nuevo caso
+                </SmartLink>
+                <SmartLink
+                  href="/plam-admin"
+                  variant="primary"
+                  onClick={() => setVisible(false)}
+                  className="w-full"
+                >
+                  Panel
+                </SmartLink>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-full border-2 border-ink/20 px-6 py-3 font-display text-base font-extrabold text-ink hover:bg-sun"
+                >
+                  Salir
+                </button>
+              </>
+            ) : (
+              <SmartLink
+                href="/donaciones"
+                variant="donate"
+                onClick={() => setVisible(false)}
+                className="w-full"
+              >
+                <HeartIcon size={20} color="currentColor" title="Doná ahora" />
+                Doná ahora
+              </SmartLink>
+            )}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }

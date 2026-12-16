@@ -2,13 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { Animal } from '@/types';
 import AdjustableImage from '@/elements/AdjustableImage';
+import { PetsIcon } from '@/components/Icons';
+
+import PosterStickerText from './poster/PosterStickerText';
 
 interface LitterGridSectionProps {
   animals: Animal[];
   rows: number;
-  nameTextClass: string;
-  secondaryBgColor: `#${string}`;
-  secondaryTextColor: `#${string}`;
+  nameFontSize: number;
+  nameFillColor: string;
 }
 
 interface LitterImageAdjustments {
@@ -67,21 +69,17 @@ function splitAnimalsByRows(animals: Animal[], requestedRows: number): Animal[][
  * <LitterGridSection
  *   animals={visibleLitterAnimals}
  *   rows={2}
- *   nameTextClass="text-xs"
- *   secondaryBgColor="#fbf7ea"
- *   secondaryTextColor="#272727"
+ *   nameFontSize={12}
+ *   nameFillColor="#ffd21e"
  * />
  */
 export default function LitterGridSection({
   animals,
   rows,
-  nameTextClass,
-  secondaryBgColor,
-  secondaryTextColor,
+  nameFontSize,
+  nameFillColor,
 }: LitterGridSectionProps) {
   const MIN_SCALE = 1;
-  const TEXT_OUTLINE_SHADOW =
-    '0 1px 1.5px rgba(0,0,0,0.55), 0 0 1px rgba(0,0,0,0.3)';
 
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
   const [isAdjustPopupOpen, setIsAdjustPopupOpen] = useState(false);
@@ -279,13 +277,7 @@ export default function LitterGridSection({
   }, [dragState, isAdjustPopupOpen]);
 
   return (
-    <section
-      style={{
-        backgroundColor: secondaryBgColor,
-        color: secondaryTextColor,
-      }}
-      className="relative w-full overflow-hidden flex-1 min-h-0 p-0.5"
-    >
+    <section className="relative flex min-h-0 w-full flex-1 flex-col gap-1 overflow-hidden px-1 py-1">
       {selectedAnimal && isAdjustPopupOpen && (
         <div
           data-html2canvas-ignore
@@ -294,12 +286,12 @@ export default function LitterGridSection({
             top: '50%',
             transform: `translate(calc(-50% + ${popupOffset.x}px), calc(-50% + ${popupOffset.y}px))`,
           }}
-          className="fixed z-[120] w-[min(92vw,24rem)] rounded-lg border border-black/20 bg-white/95 px-2 py-1.5 text-black shadow-xl"
+          className="fixed z-[120] w-[min(92vw,24rem)] rounded-2xl border-2 border-ink/20 bg-paper-light/95 px-2 py-1.5 text-ink shadow-sticker-lg"
         >
           <div
             data-html2canvas-ignore
             onPointerDown={handlePopupPointerDown}
-            className="mb-1 rounded border border-dashed border-black/25 bg-black/5 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide cursor-move select-none touch-none"
+            className="mb-1 rounded-2xl border-2 border-dashed border-ink/25 bg-ink/5 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide cursor-move select-none touch-none"
           >
             Arrastrar
           </div>
@@ -314,7 +306,7 @@ export default function LitterGridSection({
               </span>
               <button
                 type="button"
-                className="rounded border border-black/20 bg-white px-2 py-0.5 text-[11px] font-bold"
+                className="rounded-2xl border-2 border-ink/20 bg-paper-light px-2 py-0.5 text-[11px] font-bold"
                 onClick={() => {
                   setDragState(null);
                   setIsAdjustPopupOpen(false);
@@ -330,14 +322,14 @@ export default function LitterGridSection({
             <button
               type="button"
               disabled={selectedAdjustments.scale <= MIN_SCALE}
-              className="flex-1 rounded border border-black/20 bg-white px-2 py-1 text-xs font-semibold disabled:opacity-50"
+              className="flex-1 rounded-2xl border-2 border-ink/20 bg-paper-light px-2 py-1 text-xs font-semibold disabled:opacity-50"
               onClick={() => handleSelectedZoomChange(-0.05)}
             >
               - zoom
             </button>
             <button
               type="button"
-              className="flex-1 rounded border border-black/20 bg-white px-2 py-1 text-xs font-semibold"
+              className="flex-1 rounded-2xl border-2 border-ink/20 bg-paper-light px-2 py-1 text-xs font-semibold"
               onClick={() => handleSelectedZoomChange(0.05)}
             >
               + zoom
@@ -345,7 +337,7 @@ export default function LitterGridSection({
             <button
               type="button"
               disabled={(selectedAnimal.images?.length || 0) <= 1}
-              className="flex-1 rounded border border-black/20 bg-white px-2 py-1 text-xs font-semibold disabled:opacity-50"
+              className="flex-1 rounded-2xl border-2 border-ink/20 bg-paper-light px-2 py-1 text-xs font-semibold disabled:opacity-50"
               onClick={() => handleSelectedImageChange(-1)}
             >
               anterior
@@ -353,7 +345,7 @@ export default function LitterGridSection({
             <button
               type="button"
               disabled={(selectedAnimal.images?.length || 0) <= 1}
-              className="flex-1 rounded border border-black/20 bg-white px-2 py-1 text-xs font-semibold disabled:opacity-50"
+              className="flex-1 rounded-2xl border-2 border-ink/20 bg-paper-light px-2 py-1 text-xs font-semibold disabled:opacity-50"
               onClick={() => handleSelectedImageChange(1)}
             >
               siguiente
@@ -414,7 +406,7 @@ export default function LitterGridSection({
 
       <div className="flex flex-col gap-0.5 w-full h-full">
         {animals.length === 0 && (
-          <article className="col-span-full h-full flex items-center justify-center rounded-sm border border-black/10 bg-white/70 p-3 text-center">
+          <article className="col-span-full h-full flex items-center justify-center rounded-sticker border-2 border-ink/10 bg-paper-light/80 p-3 text-center">
             <p className="text-sm font-semibold">
               No hay integrantes para mostrar con los filtros seleccionados.
             </p>
@@ -422,25 +414,37 @@ export default function LitterGridSection({
         )}
 
         {rowsOfAnimals.map((animalsInRow, rowIndex) => (
-          <div key={`row-${rowIndex}`} className="flex-1 min-h-0 w-full flex gap-0.5">
-            {animalsInRow.map((litterAnimal) => {
+          <div key={`row-${rowIndex}`} className="flex w-full min-h-0 flex-1 gap-1">
+            {animalsInRow.map((litterAnimal, animalIndex) => {
               const images = imageUrlsByAnimalId.get(litterAnimal.id) || [];
               const gender = litterAnimal.gender || '';
               const adjustments = getAnimalAdjustments(litterAnimal.id);
               const isSelected = litterAnimal.id === effectiveSelectedAnimalId;
+              const rotation = (rowIndex + animalIndex) % 2 === 0 ? '-rotate-1' : 'rotate-1';
+              const genderFillColor =
+                gender === 'hembra' ? '#ff9eb5' : gender === 'macho' ? '#ffd21e' : '#fffdf7';
+              const genderLabel =
+                gender === 'hembra' ? 'Hembra' : gender === 'macho' ? 'Macho' : 'Sin info';
+              const nameOutlineWidth = nameFontSize >= 13 ? 3 : 2;
+              const nameOuterWidth = nameFontSize >= 13 ? 6 : 4;
+              const genderFontSize = Math.max(7, nameFontSize - 4);
 
               return (
                 <article
                   key={litterAnimal.id}
-                  className="relative flex-1 min-w-0 overflow-hidden rounded-sm border border-black/10"
+                  className={`litter-card relative min-w-0 flex-1 overflow-hidden rounded-2xl border-[3px] border-paper-light bg-paper-light ${rotation}`}
                 >
+                  <span className="absolute left-1 top-1 z-10 flex h-5 w-5 items-center justify-center rounded-full border border-paper-light bg-paper-light/90 text-ink shadow-[0_2px_0_rgb(36_31_25_/_0.12)]">
+                    <PetsIcon size={12} color="currentColor" title="Huella" />
+                  </span>
+
                   <button
                     type="button"
                     data-html2canvas-ignore
-                    className={`absolute top-1 right-1 z-10 rounded-full px-2 py-0.5 text-[11px] font-bold border ${
+                    className={`absolute right-1 top-1 z-10 rounded-full border-2 px-1.5 py-0.5 text-[9px] font-bold ${
                       isSelected
-                        ? 'bg-amber-200 border-amber-400 text-black'
-                        : 'bg-white/90 border-black/20 text-black'
+                        ? 'border-green-forest bg-green-forest text-paper-light'
+                        : 'border-ink/20 bg-paper-light/90 text-ink'
                     }`}
                     onClick={() => handleAdjustButtonClick(litterAnimal.id)}
                   >
@@ -473,21 +477,31 @@ export default function LitterGridSection({
                       updateAnimalPositionRange(litterAnimal.id, nextRange)
                     }
                     showControls={false}
-                    className="w-full h-full object-cover"
+                    className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-x-0 bottom-0 text-white px-1.5 py-1">
-                    <p
-                      style={{ textShadow: TEXT_OUTLINE_SHADOW }}
-                      className={`${nameTextClass} font-extrabold uppercase truncate`}
-                    >
-                      {litterAnimal.name || 'Sin nombre'}
-                    </p>
-                    <p
-                      style={{ textShadow: TEXT_OUTLINE_SHADOW }}
-                      className="text-[10px] uppercase tracking-wide"
-                    >
-                      {gender ? gender : 'Sin información'}
-                    </p>
+
+                  <div className="absolute inset-x-0.5 bottom-0.5 z-10 flex flex-col items-center gap-0">
+                    <PosterStickerText
+                      text={(litterAnimal.name || 'Sin nombre').toUpperCase()}
+                      fillColor={nameFillColor}
+                      outlineColor="#241f19"
+                      outerColor="#fffdf7"
+                      outlineWidth={nameOutlineWidth}
+                      outerWidth={nameOuterWidth}
+                      fontSize={nameFontSize}
+                      letterSpacing={0.04}
+                    />
+                    <PosterStickerText
+                      text={genderLabel.toUpperCase()}
+                      fillColor={genderFillColor}
+                      outlineColor="#241f19"
+                      outerColor="#fffdf7"
+                      outlineWidth={1}
+                      outerWidth={3}
+                      fontSize={genderFontSize}
+                      letterSpacing={0.02}
+                      className="-mt-1 max-w-[70%]"
+                    />
                   </div>
                 </article>
               );

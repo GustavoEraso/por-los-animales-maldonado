@@ -36,6 +36,12 @@ export interface Animal {
   size: 'pequeño' | 'mediano' | 'grande' | 'no_se_sabe';
   compatibility: CompatibilityType;
   isSterilized: YesNoUnknown;
+  /**
+   * Public mirror of `PrivateInfoType.totalCost`.
+   * The private collection remains the source of truth; this field is kept in
+   * sync so the public animal page can display the accumulated rescue cost.
+   */
+  totalCost?: number;
   isAvalible?: boolean; // Note: Typo is intentional to match existing code
   isAvailable?: boolean;
   isVisible: boolean;
@@ -78,6 +84,11 @@ export interface PrivateInfoType {
   contactName?: string;
   address?: string;
   contacts?: ContactType[];
+  /**
+   * Source of truth for the accumulated rescue cost.
+   * Mirrored into `Animal.totalCost` for the public animal page when costs are
+   * registered from the admin.
+   */
   totalCost?: number;
   adoptionFormId?: string;
   adoptionFormName?: string;
@@ -242,6 +253,27 @@ export interface LeanTransaction {
 }
 
 /**
+ * Enriched adoption entry stored inside a monthly aggregate.
+ *
+ * `adoptedAnimalIds` remains the compact list used for counters and filters.
+ * This entry keeps the fields needed to render adoption cards or a monthly grid
+ * without extra Firestore reads.
+ */
+export interface MonthlyAdoption {
+  animalId: string;
+  transactionId?: string;
+  name: string;
+  img?: Img;
+  /** Exact adoption timestamp when known; 0 for legacy entries without a matching transaction. */
+  date: number;
+  species?: Animal['species'];
+  gender?: Animal['gender'];
+  lifeStage?: Animal['lifeStage'];
+  size?: Animal['size'];
+  isExternal?: boolean;
+}
+
+/**
  * Monthly aggregated data for dashboard charts.
  * Pre-computed on each transaction write to avoid costly read-time queries.
  */
@@ -251,6 +283,8 @@ export interface MonthlyAggregate {
   adoptedAnimalIds: string[];
   animalIdsWithTx: string[];
   byUser: Record<string, number>;
+  /** Enriched adoption cards for this month. */
+  adoptions?: MonthlyAdoption[];
 }
 
 /**
@@ -401,6 +435,11 @@ export interface GoogleFormEntry {
     | 'failed'
     | 'skipped_blacklist'
     | 'skipped_error';
+  /**
+   * When the current AI evaluation run started. Used by the admin UI to
+   * detect evaluations that were interrupted while `running`.
+   */
+  evaluationStartedAt?: string;
 }
 
 /**

@@ -26,6 +26,7 @@ const METADATA_FIELDS = new Set([
   'decisionAt',
   'decisionBy',
   'evaluationState',
+  'evaluationStartedAt',
   'formVersion',
 ]);
 

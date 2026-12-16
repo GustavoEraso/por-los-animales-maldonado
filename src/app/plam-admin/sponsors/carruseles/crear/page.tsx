@@ -133,14 +133,14 @@ export default function CreateCarouselPage() {
 
   return (
     <ProtectedRoute requiredRole="admin" redirectPath="/plam-admin">
-      <main className="flex flex-col gap-6 p-4 md:px-16 pb-24 max-w-3xl mx-auto">
+      <main className="admin-page mx-auto flex max-w-3xl flex-col gap-6">
         <ReturnButton />
-        <h1 className="text-3xl font-bold">Nuevo Carrusel</h1>
+        <h1 className="admin-title">Nuevo Carrusel</h1>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-6">
           {/* Name */}
           <div className="flex flex-col gap-1">
-            <label htmlFor="name" className="text-sm font-semibold text-gray-700">
+            <label htmlFor="name" className="admin-label">
               Nombre del carrusel
             </label>
             <input
@@ -149,26 +149,26 @@ export default function CreateCarouselPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej: Carrusel principal"
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+              className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
             />
           </div>
 
           {/* Direction + speed + active */}
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex flex-col gap-1">
-              <span className="text-sm font-semibold text-gray-700">Dirección</span>
-              <div className="flex rounded-lg overflow-hidden border border-gray-200">
+              <span className="text-sm font-semibold text-ink/80">Dirección</span>
+              <div className="flex rounded-2xl overflow-hidden border-2 border-ink/10">
                 <button
                   type="button"
                   onClick={() => setDirection('normal')}
-                  className={`px-4 py-2 text-sm font-medium transition-colors ${direction === 'normal' ? 'bg-green-forest text-white' : 'bg-white text-gray-500 hover:bg-gray-100'}`}
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${direction === 'normal' ? 'bg-green-forest text-paper-light' : 'bg-paper-light text-ink/60 hover:bg-paper'}`}
                 >
                   → Normal
                 </button>
                 <button
                   type="button"
                   onClick={() => setDirection('reverse')}
-                  className={`px-4 py-2 text-sm font-medium transition-colors ${direction === 'reverse' ? 'bg-green-forest text-white' : 'bg-white text-gray-500 hover:bg-gray-100'}`}
+                  className={`px-4 py-2 text-sm font-medium transition-colors ${direction === 'reverse' ? 'bg-green-forest text-paper-light' : 'bg-paper-light text-ink/60 hover:bg-paper'}`}
                 >
                   ← Invertido
                 </button>
@@ -176,10 +176,10 @@ export default function CreateCarouselPage() {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="speed" className="text-sm font-semibold text-gray-700">
+              <label htmlFor="speed" className="admin-label">
                 Velocidad
                 {speed === 0 ? (
-                  <span className="ml-1 font-normal text-amber-600">(estático)</span>
+                  <span className="ml-1 font-normal text-ink/70">(estático)</span>
                 ) : (
                   ' (seg/ciclo)'
                 )}
@@ -191,12 +191,12 @@ export default function CreateCarouselPage() {
                 max={60}
                 value={speed}
                 onChange={(e) => setSpeed(Number(e.target.value))}
-                className="w-20 border border-gray-200 rounded-lg px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-green-forest"
+                className="w-20 border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm text-center focus:outline-none focus:ring-2 focus:ring-green-forest"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <span className="text-sm font-semibold text-gray-700">Estado</span>
+              <span className="text-sm font-semibold text-ink/80">Estado</span>
               <label className="flex items-center gap-2 cursor-pointer mt-1">
                 <input
                   type="checkbox"
@@ -211,28 +211,28 @@ export default function CreateCarouselPage() {
 
           {/* Selected sponsors (ordered) */}
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-semibold text-gray-700">
+            <span className="text-sm font-semibold text-ink/80">
               Sponsors en este carrusel{' '}
               {selectedIds.length > 0 && (
-                <span className="text-gray-400 font-normal">({selectedIds.length})</span>
+                <span className="text-ink/50 font-normal">({selectedIds.length})</span>
               )}
             </span>
             {selectedIds.length > 0 ? (
-              <ul className="flex flex-col gap-2 bg-gray-50 rounded-lg border border-gray-200 p-3">
+              <ul className="flex flex-col gap-2 bg-paper rounded-2xl border-2 border-ink/10 p-3">
                 {selectedIds.map((id, index) => {
                   const s = sponsors.find((sp) => sp.id === id);
                   if (!s) return null;
                   return (
                     <li
                       key={id}
-                      className="flex items-center gap-3 bg-white rounded-lg border border-gray-100 p-2"
+                      className="flex items-center gap-3 bg-paper-light rounded-2xl border-2 border-ink/5 p-2"
                     >
                       <div className="flex flex-col gap-0.5 shrink-0">
                         <button
                           type="button"
                           onClick={() => moveUp(index)}
                           disabled={index === 0}
-                          className="w-6 h-6 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
+                          className="w-6 h-6 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
                         >
                           ▲
                         </button>
@@ -240,12 +240,12 @@ export default function CreateCarouselPage() {
                           type="button"
                           onClick={() => moveDown(index)}
                           disabled={index === selectedIds.length - 1}
-                          className="w-6 h-6 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
+                          className="w-6 h-6 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
                         >
                           ▼
                         </button>
                       </div>
-                      <div className="w-10 h-10 rounded border border-gray-100 bg-gray-50 shrink-0 overflow-hidden flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-2xl border-2 border-ink/5 bg-paper shrink-0 overflow-hidden flex items-center justify-center">
                         <Image
                           src={s.image.imgUrl}
                           alt={s.name}
@@ -254,14 +254,12 @@ export default function CreateCarouselPage() {
                           className="object-contain w-full h-full p-0.5"
                         />
                       </div>
-                      <span className="flex-1 text-sm font-medium text-green-dark truncate">
-                        {s.name}
-                      </span>
-                      <span className="text-xs text-gray-400 shrink-0">#{index + 1}</span>
+                      <span className="flex-1 text-sm font-medium text-ink truncate">{s.name}</span>
+                      <span className="text-xs text-ink/50 shrink-0">#{index + 1}</span>
                       <button
                         type="button"
                         onClick={() => removeSponsor(id)}
-                        className="text-red-400 hover:text-red-600 text-lg leading-none shrink-0 px-1"
+                        className="text-signal/70 hover:text-signal text-lg leading-none shrink-0 px-1"
                         title="Quitar"
                       >
                         ×
@@ -271,7 +269,7 @@ export default function CreateCarouselPage() {
                 })}
               </ul>
             ) : (
-              <p className="text-sm text-gray-400 bg-gray-50 rounded-lg border border-gray-200 p-4 text-center">
+              <p className="text-sm text-ink/50 bg-paper rounded-2xl border-2 border-ink/10 p-4 text-center">
                 No hay sponsors seleccionados. Agregalos desde la lista de abajo.
               </p>
             )}
@@ -280,14 +278,14 @@ export default function CreateCarouselPage() {
           {/* Available sponsors */}
           {availableSponsors.length > 0 && (
             <div className="flex flex-col gap-2">
-              <span className="text-sm font-semibold text-gray-700">Agregar sponsors</span>
+              <span className="text-sm font-semibold text-ink/80">Agregar sponsors</span>
               <ul className="flex flex-col gap-2">
                 {availableSponsors.map((s) => (
                   <li
                     key={s.id}
-                    className="flex items-center gap-3 bg-white rounded-lg border border-gray-100 p-2"
+                    className="flex items-center gap-3 bg-paper-light rounded-2xl border-2 border-ink/5 p-2"
                   >
-                    <div className="w-10 h-10 rounded border border-gray-100 bg-gray-50 shrink-0 overflow-hidden flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-2xl border-2 border-ink/5 bg-paper shrink-0 overflow-hidden flex items-center justify-center">
                       <Image
                         src={s.image.imgUrl}
                         alt={s.name}
@@ -296,13 +294,13 @@ export default function CreateCarouselPage() {
                         className="object-contain w-full h-full p-0.5"
                       />
                     </div>
-                    <span className="flex-1 text-sm font-medium text-gray-700 truncate">
+                    <span className="flex-1 text-sm font-medium text-ink/80 truncate">
                       {s.name}
                     </span>
                     <button
                       type="button"
                       onClick={() => addSponsor(s.id)}
-                      className="text-sm px-3 py-1 bg-green-forest text-white rounded-lg hover:bg-green-dark transition-colors shrink-0"
+                      className="text-sm px-3 py-1 bg-green-forest text-paper-light rounded-2xl hover:bg-green-dark transition-colors shrink-0"
                     >
                       + Agregar
                     </button>
@@ -316,7 +314,7 @@ export default function CreateCarouselPage() {
           <div className="flex gap-3">
             <button
               type="submit"
-              className="flex-1 py-3 bg-green-forest text-white rounded-lg hover:bg-green-dark transition-colors font-semibold"
+              className="flex-1 py-3 bg-green-forest text-paper-light rounded-2xl hover:bg-green-dark transition-colors font-semibold"
             >
               Guardar carrusel
             </button>

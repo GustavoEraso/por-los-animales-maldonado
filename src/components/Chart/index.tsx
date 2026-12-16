@@ -17,6 +17,7 @@ import {
   Selection,
 } from 'd3';
 import { gsap } from 'gsap/dist/gsap';
+import { CHART_COLORS, CHART_PALETTE } from '@/lib/chartColors';
 
 /**
  * Data structure for line/bar charts
@@ -65,6 +66,23 @@ interface ChartProps {
   animationDuration?: number;
   /** Whether to show legend for pie charts (default: true for pie charts) */
   showLegend?: boolean;
+}
+
+/**
+ * Returns a readable text color for a chart slice.
+ *
+ * @param hex - Slice background color
+ * @returns Ink for light slices, paper-light for dark slices
+ */
+function getReadableTextColor(hex: string): string {
+  const normalized = hex.replace('#', '');
+  const channels = [0, 2, 4].map((offset) => {
+    const value = Number.parseInt(normalized.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+
+  return luminance > 0.45 ? CHART_COLORS.ink : CHART_COLORS.paperLight;
 }
 
 /**
@@ -133,7 +151,7 @@ export default function Chart({
   title,
   width,
   height,
-  colors = ['#606c38', '#283618', '#dda15e', '#bc6c25', '#fefae0', '#8dd1e1'],
+  colors = CHART_PALETTE,
   animationDuration = 2,
   showLegend,
 }: ChartProps) {
@@ -226,9 +244,26 @@ export default function Chart({
     const yScale = scaleLinear().domain([0, maxValue]).nice().range([innerHeight, 0]);
 
     // Axes
-    g.append('g').attr('transform', `translate(0,${innerHeight})`).call(axisBottom(xScale));
+    g.append('g')
+      .attr('transform', `translate(0,${innerHeight})`)
+      .call(axisBottom(xScale))
+      .call((axis) => {
+        axis
+          .selectAll('.domain, .tick line')
+          .attr('stroke', CHART_COLORS.ink)
+          .attr('opacity', 0.18);
+        axis.selectAll('.tick text').attr('fill', CHART_COLORS.ink).attr('opacity', 0.65);
+      });
 
-    g.append('g').call(axisLeft(yScale));
+    g.append('g')
+      .call(axisLeft(yScale))
+      .call((axis) => {
+        axis
+          .selectAll('.domain, .tick line')
+          .attr('stroke', CHART_COLORS.ink)
+          .attr('opacity', 0.18);
+        axis.selectAll('.tick text').attr('fill', CHART_COLORS.ink).attr('opacity', 0.65);
+      });
 
     if (chartType === 'line') {
       if (isMultiLine) {
@@ -450,7 +485,9 @@ export default function Chart({
       .attr('dy', '0.35em')
       .style('text-anchor', 'middle')
       .style('font-size', isMobile ? '10px' : '12px')
-      .style('fill', 'white')
+      .style('fill', (_d: PieArcDatum<PieData>, i: number) =>
+        getReadableTextColor(colors[i % colors.length])
+      )
       .style('font-weight', 'bold')
       .style('opacity', 0)
       .text((d: PieArcDatum<PieData>) => {
@@ -494,19 +531,19 @@ export default function Chart({
   const isMultiLineData = datasets.length > 0;
 
   return (
-    <div className="bg-white p-4 md:p-6 rounded-lg ">
-      {title && <h2 className="text-lg md:text-xl font-semibold mb-4">{title}</h2>}
+    <div className="w-full p-1 sm:p-2">
+      {title && <h2 className="mb-4 text-lg font-extrabold text-ink md:text-xl">{title}</h2>}
       <div ref={containerRef} className="flex justify-center overflow-hidden">
         <svg ref={chartRef}></svg>
       </div>
 
       {/* Mobile legend for pie charts */}
       {type === 'pie' && shouldShowLegend && (
-        <div className="block sm:hidden mt-4 text-xs text-center space-y-1">
+        <div className="block sm:hidden mt-4 space-y-1 text-center text-xs text-ink/70">
           {(data as PieData[]).map((item, index) => (
             <div key={item.name} className="flex items-center justify-center gap-2">
               <div
-                className="w-3 h-3 rounded"
+                className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: colors[index % colors.length] }}
               ></div>
               <span>
@@ -519,12 +556,12 @@ export default function Chart({
 
       {/* Desktop legend for pie charts */}
       {type === 'pie' && shouldShowLegend && (
-        <div className="hidden sm:block mt-4 text-sm">
+        <div className="hidden sm:block mt-4 text-sm text-ink/70">
           <div className="flex flex-wrap justify-center gap-4">
             {(data as PieData[]).map((item, index) => (
               <div key={item.name} className="flex items-center gap-2">
                 <div
-                  className="w-4 h-4 rounded"
+                  className="w-4 h-4 rounded-full"
                   style={{ backgroundColor: colors[index % colors.length] }}
                 ></div>
                 <span>
@@ -538,11 +575,11 @@ export default function Chart({
 
       {/* Mobile legend for multi-line/multi-bar charts */}
       {isMultiLineData && (
-        <div className="block sm:hidden mt-4 text-xs text-center space-y-1">
+        <div className="block sm:hidden mt-4 space-y-1 text-center text-xs text-ink/70">
           {datasets.map((dataset, index) => (
             <div key={dataset.name} className="flex items-center justify-center gap-2">
               <div
-                className="w-3 h-3 rounded"
+                className="w-3 h-3 rounded-full"
                 style={{ backgroundColor: colors[index % colors.length] }}
               ></div>
               <span>{dataset.name}</span>
@@ -553,12 +590,12 @@ export default function Chart({
 
       {/* Desktop legend for multi-line/multi-bar charts */}
       {isMultiLineData && (
-        <div className="hidden sm:block mt-4 text-sm">
+        <div className="hidden sm:block mt-4 text-sm text-ink/70">
           <div className="flex flex-wrap justify-center gap-4">
             {datasets.map((dataset, index) => (
               <div key={dataset.name} className="flex items-center gap-2">
                 <div
-                  className="w-4 h-4 rounded"
+                  className="w-4 h-4 rounded-full"
                   style={{ backgroundColor: colors[index % colors.length] }}
                 ></div>
                 <span>{dataset.name}</span>

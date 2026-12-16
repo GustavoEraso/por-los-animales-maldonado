@@ -40,10 +40,10 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  reviewing: 'bg-blue-100 text-blue-800',
-  approved: 'bg-green-100 text-green-800',
-  rejected: 'bg-red-100 text-red-800',
+  pending: 'bg-sun/25 text-ink',
+  reviewing: 'bg-sun/25 text-ink',
+  approved: 'bg-green-forest/15 text-ink',
+  rejected: 'bg-signal/15 text-signal',
 };
 
 const IDENTITY_STATUS_LABELS: Record<string, string> = {
@@ -537,7 +537,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
     return (
       <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-          <p className="text-gray-500">Postulante no encontrado.</p>
+          <p className="text-ink/60">Postulante no encontrado.</p>
           <ReturnButton />
         </div>
       </ProtectedRoute>
@@ -572,23 +572,21 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
 
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
-      <main className="flex flex-col min-h-screen p-4 md:px-16 pb-24 gap-6 max-w-4xl mx-auto w-full">
+      <main className="admin-page mx-auto flex w-full max-w-4xl flex-col gap-6">
         <div className="flex items-start gap-3">
           <ReturnButton />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-2xl font-bold text-gray-900 leading-tight">
-                {profile.canonicalName ?? 'Sin nombre'}
-              </h1>
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-medium">
+              <h1 className="admin-title">{profile.canonicalName ?? 'Sin nombre'}</h1>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-paper text-ink/70 font-medium">
                 {IDENTITY_STATUS_LABELS[identityStatus] ?? identityStatus}
               </span>
             </div>
             {isNeedsReview && (
-              <p className="text-xs text-amber-700 mt-1">Requiere revisión: {reviewReasonLabel}</p>
+              <p className="text-xs text-ink/80 mt-1">Requiere revisión: {reviewReasonLabel}</p>
             )}
             {profile.lastSeenAt && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-ink/50 mt-0.5">
                 Última actividad:{' '}
                 {new Date(profile.lastSeenAt).toLocaleDateString('es-UY', {
                   day: '2-digit',
@@ -598,7 +596,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
               </p>
             )}
             {profile.firstSeenAt && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-ink/50 mt-0.5">
                 Primer contacto:{' '}
                 {new Date(profile.firstSeenAt).toLocaleDateString('es-UY', {
                   day: '2-digit',
@@ -608,7 +606,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
               </p>
             )}
             {profile.identityReviewedAt && !isNeedsReview && (
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-ink/50 mt-0.5">
                 Revisión resuelta por {profile.identityReviewedBy ?? '—'} el{' '}
                 {new Date(profile.identityReviewedAt).toLocaleDateString('es-UY')}
                 {profile.identityReviewNote ? ` · ${profile.identityReviewNote}` : ''}
@@ -625,14 +623,14 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                 setNameInput(profile.canonicalName ?? '');
                 setShowEditNameModal(true);
               }}
-              className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700"
+              className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-semibold text-ink/80"
             >
               Editar nombre
             </button>
             <button
               type="button"
               onClick={openAddContactModal}
-              className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700"
+              className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-semibold text-ink/80"
             >
               Agregar contacto
             </button>
@@ -644,7 +642,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                 setMergeCandidates([]);
                 setSelectedMergeTarget(null);
               }}
-              className="px-4 py-2 rounded-lg bg-amber-100 hover:bg-amber-200 text-sm font-semibold text-amber-800"
+              className="px-4 py-2 rounded-2xl bg-sun/25 hover:bg-sun/35 text-sm font-semibold text-ink"
             >
               Fusionar fichas
             </button>
@@ -655,7 +653,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   setReviewNote('');
                   setShowResolveReviewModal(true);
                 }}
-                className="px-4 py-2 rounded-lg bg-blue-100 hover:bg-blue-200 text-sm font-semibold text-blue-800"
+                className="px-4 py-2 rounded-2xl bg-sun/25 hover:bg-sun/35 text-sm font-semibold text-ink"
               >
                 Resolver revisión
               </button>
@@ -664,13 +662,13 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {isBlacklisted && (
-          <div className="flex flex-col gap-1 bg-red-50 border border-red-200 rounded-lg p-4">
-            <span className="text-sm font-semibold text-red-800">En lista negra</span>
+          <div className="flex flex-col gap-1 bg-signal/10 border-2 border-signal/20 rounded-2xl p-4">
+            <span className="text-sm font-semibold text-signal">En lista negra</span>
             {profile.blacklist?.reason && (
-              <p className="text-sm text-red-700">{profile.blacklist.reason}</p>
+              <p className="text-sm text-signal">{profile.blacklist.reason}</p>
             )}
             {profile.blacklist?.updatedAt && (
-              <p className="text-xs text-red-500">
+              <p className="text-xs text-signal">
                 Actualizado por {profile.blacklist.updatedBy ?? '—'} el{' '}
                 {new Date(profile.blacklist.updatedAt).toLocaleDateString('es-UY')}
               </p>
@@ -683,8 +681,8 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
             type="button"
             onClick={() => setShowBlacklistModal(true)}
             disabled={updatingBlacklist}
-            className={`self-start px-4 py-2 rounded-lg text-sm font-semibold text-white transition-colors disabled:opacity-50 ${
-              isBlacklisted ? 'bg-gray-500 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'
+            className={`self-start px-4 py-2 rounded-2xl text-sm font-semibold text-paper-light transition-colors disabled:opacity-50 ${
+              isBlacklisted ? 'bg-ink/40 hover:bg-ink/60' : 'bg-signal hover:bg-signal/80'
             }`}
           >
             {isBlacklisted ? 'Quitar de lista negra' : 'Agregar a lista negra'}
@@ -692,12 +690,12 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {showBlacklistModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white rounded-xl p-6 flex flex-col gap-4">
-              <h2 className="text-lg font-bold text-green-dark">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+            <div className="w-full max-w-md bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+              <h2 className="text-lg font-bold text-ink">
                 {isBlacklisted ? 'Desactivar lista negra' : 'Agregar a lista negra'}
               </h2>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-ink/70">
                 La lista negra impide que un nuevo formulario de este postulante reciba evaluación
                 automática de IA.
               </p>
@@ -708,14 +706,14 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   placeholder="Motivo de la lista negra..."
                   aria-label="Motivo de la lista negra"
                   rows={3}
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+                  className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-signal"
                 />
               )}
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowBlacklistModal(false)}
-                  className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700"
+                  className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80"
                 >
                   Cancelar
                 </button>
@@ -723,7 +721,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   type="button"
                   onClick={handleToggleBlacklist}
                   disabled={updatingBlacklist}
-                  className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm font-semibold text-white disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-signal hover:bg-signal/80 text-sm font-semibold text-paper-light disabled:opacity-50"
                 >
                   Confirmar
                 </button>
@@ -733,24 +731,24 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {showResolveReviewModal && isNeedsReview && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white rounded-xl p-6 flex flex-col gap-4">
-              <h2 className="text-lg font-bold text-green-dark">Resolver revisión de identidad</h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+            <div className="w-full max-w-md bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+              <h2 className="text-lg font-bold text-ink">Resolver revisión de identidad</h2>
 
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <p className="text-xs font-semibold text-amber-700">Motivo</p>
-                <p className="text-sm text-amber-900 mt-0.5">{reviewReasonLabel}</p>
+              <div className="bg-sun/15 border-2 border-sun rounded-2xl p-3">
+                <p className="text-xs font-semibold text-ink/80">Motivo</p>
+                <p className="text-sm text-ink mt-0.5">{reviewReasonLabel}</p>
               </div>
 
               {isBlacklisted && (
-                <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+                <p className="text-sm text-signal bg-signal/10 border-2 border-signal/20 rounded-2xl p-3">
                   Esta ficha sigue en lista negra. Resolver la revisión no la quita de la lista
                   negra: el bloqueo continúa.
                 </p>
               )}
 
               <div className="flex flex-col gap-1">
-                <label htmlFor="review-note" className="text-sm font-medium text-gray-700">
+                <label htmlFor="review-note" className="admin-label">
                   Nota de revisión (opcional)
                 </label>
                 <textarea
@@ -759,7 +757,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   onChange={(event) => setReviewNote(event.target.value)}
                   placeholder="Ej.: revisé la lista negra y los contactos..."
                   rows={3}
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                 />
               </div>
 
@@ -768,7 +766,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   type="button"
                   onClick={() => setShowResolveReviewModal(false)}
                   disabled={resolvingReview}
-                  className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700 disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80 disabled:opacity-50"
                 >
                   Cancelar
                 </button>
@@ -776,7 +774,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   type="button"
                   onClick={handleResolveReview}
                   disabled={resolvingReview}
-                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-sm font-semibold text-white disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-ink hover:bg-ink/90 text-sm font-semibold text-paper-light disabled:opacity-50"
                 >
                   Marcar como revisada
                 </button>
@@ -786,22 +784,22 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {showEditNameModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white rounded-xl p-6 flex flex-col gap-4">
-              <h2 className="text-lg font-bold text-green-dark">Editar nombre principal</h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+            <div className="w-full max-w-md bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+              <h2 className="text-lg font-bold text-ink">Editar nombre principal</h2>
               <input
                 type="text"
                 value={nameInput}
                 onChange={(event) => setNameInput(event.target.value)}
                 placeholder="Nombre principal..."
                 aria-label="Nombre principal"
-                className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowEditNameModal(false)}
-                  className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700"
+                  className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80"
                 >
                   Cancelar
                 </button>
@@ -809,7 +807,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   type="button"
                   onClick={handleSaveName}
                   disabled={savingName || !nameInput.trim()}
-                  className="px-4 py-2 rounded-lg bg-green-forest hover:bg-green-dark text-sm font-semibold text-white disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-green-forest hover:bg-green-dark text-sm font-semibold text-paper-light disabled:opacity-50"
                 >
                   Guardar
                 </button>
@@ -819,15 +817,15 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {showAddContactModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="w-full max-w-md bg-white rounded-xl p-6 flex flex-col gap-4">
-              <h2 className="text-lg font-bold text-green-dark">Agregar contacto</h2>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+            <div className="w-full max-w-md bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+              <h2 className="text-lg font-bold text-ink">Agregar contacto</h2>
               <div className="flex flex-col gap-2">
                 <select
                   value={contactKind}
                   onChange={(event) => setContactKind(event.target.value as ApplicantContactKind)}
                   aria-label="Tipo de contacto"
-                  className="px-3 py-2 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                  className="px-3 py-2 rounded-2xl border-2 border-ink/10 bg-paper-light text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                 >
                   <option value="celular">Celular</option>
                   <option value="email">Email</option>
@@ -840,7 +838,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   list="manual-contact-label-suggestions"
                   placeholder="Etiqueta (opcional, ej. Pareja)"
                   aria-label="Etiqueta del contacto"
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                  className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                 />
                 <input
                   type={
@@ -850,7 +848,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   onChange={(event) => setContactInput(event.target.value)}
                   placeholder={contactKind === 'email' ? 'persona@correo.com' : '099 123 456'}
                   aria-label="Nuevo contacto"
-                  className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+                  className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
                 />
                 <datalist id="manual-contact-label-suggestions">
                   <option value="Familiar" />
@@ -861,7 +859,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   <option value="Amigo/a" />
                   <option value="Rescatista" />
                 </datalist>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink/60">
                   Los contactos de tipo Otro son solo visibles: no se usan para coincidencias.
                 </p>
               </div>
@@ -869,7 +867,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                 <button
                   type="button"
                   onClick={() => setShowAddContactModal(false)}
-                  className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700"
+                  className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80"
                 >
                   Cancelar
                 </button>
@@ -877,7 +875,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   type="button"
                   onClick={handleSaveContact}
                   disabled={savingContact || !contactInput.trim()}
-                  className="px-4 py-2 rounded-lg bg-green-forest hover:bg-green-dark text-sm font-semibold text-white disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-green-forest hover:bg-green-dark text-sm font-semibold text-paper-light disabled:opacity-50"
                 >
                   Guardar
                 </button>
@@ -887,10 +885,10 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {showMergeModal && (
-          <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-10 overflow-y-auto">
-            <div className="w-full max-w-lg bg-white rounded-xl p-6 flex flex-col gap-4">
-              <h2 className="text-lg font-bold text-green-dark">Fusionar fichas</h2>
-              <p className="text-sm text-gray-600">
+          <div className="fixed inset-0 z-50 flex items-start justify-center bg-ink/50 p-4 pt-10 overflow-y-auto">
+            <div className="w-full max-w-lg bg-paper-light rounded-sticker p-6 flex flex-col gap-4">
+              <h2 className="text-lg font-bold text-ink">Fusionar fichas</h2>
+              <p className="text-sm text-ink/70">
                 Fusionar <strong>{profile.canonicalName ?? profile.id}</strong> dentro de otra ficha
                 moverá sus formularios, adopciones, contactos y notas a la ficha destino. Esta
                 acción no se puede deshacer.
@@ -901,27 +899,27 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                 onChange={(event) => setMergeSearch(event.target.value)}
                 placeholder="Buscar ficha destino por nombre o contacto..."
                 aria-label="Buscar ficha destino"
-                className="px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+                className="px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-sun"
               />
               <button
                 type="button"
                 onClick={handleSearchMergeCandidates}
                 disabled={loadingCandidates || !mergeSearch.trim()}
-                className="self-start px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-sm font-semibold text-white disabled:opacity-50"
+                className="self-start px-4 py-2 rounded-2xl bg-sun hover:bg-sun/90 text-sm font-semibold text-ink disabled:opacity-50"
               >
                 Buscar
               </button>
 
               {selectedMergeTarget && (
-                <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  <span className="text-sm font-semibold text-amber-800">Destino:</span>
-                  <span className="text-sm text-gray-700 truncate flex-1">
+                <div className="flex items-center gap-2 bg-sun/15 border-2 border-sun rounded-2xl p-3">
+                  <span className="text-sm font-semibold text-ink">Destino:</span>
+                  <span className="text-sm text-ink/80 truncate flex-1">
                     {selectedMergeTarget.canonicalName ?? selectedMergeTarget.id}
                   </span>
                   <button
                     type="button"
                     onClick={() => setSelectedMergeTarget(null)}
-                    className="text-xs text-amber-700 underline"
+                    className="text-xs text-ink/80 underline"
                   >
                     Cambiar
                   </button>
@@ -935,20 +933,20 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                       <button
                         type="button"
                         onClick={() => setSelectedMergeTarget(candidate)}
-                        className="w-full text-left flex items-center gap-3 bg-gray-50 rounded-lg border border-gray-200 p-3 hover:border-amber-300 transition-colors"
+                        className="w-full text-left flex items-center gap-3 bg-paper rounded-2xl border-2 border-ink/10 p-3 hover:border-sun transition-colors"
                       >
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-800 truncate">
+                          <p className="text-sm font-medium text-ink truncate">
                             {candidate.canonicalName ?? 'Sin nombre'}
                           </p>
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-xs text-ink/50 truncate">
                             {candidate.contacts
                               ?.filter((contact) => contact.type === 'email')
                               .map((contact) => contact.value)
                               .join(', ') || 'sin email'}
                           </p>
                         </div>
-                        <span className="text-xs text-gray-500 shrink-0">
+                        <span className="text-xs text-ink/60 shrink-0">
                           {candidate.formsCount ?? 0} form.
                         </span>
                       </button>
@@ -961,7 +959,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                 <button
                   type="button"
                   onClick={() => setShowMergeModal(false)}
-                  className="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-medium text-gray-700"
+                  className="px-4 py-2 rounded-2xl bg-paper hover:bg-ink/10 text-sm font-medium text-ink/80"
                 >
                   Cancelar
                 </button>
@@ -969,7 +967,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   type="button"
                   onClick={handleMerge}
                   disabled={merging || !selectedMergeTarget}
-                  className="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-sm font-semibold text-white disabled:opacity-50"
+                  className="px-4 py-2 rounded-2xl bg-sun hover:bg-sun/80 text-sm font-semibold text-ink disabled:opacity-50"
                 >
                   Confirmar fusión
                 </button>
@@ -980,21 +978,29 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
 
         {/* Summary */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-            <p className="text-2xl font-bold text-green-dark">{formsCount}</p>
-            <p className="text-xs text-gray-500">Formularios</p>
+          <div className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-4">
+            <p className="font-display text-3xl font-extrabold leading-none text-ink">
+              {formsCount}
+            </p>
+            <p className="text-xs text-ink/60">Formularios</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-            <p className="text-2xl font-bold text-green-dark">{adoptionCount}</p>
-            <p className="text-xs text-gray-500">Adopciones</p>
+          <div className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-4">
+            <p className="font-display text-3xl font-extrabold leading-none text-ink">
+              {adoptionCount}
+            </p>
+            <p className="text-xs text-ink/60">Adopciones</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-            <p className="text-2xl font-bold text-green-dark">{returnCount}</p>
-            <p className="text-xs text-gray-500">Retornos</p>
+          <div className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-4">
+            <p className="font-display text-3xl font-extrabold leading-none text-ink">
+              {returnCount}
+            </p>
+            <p className="text-xs text-ink/60">Retornos</p>
           </div>
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4">
-            <p className="text-2xl font-bold text-green-dark">{activeContactCount}</p>
-            <p className="text-xs text-gray-500">Contactos</p>
+          <div className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-4">
+            <p className="font-display text-3xl font-extrabold leading-none text-ink">
+              {activeContactCount}
+            </p>
+            <p className="text-xs text-ink/60">Contactos</p>
           </div>
         </section>
 
@@ -1013,13 +1019,13 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
 
         {/* Aliases */}
         {profile.nameAliases && profile.nameAliases.length > 0 && (
-          <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-            <h2 className="text-xl font-bold text-green-dark">Nombres usados</h2>
+          <section className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-6">
+            <h2 className="text-xl font-bold text-ink">Nombres usados</h2>
             <div className="flex flex-wrap gap-2 mt-3">
               {profile.nameAliases.map((alias, index) => (
                 <span
                   key={`${alias}-${index}`}
-                  className="text-xs px-2 py-1 rounded-full bg-gray-50 border border-gray-200 text-gray-600"
+                  className="text-xs px-2 py-1 rounded-full bg-paper border-2 border-ink/10 text-ink/70"
                 >
                   {alias}
                 </span>
@@ -1029,8 +1035,8 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
         )}
 
         {/* Linked forms */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-xl font-bold text-green-dark">Formularios</h2>
+        <section className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-6">
+          <h2 className="text-xl font-bold text-ink">Formularios</h2>
           {forms.length > 0 ? (
             <ul className="flex flex-col gap-2 mt-3">
               {forms.map((form) => {
@@ -1040,10 +1046,10 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                   <li key={form.id}>
                     <Link
                       href={`/plam-admin/formularios/${form.id}`}
-                      className="flex items-center gap-3 bg-gray-50 rounded-lg border border-gray-200 p-3 hover:border-green-300 transition-colors"
+                      className="flex items-center gap-3 bg-paper rounded-2xl border-2 border-ink/10 p-3 hover:border-green-forest transition-colors"
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-ink/60">
                           {form.createdAt
                             ? new Date(form.createdAt).toLocaleDateString('es-UY', {
                                 day: '2-digit',
@@ -1053,14 +1059,12 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                             : '—'}
                         </p>
                         {form.selectedPet && (
-                          <p className="text-xs text-gray-400 truncate">
+                          <p className="text-xs text-ink/50 truncate">
                             Mascota: {form.selectedPet}
                           </p>
                         )}
                         {form.decisionReason && (
-                          <p className="text-xs text-gray-500 mt-1">
-                            Motivo: {form.decisionReason}
-                          </p>
+                          <p className="text-xs text-ink/60 mt-1">Motivo: {form.decisionReason}</p>
                         )}
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
@@ -1070,10 +1074,10 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                           {STATUS_LABELS[status]}
                         </span>
                         {score !== undefined && (
-                          <span className="text-xs font-semibold text-gray-600">Score {score}</span>
+                          <span className="text-xs font-semibold text-ink/70">Score {score}</span>
                         )}
                         {form.evaluationState === 'skipped_blacklist' && (
-                          <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-red-100 text-red-700">
+                          <span className="text-xs px-2 py-0.5 rounded-full font-semibold bg-signal/15 text-signal">
                             Evaluación omitida
                           </span>
                         )}
@@ -1084,13 +1088,13 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
               })}
             </ul>
           ) : (
-            <p className="text-sm text-gray-400 mt-3">Este postulante aún no tiene formularios.</p>
+            <p className="text-sm text-ink/50 mt-3">Este postulante aún no tiene formularios.</p>
           )}
         </section>
 
         {/* Adoptions / returns history */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-xl font-bold text-green-dark">Adopciones y retornos</h2>
+        <section className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-6">
+          <h2 className="text-xl font-bold text-ink">Adopciones y retornos</h2>
           {historyTransactions.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               {historyTransactions.map((transaction) => {
@@ -1130,7 +1134,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                         adminView
                       />
                     ) : (
-                      <div className="flex flex-1 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 p-6 text-center text-sm text-gray-500">
+                      <div className="flex flex-1 items-center justify-center rounded-sticker border-2 border-ink/10 bg-paper p-6 text-center text-sm text-ink/60">
                         {transaction.name || transaction.contactName || 'Animal no encontrado'}
                       </div>
                     )}
@@ -1138,26 +1142,26 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full font-semibold ${
                           transaction.transactionType === 'adoption'
-                            ? 'bg-green-100 text-green-700'
-                            : 'bg-amber-100 text-amber-700'
+                            ? 'bg-green-forest/15 text-green-forest'
+                            : 'bg-sun/25 text-ink/80'
                         }`}
                       >
                         {transaction.transactionType === 'adoption' ? 'Adopción' : 'Retorno'}
                       </span>
-                      <span className="text-xs text-gray-400">{dateLabel}</span>
+                      <span className="text-xs text-ink/50">{dateLabel}</span>
                     </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 mt-3">Sin adopciones ni retornos registrados.</p>
+            <p className="text-sm text-ink/50 mt-3">Sin adopciones ni retornos registrados.</p>
           )}
         </section>
 
         {/* Notes */}
-        <section className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-          <h2 className="text-xl font-bold text-green-dark">Notas</h2>
+        <section className="bg-paper-light rounded-sticker border-2 border-ink/5 shadow-sticker-sm p-6">
+          <h2 className="text-xl font-bold text-ink">Notas</h2>
           <div className="flex gap-2 mt-3">
             <input
               type="text"
@@ -1165,13 +1169,13 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
               onChange={(event) => setNoteText(event.target.value)}
               placeholder="Agregar una nota general..."
               aria-label="Nueva nota"
-              className="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-green-400"
+              className="flex-1 px-3 py-2 rounded-2xl border-2 border-ink/10 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
             />
             <button
               type="button"
               onClick={handleAddNote}
               disabled={addingNote || !noteText.trim()}
-              className="px-4 py-2 rounded-lg bg-green-forest hover:bg-green-dark text-sm font-semibold text-white disabled:opacity-50"
+              className="px-4 py-2 rounded-2xl bg-green-forest hover:bg-green-dark text-sm font-semibold text-paper-light disabled:opacity-50"
             >
               Agregar
             </button>
@@ -1179,9 +1183,9 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
           {(profile.notes ?? []).length > 0 ? (
             <ul className="flex flex-col gap-2 mt-3">
               {profile.notes!.map((note, index) => (
-                <li key={index} className="bg-gray-50 rounded-lg border border-gray-200 p-3">
-                  <p className="text-sm text-gray-800">{note.text}</p>
-                  <p className="text-xs text-gray-400 mt-1">
+                <li key={index} className="bg-paper rounded-2xl border-2 border-ink/10 p-3">
+                  <p className="text-sm text-ink">{note.text}</p>
+                  <p className="text-xs text-ink/50 mt-1">
                     {note.createdByName ?? note.createdBy} ·{' '}
                     {new Date(note.createdAt).toLocaleString('es-UY', {
                       day: '2-digit',
@@ -1195,7 +1199,7 @@ export default function PostulanteDetailContent({ applicantId }: { applicantId: 
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-gray-400 mt-3">Sin notas por el momento.</p>
+            <p className="text-sm text-ink/50 mt-3">Sin notas por el momento.</p>
           )}
         </section>
       </main>

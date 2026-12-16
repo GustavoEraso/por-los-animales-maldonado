@@ -70,7 +70,6 @@ export default function CircleCard({
     const el = root.current;
     if (!el) return;
 
-    ScrollTrigger.normalizeScroll(true);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     /* 1️⃣ Create a matchMedia container */
@@ -147,7 +146,7 @@ export default function CircleCard({
         <img
           src={imgUrl}
           alt={imgAlt}
-          className="circle-img h-full w-full rounded-full object-cover shadow-md"
+          className="circle-img h-full w-full rounded-full object-cover shadow-sticker"
         />
       </div>
       <div className="circle-link absolute bottom-0 ">

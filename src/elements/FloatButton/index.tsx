@@ -46,16 +46,18 @@ interface FloatButtonProps {
  */
 export default function FloatButton({ action, buttonStyle }: FloatButtonProps): React.ReactElement {
   return (
-    <div className=" w-16 h-16 fixed right-3 bottom-3 rounded-full outline flex items-center justify-center overflow-hidden opacity-50 hover:opacity-100 ">
+    <div className="fixed bottom-4 right-4 z-40">
       <button
+        type="button"
         onClick={action}
-        className="w-full h-full bg-green-400 flex items-center justify-center "
+        aria-label={buttonStyle === 'add' ? 'Agregar' : 'Editar'}
+        className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-paper-light bg-green-forest text-paper-light shadow-sticker-lg transition-all duration-200 hover:-translate-y-0.5 hover:bg-green-dark hover:shadow-sticker active:translate-y-0.5"
       >
         {buttonStyle === 'add' && (
-          <PlusIcon size={64} color="currentColor" title="Agregar" className="w-16 h-16" />
+          <PlusIcon size={28} color="currentColor" title="Agregar" className="h-7 w-7" />
         )}
         {buttonStyle === 'edit' && (
-          <EditIcon size={48} color="currentColor" title="Editar" className="w-12 h-12" />
+          <EditIcon size={24} color="currentColor" title="Editar" className="h-6 w-6" />
         )}
       </button>
     </div>

@@ -73,7 +73,7 @@ function CreateAnimalFormContent(): React.ReactElement {
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
       <section className="flex flex-col gap-6 justify-center items-center p-8 lg:px-32 w-full">
         <ReturnButton />
-        <h1 className="text-4xl font-bold">
+        <h1 className="admin-title">
           {isAddingSibling ? 'Agregar hermano a camada' : 'Crear Animal'}
         </h1>
         <p>
@@ -169,7 +169,7 @@ function CreateAnimalFormContent(): React.ReactElement {
           />
 
           {Object.values(formErrors).some(Boolean) && (
-            <div className="bg-red-500 text-white p-3 rounded">
+            <div className="bg-signal text-paper-light p-3 rounded-2xl">
               <p>Faltan Datos:</p>
               <ul className="list-disc ml-5">
                 {formErrors.litterName && <li>{FIELD_ERROR_MESSAGES.litterName}</li>}
@@ -185,7 +185,7 @@ function CreateAnimalFormContent(): React.ReactElement {
           )}
           <button
             onClick={handleSubmit}
-            className="bg-green-600 text-white px-4 py-2 rounded flex items-center gap-2"
+            className="bg-green-forest text-paper-light px-4 py-2 rounded-2xl flex items-center gap-2"
           >
             <PlusIcon size={20} title="Crear animal" color="white" />
             Guardar animal

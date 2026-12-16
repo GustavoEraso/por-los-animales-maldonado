@@ -4,6 +4,8 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import ShareButton from '@/elements/ShareButton';
 import { ShareIcon } from '@/components/Icons';
+import { getButtonClass } from '@/lib/uiStyles';
+import StickerText from '@/components/ui/StickerText';
 
 /**
  * Props for the Hero component.
@@ -73,30 +75,37 @@ export default function Hero({
   const imageSrc = imgURL ?? '/heroImg.webp';
   const imageAlt = imgAlt ?? 'Hero image';
   const displayTitle = title ?? pathName;
-  const shareTargetName = displayTitle ?? 'este perfil';
+  // CSS text-transform does not reach the pseudo-element stroke layers, so the
+  // sticker text receives the already-formatted title.
+  const formattedTitle = displayTitle
+    ? displayTitle.charAt(0).toUpperCase() + displayTitle.slice(1)
+    : '';
+  const shareTargetName = formattedTitle || 'este perfil';
 
   return (
-    <section className="flex justify-center  w-full h-[60svh]  overflow-hidden relative  ">
+    <section className="relative h-[60svh] min-h-[420px] w-full overflow-hidden rounded-b-[2.5rem] border-b-4 border-paper-light bg-ink">
       <Image
         src={imageSrc}
         alt={imageAlt}
-        width={700}
-        height={400}
-        className="absolute w-full h-full object-cover -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2"
+        width={1400}
+        height={800}
+        priority
+        className="absolute inset-0 h-full w-full object-cover"
       />
-      <section
-        className={
-          'animate-wiggle w-full h-3/4 z-10 flex flex-col justify-end items-center  absolute bottom-0 pb-8 left-1/2 -translate-x-1/2 text-green-dark bg-gradient-to-t from-white to-zinc-900/0 p-4 '
-        }
-      >
-        <section className="flex flex-col gap-4 w-full h-2/3 justify-end max-w-4xl xl:pr-60 ">
-          <div className="flex items-end gap-2 lg:gap-4 self-start">
-            <div>
-              <h1 className="text-5xl lg:text-8xl font-extrabold text-green-dark uppercase ">
-                {displayTitle}
-              </h1>
+      <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
+
+      <div className="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+          <div className="flex flex-wrap items-end gap-4">
+            <div className="min-w-0">
+              <StickerText
+                as="h1"
+                text={formattedTitle}
+                tone="yellow"
+                className="-rotate-1 mt-1 mb-2 font-display text-5xl font-extrabold leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl"
+              />
               {subtitle && (
-                <p className="text-lg lg:text-2xl text-green-dark/60 italic mt-0.5">
+                <p className="photo-caption mt-1 text-sm font-extrabold uppercase tracking-wide text-paper-light sm:text-base">
                   antes: {subtitle}
                 </p>
               )}
@@ -104,23 +113,21 @@ export default function Hero({
             {enableShare && (
               <ShareButton
                 animate={false}
-                className="mb-2 lg:mb-3 w-fit rounded-full p-2 lg:p-3 ease-in-out  inline-flex items-center justify-center border border-amber-sunset bg-gradient-to-b from-amber-sunset to-caramel-deep px-8 py-2 text-lg font-semibold text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                className={`${getButtonClass('accent', 'mb-1 px-4 py-2.5')}`}
                 shareTitle={`Conoce a ${shareTargetName}`}
                 shareText={`Ayudanos a que ${shareTargetName} encuentre una familia.`}
                 urlToShare={shareUrl}
                 aria-label={`Compartir perfil de ${shareTargetName}`}
               >
-                <span className="block lg:hidden p-0" aria-hidden="true">
+                <span aria-hidden="true">
                   <ShareIcon size="sm" title={`Compartir perfil de ${shareTargetName}`} />
                 </span>
-                <span className="hidden lg:block  p-0" aria-hidden="true">
-                  <ShareIcon size="xl" title={`Compartir perfil de ${shareTargetName}`} />
-                </span>
+                <span className="hidden sm:inline">Compartir</span>
               </ShareButton>
             )}
           </div>
-        </section>
-      </section>
+        </div>
+      </div>
     </section>
   );
 }

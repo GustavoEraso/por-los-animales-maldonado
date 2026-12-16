@@ -24,7 +24,7 @@ import { collection, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { logger } from '@/lib/logger';
 import { prepareEvaluationData, runFullEvaluation } from '@/lib/evaluation/shared';
-export const EVALUATION_TIMEOUT_MS = 9500;
+export const EVALUATION_TIMEOUT_MS = 7500;
 
 /** Result of the shared submission pipeline. */
 export interface SubmissionResult {
@@ -77,29 +77,57 @@ export async function processApplicantSubmission(params: {
 
   const evaluationData = prepareEvaluationData(canonicalData);
 
-  // Mark as running so the UI can distinguish it from pending.
-  setDoc(formDocRef, { evaluationState: 'running' }, { merge: true }).catch(() => {});
+  const evaluationOutcome = runFullEvaluation(formDocRef.id, evaluationData, evaluationProfile)
+    .then((evaluation) => ({ type: 'finished' as const, evaluation }))
+    .catch((error) => {
+      logger({
+        level: 'error',
+        code: 'EVALUATION_PIPELINE_FAILED',
+        message: 'Evaluation pipeline rejected for the submitted form',
+        data: { formId: formDocRef.id, error },
+      });
+      return { type: 'finished' as const, evaluation: null };
+    });
 
-  const evaluationPromise = runFullEvaluation(formDocRef.id, evaluationData, evaluationProfile);
+  let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
-  const evaluation = await Promise.race([
-    evaluationPromise,
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), EVALUATION_TIMEOUT_MS)),
+  const outcome = await Promise.race([
+    evaluationOutcome,
+    new Promise<{ type: 'timeout' }>((resolve) => {
+      timeoutId = setTimeout(() => resolve({ type: 'timeout' }), EVALUATION_TIMEOUT_MS);
+    }),
   ]);
 
-  if (evaluation) {
-    setDoc(formDocRef, { evaluationState: 'completed' }, { merge: true }).catch(() => {});
-    return { formId: formDocRef.id, evaluation, status: 'completed' };
+  if (timeoutId !== null) {
+    clearTimeout(timeoutId);
   }
 
-  // The evaluation timed out or failed — mark as failed so the UI offers a
-  // retry instead of leaving the form in an ambiguous pending state.
+  if (outcome.type === 'finished') {
+    return {
+      formId: formDocRef.id,
+      evaluation: outcome.evaluation,
+      status: outcome.evaluation ? 'completed' : 'failed',
+    };
+  }
+
+  // The evaluation exceeded the serverless budget. Write the failure state
+  // before responding: Vercel freezes the function after the response, so a
+  // fire-and-forget write would be lost and the form would stay in `running`.
   logger({
     level: 'warn',
-    code: 'EVALUATION_FAILED',
-    message: 'Evaluation failed or timed out for the submitted form',
+    code: 'EVALUATION_TIMEOUT',
+    message: 'Evaluation timed out for the submitted form',
     data: { formId: formDocRef.id },
   });
-  setDoc(formDocRef, { evaluationState: 'failed' }, { merge: true }).catch(() => {});
+
+  await setDoc(formDocRef, { evaluationState: 'failed' }, { merge: true }).catch((error) => {
+    logger({
+      level: 'error',
+      code: 'FIRESTORE_MERGE_FAILED',
+      message: 'Could not mark the submitted form evaluation as failed',
+      data: { formId: formDocRef.id, error },
+    });
+  });
+
   return { formId: formDocRef.id, evaluation: null, status: 'failed' };
 }

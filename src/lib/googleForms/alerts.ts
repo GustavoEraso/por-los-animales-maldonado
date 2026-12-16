@@ -65,16 +65,16 @@ export const RESPONSIBLE_OWNERSHIP_ALERT_STYLES: Record<
   { container: string; badge: string }
 > = {
   red: {
-    container: 'border-red-300 bg-red-50',
-    badge: 'bg-red-600 text-white',
+    container: 'border-signal/30 bg-signal/10',
+    badge: 'bg-signal text-paper-light',
   },
   amber: {
-    container: 'border-amber-300 bg-amber-50',
-    badge: 'bg-amber-500 text-white',
+    container: 'border-sun bg-sun/15',
+    badge: 'bg-sun text-ink',
   },
   review: {
-    container: 'border-yellow-300 bg-yellow-50',
-    badge: 'bg-yellow-500 text-white',
+    container: 'border-sun bg-sun/15',
+    badge: 'bg-sun text-ink',
   },
   none: {
     container: '',

@@ -113,13 +113,13 @@ async function AdoptaContent({ searchParams }: AdoptaProps) {
     : undefined;
 
   return (
-    <div className="flex flex-col items-center gap-8 w-full min-h-screen bg-white">
+    <div className="flex min-h-screen w-full flex-col items-center gap-8 bg-paper">
       <JsonLd data={FAQ_JSON_LD} />
       <Hero imgURL={cover} title="Animales en adopción" />
-      <section className="flex flex-col gap-4 px-9 py-4 w-full max-w-7xl justify-center items-center">
+      <section className="flex w-full max-w-7xl flex-col items-center justify-center gap-4 px-4 py-6 sm:px-6 lg:px-8">
         <SearchBox />
         <div className="w-full">
-          <p className="text-sm text-gray-600 mb-4">
+          <p className="mb-4 text-xs font-bold uppercase tracking-wide text-ink/60">
             {pagination
               ? `Mostrando ${animals.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0}-${Math.min(pagination.page * pagination.limit, pagination.total)} de ${pagination.total} animales`
               : `${animals.length} ${animals.length === 1 ? 'animal encontrado' : 'animales encontrados'}`}
@@ -138,7 +138,7 @@ async function AdoptaContent({ searchParams }: AdoptaProps) {
       </section>
       {/* Sponsors carousel */}
       {carousels.length > 0 && (
-        <section className="flex flex-col items-center justify-center w-full py-12">
+        <section className="flex w-full flex-col items-center justify-center border-t-2 border-ink py-12">
           {carousels.map((carousel) => {
             const logos = carousel.sponsorIds
               .map((id) => sponsorMap.get(id))

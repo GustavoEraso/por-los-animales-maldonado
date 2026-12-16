@@ -46,15 +46,15 @@ export default function SponsorSectionEditor({
   const remainingButtons = MAX_BUTTON_BLOCKS_PER_SECTION - countSponsorSectionButtons(section);
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+    <section className="flex flex-col gap-3 rounded-sticker border-2 border-ink/10 bg-paper p-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h3 className="font-semibold text-green-dark">Sección {sectionNumber}</h3>
+        <h3 className="font-semibold text-ink">Sección {sectionNumber}</h3>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onMoveUp}
             disabled={!canMoveUp}
-            className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
             aria-label={`Mover sección ${sectionNumber} hacia arriba`}
           >
             ▲
@@ -63,7 +63,7 @@ export default function SponsorSectionEditor({
             type="button"
             onClick={onMoveDown}
             disabled={!canMoveDown}
-            className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
             aria-label={`Mover sección ${sectionNumber} hacia abajo`}
           >
             ▼
@@ -72,7 +72,7 @@ export default function SponsorSectionEditor({
             type="button"
             onClick={onDuplicate}
             disabled={!canDuplicate}
-            className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed"
             aria-label={`Duplicar sección ${sectionNumber}`}
             title="Duplicar sección"
           >
@@ -81,7 +81,7 @@ export default function SponsorSectionEditor({
           <button
             type="button"
             onClick={onRemove}
-            className="w-7 h-7 flex items-center justify-center rounded bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-600"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-signal/10 text-signal hover:bg-signal/15 hover:text-signal"
             aria-label={`Eliminar sección ${sectionNumber}`}
           >
             <TrashIcon size={14} />

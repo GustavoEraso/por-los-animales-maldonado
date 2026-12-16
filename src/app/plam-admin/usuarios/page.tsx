@@ -17,10 +17,10 @@ import RoleGuard from '@/components/RoleGuard';
 import { logger } from '@/lib/logger';
 
 const ROLE_BADGE_CLASSES: Record<UserRole, string> = {
-  superadmin: 'bg-purple-100 text-purple-800',
-  admin: 'bg-red-100 text-red-800',
-  rescatista: 'bg-green-100 text-green-800',
-  user: 'bg-gray-100 text-gray-800',
+  superadmin: 'bg-ink/10 text-ink',
+  admin: 'bg-signal/15 text-signal',
+  rescatista: 'bg-green-forest/15 text-ink',
+  user: 'bg-paper text-ink',
 };
 
 export default function PlamAdminUsers() {
@@ -144,42 +144,40 @@ export default function PlamAdminUsers() {
 
   return (
     <ProtectedRoute requiredRole="admin" redirectPath="/plam-admin">
-      <main className="flex min-h-screen w-full min-w-0 flex-col gap-5 overflow-x-hidden px-3 py-5 pb-24 sm:gap-6 sm:px-6 sm:py-8 lg:px-10">
+      <main className="admin-page flex min-h-screen w-full min-w-0 flex-col gap-6 overflow-x-hidden">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
             <p className="mb-1 text-sm font-semibold uppercase tracking-[0.16em] text-green-forest">
               Administración
             </p>
-            <h1 className="text-2xl font-bold leading-tight text-green-dark sm:text-3xl">
-              Usuarios autorizados
-            </h1>
-            <p className="mt-1 text-sm text-gray-600 sm:text-base">
+            <h1 className="admin-title">Usuarios autorizados</h1>
+            <p className="mt-1 text-sm text-ink/70 sm:text-base">
               Gestiona quién puede acceder al panel de administración.
             </p>
           </div>
           <Link
             href="/plam-admin/usuarios/crear"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-green-forest px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-green-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-forest focus-visible:ring-offset-2 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-2xl bg-green-forest px-4 py-2.5 text-sm font-semibold text-paper-light transition-colors hover:bg-green-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-forest focus-visible:ring-offset-2 sm:w-auto"
           >
             + Nuevo usuario
           </Link>
         </header>
 
         {loadingUsers ? (
-          <div className="rounded-xl border border-gray-200 bg-white p-8 text-center text-gray-600 shadow-sm sm:p-12">
+          <div className="rounded-sticker border-2 border-ink/10 bg-paper-light p-8 text-center text-ink/70 shadow-sticker-sm sm:p-12">
             <p role="status">Cargando usuarios...</p>
           </div>
         ) : users.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-gray-600 shadow-sm sm:p-12">
+          <div className="rounded-sticker border-2 border-dashed border-ink/15 bg-paper-light p-8 text-center text-ink/70 shadow-sticker-sm sm:p-12">
             <p className="font-medium">No hay usuarios autorizados.</p>
             <p className="mt-1 text-sm">Puedes crear el primero con el botón superior.</p>
           </div>
         ) : (
           <>
-            <div className="hidden w-full overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm md:block">
-              <table className="w-full table-fixed text-left text-sm text-gray-700">
+            <div className="hidden w-full overflow-x-auto rounded-sticker border-2 border-ink/10 bg-paper-light shadow-sticker-sm md:block">
+              <table className="w-full table-fixed text-left text-sm text-ink/80">
                 <caption className="sr-only">Lista de usuarios autorizados</caption>
-                <thead className="bg-green-forest text-xs uppercase text-white">
+                <thead className="bg-green-forest text-xs uppercase text-paper-light">
                   <tr>
                     <th className="w-[42%] px-4 py-3 font-semibold" scope="col">
                       Email
@@ -203,15 +201,15 @@ export default function PlamAdminUsers() {
                     return (
                       <tr
                         key={user.id}
-                        className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
+                        className="border-b-2 border-ink/5 last:border-0 hover:bg-paper"
                       >
                         <td
-                          className="max-w-0 break-words px-4 py-4 font-medium text-gray-900"
+                          className="max-w-0 break-words px-4 py-4 font-medium text-ink"
                           scope="row"
                         >
                           <span className="break-all">{user.id}</span>
                           {isCurrentUser && (
-                            <span className="ml-2 inline-block rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">
+                            <span className="ml-2 inline-block rounded-2xl bg-sun/25 px-2 py-1 text-xs font-medium text-ink">
                               Tú
                             </span>
                           )}
@@ -219,7 +217,7 @@ export default function PlamAdminUsers() {
                         <td className="max-w-0 break-words px-4 py-4">{user.name}</td>
                         <td className="px-4 py-4">
                           <span
-                            className={`inline-block rounded px-2 py-1 text-xs font-semibold ${ROLE_BADGE_CLASSES[user.role]}`}
+                            className={`inline-block rounded-2xl px-2 py-1 text-xs font-semibold ${ROLE_BADGE_CLASSES[user.role]}`}
                           >
                             {user.role}
                           </span>
@@ -229,7 +227,7 @@ export default function PlamAdminUsers() {
                             {canManage && !loading ? (
                               <Link
                                 href={`/plam-admin/usuarios/editar/${user.id}`}
-                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-2 text-blue-600 transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-2xl p-2 text-green-forest transition-colors hover:bg-sun/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-forest"
                                 title="Editar usuario"
                                 aria-label={`Editar usuario ${user.name}`}
                               >
@@ -239,7 +237,7 @@ export default function PlamAdminUsers() {
                               <button
                                 type="button"
                                 disabled
-                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-2 text-blue-600 opacity-50"
+                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-2xl p-2 text-green-forest opacity-50"
                                 title="No tienes permisos para editar este usuario"
                                 aria-label="Editar usuario no disponible"
                               >
@@ -251,7 +249,7 @@ export default function PlamAdminUsers() {
                                 type="button"
                                 onClick={() => handleDelete(user)}
                                 disabled={loading || !canManage || isCurrentUser}
-                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg p-2 text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-2xl p-2 text-signal transition-colors hover:bg-signal/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed disabled:opacity-50"
                                 title={
                                   isCurrentUser
                                     ? 'No puedes eliminar tu propio usuario'
@@ -281,33 +279,33 @@ export default function PlamAdminUsers() {
                 return (
                   <article
                     key={user.id}
-                    className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
+                    className="rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="break-all text-sm font-semibold leading-5 text-gray-900">
+                        <p className="break-all text-sm font-semibold leading-5 text-ink">
                           {user.id}
                         </p>
                         {isCurrentUser && (
-                          <span className="mt-2 inline-block rounded bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">
+                          <span className="mt-2 inline-block rounded-2xl bg-sun/25 px-2 py-1 text-xs font-medium text-ink">
                             Tú
                           </span>
                         )}
                       </div>
                       <span
-                        className={`shrink-0 rounded px-2 py-1 text-xs font-semibold ${ROLE_BADGE_CLASSES[user.role]}`}
+                        className={`shrink-0 rounded-2xl px-2 py-1 text-xs font-semibold ${ROLE_BADGE_CLASSES[user.role]}`}
                       >
                         {user.role}
                       </span>
                     </div>
 
-                    <p className="mt-3 break-words text-base text-gray-700">{user.name}</p>
+                    <p className="mt-3 break-words text-base text-ink/80">{user.name}</p>
 
-                    <div className="mt-4 flex gap-2 border-t border-gray-100 pt-4">
+                    <div className="mt-4 flex gap-2 border-t-2 border-ink/5 pt-4">
                       {canManage && !loading ? (
                         <Link
                           href={`/plam-admin/usuarios/editar/${user.id}`}
-                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-sun/15 px-3 py-2 text-sm font-semibold text-green-dark transition-colors hover:bg-sun/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-forest"
                           aria-label={`Editar usuario ${user.name}`}
                         >
                           <EditIcon size={18} />
@@ -317,7 +315,7 @@ export default function PlamAdminUsers() {
                         <button
                           type="button"
                           disabled
-                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-400"
+                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-paper px-3 py-2 text-sm font-semibold text-ink/50"
                           aria-label="Editar usuario no disponible"
                         >
                           <EditIcon size={18} />
@@ -329,7 +327,7 @@ export default function PlamAdminUsers() {
                           type="button"
                           onClick={() => handleDelete(user)}
                           disabled={loading || !canManage || isCurrentUser}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-red-50 px-3 py-2 text-red-700 transition-colors hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl bg-signal/10 px-3 py-2 text-signal transition-colors hover:bg-signal/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal disabled:cursor-not-allowed disabled:opacity-50"
                           title={
                             isCurrentUser
                               ? 'No puedes eliminar tu propio usuario'

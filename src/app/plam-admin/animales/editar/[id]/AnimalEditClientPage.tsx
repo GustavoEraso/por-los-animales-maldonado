@@ -493,7 +493,7 @@ export default function AnimalEditClientPage({
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
       <section className="flex flex-col gap-6 justify-center items-center p-8 lg:px-32 w-full">
         <ReturnButton />
-        <h1 className="text-4xl font-bold">Editar Animal</h1>
+        <h1 className="admin-title">Editar Animal</h1>
         <p>actualiza los datos del animal.</p>
         <form
           action="#"
@@ -514,7 +514,7 @@ export default function AnimalEditClientPage({
           <label className="flex flex-col font-bold">
             Fecha de nacimiento aproximada:
             <input
-              className="outline-2 bg-white outline-gray-200 rounded p-2"
+              className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
               type="date"
               name="aproxBirthDate"
               value={formatMillisForInputDate(animal.aproxBirthDate)}
@@ -530,7 +530,7 @@ export default function AnimalEditClientPage({
           <label className="flex flex-col font-bold">
             Esperando desde:
             <input
-              className="outline-2 bg-white outline-gray-200 rounded p-2"
+              className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
               type="date"
               name="waitingSince"
               value={formatMillisForInputDate(animal.waitingSince)}
@@ -544,12 +544,12 @@ export default function AnimalEditClientPage({
           </label>
 
           {animal.status && (
-            <section className="bg-gray-100 p-2 rounded-lg">
+            <section className="bg-paper p-2 rounded-2xl">
               <h3 className="font-semibold text-center">Datos privados del Animal</h3>
               <label className="flex flex-col font-bold gap-1">
                 Responsable:
                 <input
-                  className="outline-2 bg-white outline-gray-200 rounded p-2"
+                  className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
                   type="text"
                   name="caseManager"
                   value={privateInfo.caseManager}
@@ -560,7 +560,7 @@ export default function AnimalEditClientPage({
               <label className="flex flex-col font-bold">
                 Patologías:
                 <textarea
-                  className="outline-2 bg-white outline-gray-200 rounded p-2 field-sizing-content"
+                  className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 field-sizing-content"
                   name="medicalConditions"
                   value={privateInfo.medicalConditions}
                   onChange={handlePrivateInfoChange}
@@ -587,7 +587,7 @@ export default function AnimalEditClientPage({
           />
 
           {Object.values(formErrors).some(Boolean) && (
-            <div className="bg-red-500 text-white p-3 rounded">
+            <div className="bg-signal text-paper-light p-3 rounded-2xl">
               <p>Faltan Datos:</p>
               <ul className="list-disc ml-5">
                 {formErrors.name && <li>{fieldErrorMessagesRecord.name}</li>}
@@ -596,7 +596,10 @@ export default function AnimalEditClientPage({
               </ul>
             </div>
           )}
-          <button onClick={handleSubmit} className="bg-green-600 text-white px-4 py-2 rounded">
+          <button
+            onClick={handleSubmit}
+            className="bg-green-forest text-paper-light px-4 py-2 rounded-2xl"
+          >
             Guardar animal
           </button>
         </form>

@@ -23,7 +23,7 @@ export default function CompatibilityFields({
         <label className="flex gap-2 font-bold items-center ml-6">
           <span>Perros:</span>
           <select
-            className="outline-2 bg-white outline-gray-200 rounded p-2"
+            className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
             name="dogs"
             value={animal.compatibility?.dogs || 'no_se'}
             onChange={(e) => handleCompatibilityChange(e)}
@@ -36,7 +36,7 @@ export default function CompatibilityFields({
         <label className="flex gap-2 font-bold items-center ml-6">
           <span>Gatos:</span>
           <select
-            className="outline-2 bg-white outline-gray-200 rounded p-2"
+            className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
             name="cats"
             value={animal.compatibility?.cats || 'no_se'}
             onChange={(e) => handleCompatibilityChange(e)}
@@ -49,7 +49,7 @@ export default function CompatibilityFields({
         <label className="flex gap-2 font-bold items-center ml-6">
           <span>Niños:</span>
           <select
-            className="outline-2 bg-white outline-gray-200 rounded p-2"
+            className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
             name="kids"
             value={animal.compatibility?.kids || 'no_se'}
             onChange={(e) => handleCompatibilityChange(e)}
@@ -64,7 +64,7 @@ export default function CompatibilityFields({
       <label className="flex gap-2 font-bold items-center ml-6">
         <span>¿Está Castrado?</span>
         <select
-          className="outline-2 bg-white outline-gray-200 rounded p-2"
+          className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
           name="isSterilized"
           value={animal.isSterilized || 'no_se'}
           onChange={(e) => handleChange(e)}

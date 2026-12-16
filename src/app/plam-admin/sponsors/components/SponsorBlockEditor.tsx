@@ -64,15 +64,15 @@ export default function SponsorBlockEditor({
   remainingButtons,
 }: SponsorBlockEditorProps): React.ReactElement {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-gray-200 bg-white p-3">
+    <div className="flex flex-col gap-3 rounded-2xl border-2 border-ink/10 bg-paper-light p-3">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h4 className="text-sm font-semibold text-green-dark">{BLOCK_LABELS[block.type]}</h4>
+        <h4 className="text-sm font-semibold text-ink">{BLOCK_LABELS[block.type]}</h4>
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={onMoveUp}
             disabled={!canMoveUp}
-            className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
             aria-label={`Mover ${BLOCK_LABELS[block.type]} hacia arriba`}
           >
             ▲
@@ -81,7 +81,7 @@ export default function SponsorBlockEditor({
             type="button"
             onClick={onMoveDown}
             disabled={!canMoveDown}
-            className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed text-xs"
             aria-label={`Mover ${BLOCK_LABELS[block.type]} hacia abajo`}
           >
             ▼
@@ -90,7 +90,7 @@ export default function SponsorBlockEditor({
             type="button"
             onClick={onDuplicate}
             disabled={!canDuplicate}
-            className="w-7 h-7 flex items-center justify-center rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-20 disabled:cursor-not-allowed"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-paper hover:bg-ink/10 disabled:opacity-20 disabled:cursor-not-allowed"
             aria-label={`Duplicar ${BLOCK_LABELS[block.type]}`}
             title="Duplicar"
           >
@@ -99,7 +99,7 @@ export default function SponsorBlockEditor({
           <button
             type="button"
             onClick={onRemove}
-            className="w-7 h-7 flex items-center justify-center rounded bg-red-50 text-red-500 hover:bg-red-100 hover:text-red-600"
+            className="w-7 h-7 flex items-center justify-center rounded-2xl bg-signal/10 text-signal hover:bg-signal/15 hover:text-signal"
             aria-label={`Eliminar ${BLOCK_LABELS[block.type]}`}
           >
             <TrashIcon size={14} />
@@ -109,10 +109,7 @@ export default function SponsorBlockEditor({
 
       {block.type === 'title' && (
         <div className="flex flex-col gap-1">
-          <label
-            htmlFor={`block-title-${block.id}`}
-            className="text-xs font-semibold text-gray-700"
-          >
+          <label htmlFor={`block-title-${block.id}`} className="text-xs font-semibold text-ink/80">
             Texto del título
           </label>
           <input
@@ -123,9 +120,9 @@ export default function SponsorBlockEditor({
             onChange={(event) => onChange({ ...block, text: event.target.value })}
             aria-describedby={`block-title-count-${block.id}`}
             placeholder="Ej: Cómo ayudar"
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+            className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
           />
-          <p id={`block-title-count-${block.id}`} className="text-xs text-gray-400 text-right">
+          <p id={`block-title-count-${block.id}`} className="text-xs text-ink/50 text-right">
             {block.text.length}/{MAX_SECTION_TITLE_LENGTH} caracteres
           </p>
         </div>
@@ -133,10 +130,7 @@ export default function SponsorBlockEditor({
 
       {block.type === 'badge' && (
         <div className="flex flex-col gap-1">
-          <label
-            htmlFor={`block-badge-${block.id}`}
-            className="text-xs font-semibold text-gray-700"
-          >
+          <label htmlFor={`block-badge-${block.id}`} className="text-xs font-semibold text-ink/80">
             Texto de la etiqueta
           </label>
           <input
@@ -147,9 +141,9 @@ export default function SponsorBlockEditor({
             onChange={(event) => onChange({ ...block, text: event.target.value })}
             aria-describedby={`block-badge-count-${block.id}`}
             placeholder="Ej: 1 COMPRA = 1KG DE COMIDA"
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+            className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
           />
-          <p id={`block-badge-count-${block.id}`} className="text-xs text-gray-400 text-right">
+          <p id={`block-badge-count-${block.id}`} className="text-xs text-ink/50 text-right">
             {block.text.length}/{MAX_SECTION_BADGE_LENGTH} caracteres
           </p>
           <SponsorColorPicker
@@ -157,7 +151,7 @@ export default function SponsorBlockEditor({
             value={block.highlightTone ?? 'forest'}
             onChange={(tone) => onChange({ ...block, highlightTone: tone })}
           />
-          <p className="text-xs text-gray-500">Se muestra como una píldora con el color elegido.</p>
+          <p className="text-xs text-ink/60">Se muestra como una píldora con el color elegido.</p>
         </div>
       )}
 
@@ -165,7 +159,7 @@ export default function SponsorBlockEditor({
         <div className="flex flex-col gap-1">
           <label
             htmlFor={`block-description-${block.id}`}
-            className="text-xs font-semibold text-gray-700"
+            className="text-xs font-semibold text-ink/80"
           >
             Texto
           </label>
@@ -177,12 +171,9 @@ export default function SponsorBlockEditor({
             aria-describedby={`block-description-count-${block.id}`}
             placeholder="Ej: Dona $100 por cada traslado solidario."
             rows={3}
-            className="border border-gray-200 rounded-lg px-3 py-2 text-sm resize-y focus:outline-none focus:ring-2 focus:ring-green-forest"
+            className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm resize-y focus:outline-none focus:ring-2 focus:ring-green-forest"
           />
-          <p
-            id={`block-description-count-${block.id}`}
-            className="text-xs text-gray-400 text-right"
-          >
+          <p id={`block-description-count-${block.id}`} className="text-xs text-ink/50 text-right">
             {block.text.length}/{MAX_SECTION_DESCRIPTION_LENGTH} caracteres
           </p>
           <SponsorColorPicker
@@ -199,7 +190,7 @@ export default function SponsorBlockEditor({
           <div className="flex flex-col gap-1">
             <label
               htmlFor={`block-button-label-${block.id}`}
-              className="text-xs font-semibold text-gray-700"
+              className="text-xs font-semibold text-ink/80"
             >
               Texto del botón
             </label>
@@ -211,11 +202,11 @@ export default function SponsorBlockEditor({
               onChange={(event) => onChange({ ...block, label: event.target.value })}
               aria-describedby={`block-button-label-count-${block.id}`}
               placeholder="Ej: Quiero donar"
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
+              className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-forest"
             />
             <p
               id={`block-button-label-count-${block.id}`}
-              className="text-xs text-gray-400 text-right"
+              className="text-xs text-ink/50 text-right"
             >
               {block.label.length}/{MAX_BUTTON_LABEL_LENGTH} caracteres
             </p>
@@ -224,7 +215,7 @@ export default function SponsorBlockEditor({
           <div className="flex flex-col gap-1">
             <label
               htmlFor={`block-button-variant-${block.id}`}
-              className="text-xs font-semibold text-gray-700"
+              className="text-xs font-semibold text-ink/80"
             >
               Estilo
             </label>
@@ -237,7 +228,7 @@ export default function SponsorBlockEditor({
                   variant: event.target.value === 'secondary' ? 'secondary' : 'primary',
                 })
               }
-              className="border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-forest"
+              className="border-2 border-ink/10 rounded-2xl px-3 py-2 text-sm bg-paper-light focus:outline-none focus:ring-2 focus:ring-green-forest"
             >
               <option value="primary">Principal</option>
               <option value="secondary">Secundario</option>
@@ -266,7 +257,7 @@ export default function SponsorBlockEditor({
             onChange={(tone) => onChange({ ...block, highlightTone: tone })}
           />
 
-          <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-3">
+          <div className="rounded-2xl border-2 border-dashed border-ink/10 bg-paper p-3">
             <SponsorBlocksEditor
               blocks={block.blocks}
               onChange={(nextBlocks) =>
