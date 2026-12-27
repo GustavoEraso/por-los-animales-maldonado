@@ -31,6 +31,7 @@ import {
   FollowUpIcon,
 } from '@/components/Icons';
 import { useAuth } from '@/contexts/AuthContext';
+import { AdminChatProvider } from '@/contexts/ChatContext';
 import { auth } from '@/firebase';
 import Loader from '@/components/Loader';
 import RoleGuard from '@/components/RoleGuard';
@@ -39,6 +40,7 @@ import { revalidateCache } from '@/lib/revalidateCache';
 import { handlePromiseToast } from '@/lib/handleToast';
 import { logger } from '@/lib/logger';
 import InstallPwaButton from '@/components/InstallPwaButton';
+import FloatingChat from './FloatingChat';
 
 type AdminNavIcon = ComponentType<{
   size?: number;
@@ -487,113 +489,119 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <ProtectedRoute requiredRole="rescatista">
-      <div className="admin-app min-h-screen bg-paper">
-        <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-ink/10 bg-paper-light px-4 py-3 shadow-sticker-sm lg:hidden">
-          <Link
-            href="/plam-admin"
-            prefetch={false}
-            className="flex items-center gap-2"
-            aria-label="Ir al inicio del panel"
-          >
-            <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-ink/10 bg-paper p-0.5">
-              <Image
-                src="/logo300.webp"
-                alt="Logo de Por los Animales Maldonado"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-              />
-            </span>
-            <span className="font-display text-lg font-extrabold leading-none text-ink">
-              PLAM Admin
-            </span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="admin-icon-button"
-            aria-label="Abrir menú del panel"
-            aria-expanded={isMobileMenuOpen}
-          >
-            <MenuIcon size={20} title="Abrir menú" />
-          </button>
-        </div>
-
-        <div className="lg:flex lg:items-start">
-          <aside
-            className={`sticky top-3 ml-3 mt-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-sticker-lg border-4 border-paper-light bg-green-forest p-3 text-paper-light shadow-sticker-lg transition-[width] duration-300 lg:flex ${
-              isSidebarOpen ? 'w-64' : 'w-20'
-            }`}
-          >
-            <div className="admin-sidebar-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1">
-              <AdminSidebarContent
-                compact={!isSidebarOpen}
-                pathname={pathname}
-                userEmail={firebaseUser.email}
-                isRevalidating={isRevalidating}
-                onRevalidate={handleRevalidate}
-                onLogout={handleLogout}
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setIsSidebarOpen((isOpen) => !isOpen)}
-              className="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-2xl border-2 border-paper-light/15 bg-paper-light/5 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-paper-light/70 transition-colors hover:bg-paper-light/10 hover:text-paper-light"
-              aria-label={isSidebarOpen ? 'Colapsar menú' : 'Expandir menú'}
+      <AdminChatProvider>
+        <div className="admin-app min-h-screen bg-paper">
+          <div className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-ink/10 bg-paper-light px-4 py-3 shadow-sticker-sm lg:hidden">
+            <Link
+              href="/plam-admin"
+              prefetch={false}
+              className="flex items-center gap-2"
+              aria-label="Ir al inicio del panel"
             >
-              {isSidebarOpen ? (
-                <>
-                  <ChevronLeftIcon size={16} title="Colapsar" />
-                  <span>Colapsar</span>
-                </>
-              ) : (
-                <ChevronRightIcon size={16} title="Expandir" />
-              )}
-            </button>
-          </aside>
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-ink/10 bg-paper p-0.5">
+                <Image
+                  src="/logo300.webp"
+                  alt="Logo de Por los Animales Maldonado"
+                  width={36}
+                  height={36}
+                  className="h-full w-full object-contain"
+                />
+              </span>
+              <span className="font-display text-lg font-extrabold leading-none text-ink">
+                PLAM Admin
+              </span>
+            </Link>
 
-          <main className="min-w-0 flex-1">{children}</main>
-        </div>
-
-        {isMobileMenuOpen && (
-          <div className="fixed inset-0 z-[70] lg:hidden">
             <button
               type="button"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="absolute inset-0 bg-ink/60"
-              aria-label="Cerrar menú del panel"
-            />
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="admin-icon-button"
+              aria-label="Abrir menú del panel"
+              aria-expanded={isMobileMenuOpen}
+            >
+              <MenuIcon size={20} title="Abrir menú" />
+            </button>
+          </div>
 
-            <aside className="relative flex h-full w-[min(18rem,85vw)] flex-col overflow-hidden border-r-4 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker-lg">
-              <div className="mb-4 flex items-center justify-between gap-3">
-                <span className="font-display text-xl font-extrabold leading-none">PLAM Admin</span>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-paper-light/20 bg-paper-light/10 text-paper-light transition-colors hover:bg-paper-light/20"
-                  aria-label="Cerrar menú"
-                >
-                  <XIcon size={20} title="Cerrar menú" />
-                </button>
-              </div>
-
+          <div className="lg:flex lg:items-start">
+            <aside
+              className={`sticky top-3 ml-3 mt-3 hidden h-[calc(100vh-1.5rem)] shrink-0 flex-col overflow-hidden rounded-sticker-lg border-4 border-paper-light bg-green-forest p-3 text-paper-light shadow-sticker-lg transition-[width] duration-300 lg:flex ${
+                isSidebarOpen ? 'w-64' : 'w-20'
+              }`}
+            >
               <div className="admin-sidebar-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1">
                 <AdminSidebarContent
-                  compact={false}
+                  compact={!isSidebarOpen}
                   pathname={pathname}
                   userEmail={firebaseUser.email}
                   isRevalidating={isRevalidating}
                   onRevalidate={handleRevalidate}
                   onLogout={handleLogout}
-                  onNavigate={() => setIsMobileMenuOpen(false)}
                 />
               </div>
+
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen((isOpen) => !isOpen)}
+                className="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-2xl border-2 border-paper-light/15 bg-paper-light/5 px-3 py-2 text-[11px] font-extrabold uppercase tracking-wide text-paper-light/70 transition-colors hover:bg-paper-light/10 hover:text-paper-light"
+                aria-label={isSidebarOpen ? 'Colapsar menú' : 'Expandir menú'}
+              >
+                {isSidebarOpen ? (
+                  <>
+                    <ChevronLeftIcon size={16} title="Colapsar" />
+                    <span>Colapsar</span>
+                  </>
+                ) : (
+                  <ChevronRightIcon size={16} title="Expandir" />
+                )}
+              </button>
             </aside>
+
+            <main className="min-w-0 flex-1">{children}</main>
           </div>
-        )}
-      </div>
+
+          {isMobileMenuOpen && (
+            <div className="fixed inset-0 z-[70] lg:hidden">
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="absolute inset-0 bg-ink/60"
+                aria-label="Cerrar menú del panel"
+              />
+
+              <aside className="relative flex h-full w-[min(18rem,85vw)] flex-col overflow-hidden border-r-4 border-paper-light bg-green-forest p-4 text-paper-light shadow-sticker-lg">
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <span className="font-display text-xl font-extrabold leading-none">
+                    PLAM Admin
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-paper-light/20 bg-paper-light/10 text-paper-light transition-colors hover:bg-paper-light/20"
+                    aria-label="Cerrar menú"
+                  >
+                    <XIcon size={20} title="Cerrar menú" />
+                  </button>
+                </div>
+
+                <div className="admin-sidebar-scroll flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain pr-1">
+                  <AdminSidebarContent
+                    compact={false}
+                    pathname={pathname}
+                    userEmail={firebaseUser.email}
+                    isRevalidating={isRevalidating}
+                    onRevalidate={handleRevalidate}
+                    onLogout={handleLogout}
+                    onNavigate={() => setIsMobileMenuOpen(false)}
+                  />
+                </div>
+              </aside>
+            </div>
+          )}
+
+          <FloatingChat />
+        </div>
+      </AdminChatProvider>
     </ProtectedRoute>
   );
 }

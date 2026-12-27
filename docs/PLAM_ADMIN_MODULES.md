@@ -8,7 +8,7 @@ standalone PLAM PWA, using the existing Next.js app, Firebase project and design
 | Route                        | Access          | Purpose                                                                                                                                                                                                                                             |
 | ---------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/plam-admin/animales`       | `rescatista+`   | Casos list (same `animals` + `animalPrivateInfo` collections) with the existing search, grid/table views and animal detail/edit flows.                                                                                                              |
-| `/plam-admin/avisos`         | `rescatista+`   | Team chat with urgent messages, replies, reactions, animal linking, pending pickup/event chips and live updates.                                                                                                                                    |
+| `/plam-admin/avisos`         | `rescatista+`   | Team chat with urgent messages, replies, reactions, animal linking, pending pickup/event chips and live updates. Also available as a persistent floating chat widget across every admin screen with an unread badge.                                |
 | `/plam-admin/para-vos`       | `rescatista+`   | In-app notification center: new cases, receipts, chat, pickups, events and due follow-ups since the last visit. Notification preferences live in `/plam-admin/perfil`.                                                                              |
 | `/plam-admin/agenda`         | `rescatista+`   | Publication slot agenda (7 days + history), reserve/release/publish, `programado` state, "No lo publiqué", Google Calendar link, urgent slots, in-app reminders and the Events / adoption fairs view (`jornadas` + `jparts`).                       |
 | `/plam-admin/seguimientos`   | `rescatista+`   | Existing adoption follow-up dashboard enriched with follow-up outcomes, outcome filtering, WhatsApp links, castration tracking and optional team notices.                                                                                           |
@@ -26,8 +26,8 @@ Finance modules are protected in three layers:
    superadmin role).
 3. **Firestore rules**: `isFinance()` requires `role == 'superadmin'` or
    `financeAccess == true` on the user's `authorizedEmails` document. It protects `colab`,
-   `financeAccounts`, `financeMovements`, `vets`, `vetMovements`, `vaccineLitters` and the
-   `config/colab`, `config/fin`, `config/vetSettings` +
+   `financeAccounts`, `financeMovements`, `vetPrivateInfo`, `vetMovements`, `vaccineLitters`
+   and the `config/colab`, `config/fin`, `config/vetSettings` +
    `config/vaccineSettings` documents.
 
 Only a `superadmin` can toggle `financeAccess` from `/plam-admin/usuarios`. Regular admins

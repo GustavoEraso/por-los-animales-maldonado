@@ -46,7 +46,7 @@ interface FloatButtonProps {
  */
 export default function FloatButton({ action, buttonStyle }: FloatButtonProps): React.ReactElement {
   return (
-    <div className="fixed bottom-4 right-4 z-40">
+    <div className="fixed bottom-4 right-20 z-40">
       <button
         type="button"
         onClick={action}
