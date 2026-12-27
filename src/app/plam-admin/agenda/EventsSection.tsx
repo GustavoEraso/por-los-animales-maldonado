@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { collection, deleteDoc, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { db } from '@/firebase';
@@ -31,7 +31,11 @@ import { logger } from '@/lib/logger';
 
 interface EventsSectionProps {
   initialEventId?: string;
+  /** Increments every time the URL requests an event modal, even for the same event. */
+  openRequestId?: number;
 }
+
+const OPEN_EVENT_EVENT_NAME = 'plam:open-event';
 
 interface EventFormState {
   titulo: string;
@@ -88,7 +92,10 @@ function formatEventDate(fecha: string): string {
 /**
  * Events / adoption fairs section rendered inside the Agenda page.
  */
-export default function EventsSection({ initialEventId }: EventsSectionProps): React.ReactElement {
+export default function EventsSection({
+  initialEventId,
+  openRequestId = 0,
+}: EventsSectionProps): React.ReactElement {
   const { currentUser, checkIsAdmin } = useAuth();
   const isAdmin = checkIsAdmin();
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -103,7 +110,7 @@ export default function EventsSection({ initialEventId }: EventsSectionProps): R
   const [noteDialogOpen, setNoteDialogOpen] = useState<boolean>(false);
   const [noteText, setNoteText] = useState<string>('');
   const [processingPartId, setProcessingPartId] = useState<string | null>(null);
-  const [openedFromUrl, setOpenedFromUrl] = useState<boolean>(false);
+  const lastHandledOpenRequestRef = useRef<number>(-1);
 
   const { items: events, loading } = useFirestoreCollection<JornadaType>('jornadas', {
     limitCount: 100,
@@ -146,12 +153,23 @@ export default function EventsSection({ initialEventId }: EventsSectionProps): R
     : null;
 
   useEffect(() => {
-    if (openedFromUrl || loading) return;
-    setOpenedFromUrl(true);
-    if (initialEventId && events.some((event) => event.id === initialEventId)) {
-      setSelectedEventId(initialEventId);
-    }
-  }, [initialEventId, events, loading, openedFromUrl]);
+    if (loading || !initialEventId) return;
+    if (lastHandledOpenRequestRef.current === openRequestId) return;
+    if (!events.some((event) => event.id === initialEventId)) return;
+    lastHandledOpenRequestRef.current = openRequestId;
+    setSelectedEventId(initialEventId);
+  }, [initialEventId, openRequestId, events, loading]);
+
+  useEffect(() => {
+    const handleOpenEvent = (domEvent: Event): void => {
+      const requestedEventId = (domEvent as CustomEvent<{ eventId?: string }>).detail?.eventId;
+      if (requestedEventId) setSelectedEventId(requestedEventId);
+    };
+    window.addEventListener(OPEN_EVENT_EVENT_NAME, handleOpenEvent);
+    return () => {
+      window.removeEventListener(OPEN_EVENT_EVENT_NAME, handleOpenEvent);
+    };
+  }, []);
 
   const upcomingEvents = useMemo(
     () =>

@@ -193,6 +193,8 @@ function getDayLabel(dateKey: string, todayKey: string): string {
 
 interface ChatPanelProps {
   variant?: 'page' | 'floating';
+  /** Called when a link inside the chat navigates to another admin page. */
+  onNavigate?: () => void;
 }
 
 /**
@@ -200,7 +202,10 @@ interface ChatPanelProps {
  * widget: chronological messages, replies, reactions, pending team items and
  * system messages for pickups and events.
  */
-export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.ReactElement {
+export default function ChatPanel({
+  variant = 'page',
+  onNavigate,
+}: ChatPanelProps): React.ReactElement {
   const { currentUser, checkIsAdmin } = useAuth();
   const isAdmin = checkIsAdmin();
   const { latestAvisos, loadingAvisos, avisosError, markChatSeen } = useChatData();
@@ -289,6 +294,17 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
     const limitDate = limitKey.toISOString().slice(0, 10);
     return events.filter((event) => event.fecha >= todayKey && event.fecha <= limitDate);
   }, [events, todayKey]);
+
+  const handleInternalNavigate = (): void => {
+    onNavigate?.();
+  };
+
+  const handleOpenEvent = (eventId?: string): void => {
+    if (eventId && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('plam:open-event', { detail: { eventId } }));
+    }
+    onNavigate?.();
+  };
 
   const handleReply = (aviso: AvisoType): void => {
     setReplyTo(aviso);
@@ -417,6 +433,7 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
               key={pickup.id}
               href="/plam-admin/insumos?mode=levantar"
               prefetch={false}
+              onClick={handleInternalNavigate}
               className="inline-flex items-center gap-1 rounded-full border-2 border-signal/40 bg-signal/10 px-3 py-1.5 text-xs font-extrabold text-signal"
             >
               🚗 {pickup.que} · ¿quién lo levanta?
@@ -436,6 +453,7 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                   <Link
                     href={`/plam-admin/agenda?mode=events&event=${event.id}`}
                     prefetch={false}
+                    onClick={() => handleOpenEvent(event.id)}
                     className="inline-flex items-center gap-1 rounded-full border-2 border-signal/40 bg-signal/10 px-3 py-1.5 text-xs font-extrabold text-signal"
                   >
                     🎪 {event.titulo} · {animalsWithoutTransport} sin traslado
@@ -445,6 +463,7 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                   <Link
                     href={`/plam-admin/agenda?mode=events&event=${event.id}`}
                     prefetch={false}
+                    onClick={() => handleOpenEvent(event.id)}
                     className="inline-flex items-center gap-1 rounded-full border-2 border-ink/15 bg-paper px-3 py-1.5 text-xs font-extrabold text-ink"
                   >
                     🎪 {event.titulo} · ¿vas?
@@ -587,7 +606,10 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                           <Link
                             href={`/plam-admin/agenda?mode=events&event=${linkedEvent?.id || linkedEventId || ''}`}
                             prefetch={false}
-                            onClick={(clickEvent) => clickEvent.stopPropagation()}
+                            onClick={(clickEvent) => {
+                              clickEvent.stopPropagation();
+                              handleOpenEvent(linkedEvent?.id || linkedEventId || '');
+                            }}
                             className="mt-2 block w-fit"
                           >
                             <img
@@ -607,6 +629,7 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                             <Link
                               href="/plam-admin/insumos?mode=levantar"
                               prefetch={false}
+                              onClick={handleInternalNavigate}
                               className={ADMIN_SMALL_BUTTON}
                             >
                               Abrir →
@@ -616,6 +639,7 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                             <Link
                               href={`/plam-admin/agenda?mode=events${aviso.ref ? `&event=${aviso.ref}` : ''}`}
                               prefetch={false}
+                              onClick={() => handleOpenEvent(aviso.ref)}
                               className={ADMIN_SMALL_BUTTON}
                             >
                               Abrir →
@@ -625,6 +649,10 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                             <Link
                               href={`/plam-admin/animales/${aviso.animalId}`}
                               prefetch={false}
+                              onClick={(clickEvent) => {
+                                clickEvent.stopPropagation();
+                                handleInternalNavigate();
+                              }}
                               className={ADMIN_SMALL_BUTTON}
                             >
                               🐾 {linkedAnimalName || 'Ver animal'}
@@ -677,7 +705,10 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                           <Link
                             href={`/plam-admin/animales/${aviso.animalId}`}
                             prefetch={false}
-                            onClick={(event) => event.stopPropagation()}
+                            onClick={(clickEvent) => {
+                              clickEvent.stopPropagation();
+                              handleInternalNavigate();
+                            }}
                             className={`mt-1 inline-flex rounded-full px-2 py-1 text-[11px] font-extrabold ${
                               isMine
                                 ? 'bg-paper-light/15 text-paper-light'

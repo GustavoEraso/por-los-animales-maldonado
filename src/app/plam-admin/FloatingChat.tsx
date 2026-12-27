@@ -344,7 +344,7 @@ export default function FloatingChat(): React.ReactElement | null {
             </div>
           </header>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-            <ChatPanel variant="floating" />
+            <ChatPanel variant="floating" onNavigate={() => setIsOpen(false)} />
           </div>
 
           {isDesktop &&

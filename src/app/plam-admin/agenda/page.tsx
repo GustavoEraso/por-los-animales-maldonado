@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { doc, runTransaction, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -69,8 +70,14 @@ export default function AgendaPage(): React.ReactElement {
   const [reminderTurno, setReminderTurno] = useState<TurnoType | null>(null);
   const [processingTurnoId, setProcessingTurnoId] = useState<string | null>(null);
   const [agendaMode, setAgendaMode] = useState<'pub' | 'events'>('pub');
-  const [initialEventId, setInitialEventId] = useState<string>('');
-  const processedLinkRef = useRef<boolean>(false);
+  const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
+  const [eventOpenRequest, setEventOpenRequest] = useState<{
+    eventId: string;
+    requestId: number;
+  } | null>(null);
+  const lastProcessedQueryRef = useRef<string>('');
+  const eventRequestCounterRef = useRef<number>(0);
 
   const todayKey = now.fecha;
   const fromDateKey = useMemo(() => addDaysToDateKey(todayKey, -90), [todayKey]);
@@ -136,17 +143,25 @@ export default function AgendaPage(): React.ReactElement {
   }, [turnos, currentUser, todayKey, now.minutes]);
 
   useEffect(() => {
-    if (processedLinkRef.current || loadingTurnos) return;
-    const searchParams = new URLSearchParams(window.location.search);
-    const tomarId = searchParams.get('tomar');
-    const liberarId = searchParams.get('liberar');
-    const mode = searchParams.get('mode');
-    const eventId = searchParams.get('event') || '';
+    if (loadingTurnos) return;
+    if (lastProcessedQueryRef.current === searchParamsString) return;
+    const linkParams = new URLSearchParams(searchParamsString);
+    const tomarId = linkParams.get('tomar');
+    const liberarId = linkParams.get('liberar');
+    const mode = linkParams.get('mode');
+    const eventId = linkParams.get('event') || '';
+    lastProcessedQueryRef.current = searchParamsString;
     if (!tomarId && !liberarId && !mode && !eventId) return;
-    processedLinkRef.current = true;
+
     if (mode === 'events' || eventId) {
       setAgendaMode('events');
-      setInitialEventId(eventId);
+    }
+    if (eventId) {
+      eventRequestCounterRef.current += 1;
+      setEventOpenRequest({
+        eventId,
+        requestId: eventRequestCounterRef.current,
+      });
     }
 
     if (tomarId) {
@@ -178,7 +193,7 @@ export default function AgendaPage(): React.ReactElement {
         });
       }
     }
-  }, [loadingTurnos, turnos]);
+  }, [loadingTurnos, searchParamsString, turnos]);
 
   const days = useMemo(
     () =>
@@ -730,7 +745,10 @@ export default function AgendaPage(): React.ReactElement {
         )}
 
         {agendaMode === 'events' ? (
-          <EventsSection initialEventId={initialEventId} />
+          <EventsSection
+            initialEventId={eventOpenRequest?.eventId || ''}
+            openRequestId={eventOpenRequest?.requestId || 0}
+          />
         ) : (
           <>
             <div className="flex max-w-5xl flex-wrap gap-2">
