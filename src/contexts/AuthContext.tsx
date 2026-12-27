@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/firebase';
 import { UserType, UserRole } from '@/types';
@@ -28,6 +28,10 @@ interface AuthContextValue {
   authError: string | null;
   /** Whether the current user is authorized (exists in authorizedEmails) */
   isAuthorized: boolean;
+  /** Whether the current user can access finance modules (superadmin or explicit flag) */
+  canAccessFinance: boolean;
+  /** Re-checks authorization after an admin approves an access request */
+  refreshAuthorization: () => Promise<void>;
 
   // Permission helpers
   /** Checks if user has at least the required role level */
@@ -38,6 +42,8 @@ interface AuthContextValue {
   checkIsSuperAdmin: () => boolean;
   /** Checks if user can manage animals */
   checkCanManageAnimals: () => boolean;
+  /** Checks if the user can access Contabilidad and Colaboraciones */
+  checkCanAccessFinance: () => boolean;
   /** Checks if user can manage another user based on their role */
   checkCanManageUser: (targetUserRole: UserRole) => boolean;
   /** Gets list of roles the current user can assign to others */
@@ -70,69 +76,95 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const [isAuthorized, setIsAuthorized] = useState<boolean>(false);
+  const [canAccessFinance, setCanAccessFinance] = useState<boolean>(false);
+
+  const applyAuthorization = useCallback(async (user: FirebaseUser): Promise<void> => {
+    try {
+      // Fetch user role from API
+      const response = await fetch('/api/check-user', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: user.email,
+        }),
+      });
+
+      if (!response.ok) {
+        setAuthError('Failed to fetch user data');
+        setCurrentUser(null);
+        setIsAuthorized(false);
+        setCanAccessFinance(false);
+        return;
+      }
+
+      const result = await response.json();
+
+      // Check if user is authorized
+      if (!result.authorized) {
+        setAuthError(null);
+        setCurrentUser(null);
+        setIsAuthorized(false);
+        setCanAccessFinance(false);
+        return;
+      }
+
+      const userData: UserType = {
+        id: result.id,
+        name: result.name,
+        role: result.role,
+        financeAccess: result.financeAccess === true,
+      };
+
+      setCurrentUser(userData);
+      setIsAuthorized(true);
+      setCanAccessFinance(result.role === 'superadmin' || result.financeAccess === true);
+    } catch (error) {
+      logger({
+        level: 'error',
+        code: 'FETCH_USER_DATA_ERROR',
+        message: 'Error fetching user data:',
+        data: error,
+      });
+      setAuthError('Failed to load user permissions');
+      setCurrentUser(null);
+      setIsAuthorized(false);
+      setCanAccessFinance(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
       setAuthError(null);
 
-      if (user) {
-        try {
-          // Fetch user role from API
-          const response = await fetch('/api/check-user', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              email: user.email,
-            }),
-          });
-
-          if (!response.ok) {
-            setAuthError('Failed to fetch user data');
-            setCurrentUser(null);
-            setIsLoadingAuth(false);
-            return;
-          }
-
-          const result = await response.json();
-
-          // Check if user is authorized
-          if (!result.authorized) {
-            setAuthError('User not authorized');
-            setCurrentUser(null);
-            setIsAuthorized(false);
-            setIsLoadingAuth(false);
-            // Sign out unauthorized user
-            await auth.signOut();
-            return;
-          }
-
-          const userData: UserType = {
-            id: result.id,
-            name: result.name,
-            role: result.role,
-          };
-
-          setCurrentUser(userData);
-          setIsAuthorized(true);
-        } catch (error) {
-          logger({ level: 'error', code: 'FETCH_USER_DATA_ERROR', message: 'Error fetching user data:', data: error });
-          setAuthError('Failed to load user permissions');
-          setCurrentUser(null);
-          setIsAuthorized(false);
-        }
-      } else {
+      if (!user) {
         setCurrentUser(null);
         setIsAuthorized(false);
+        setCanAccessFinance(false);
+        setIsLoadingAuth(false);
+        return;
       }
 
-      setIsLoadingAuth(false);
+      setIsLoadingAuth(true);
+      void applyAuthorization(user).finally(() => {
+        setIsLoadingAuth(false);
+      });
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [applyAuthorization]);
+
+  const refreshAuthorization = useCallback(async (): Promise<void> => {
+    if (!firebaseUser) return;
+    setIsLoadingAuth(true);
+    try {
+      await applyAuthorization(firebaseUser);
+    } finally {
+      setIsLoadingAuth(false);
+    }
+  }, [applyAuthorization, firebaseUser]);
 
   // Permission helper functions
   const checkPermission = (requiredRole: UserRole): boolean => {
@@ -151,6 +183,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return canManageAnimals(currentUser?.role);
   };
 
+  const checkCanAccessFinance = (): boolean => {
+    return canAccessFinance;
+  };
+
   const checkCanManageUser = (targetUserRole: UserRole): boolean => {
     return canManageUser(currentUser?.role, targetUserRole);
   };
@@ -165,10 +201,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     isLoadingAuth,
     authError,
     isAuthorized,
+    canAccessFinance,
+    refreshAuthorization,
     checkPermission,
     checkIsAdmin,
     checkIsSuperAdmin,
     checkCanManageAnimals,
+    checkCanAccessFinance,
     checkCanManageUser,
     getAvailableRoles,
   };

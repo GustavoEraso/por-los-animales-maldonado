@@ -1,4 +1,4 @@
-import type { PrivateInfoType } from '@/types';
+import type { FollowUpOutcome, PrivateInfoType } from '@/types';
 
 /**
  * Normalizes legacy single-string or array values into a clean string[].
@@ -51,6 +51,8 @@ export interface AdoptedAnimalFollowup {
   litterName: string;
   /** Litter identifier (from animals collection), empty string if not in a litter. */
   litterId: string;
+  /** Last follow-up outcome classification, if recorded. */
+  lastFollowUpOutcome?: FollowUpOutcome;
 }
 
 /**
@@ -80,5 +82,6 @@ export function mapToFollowup(pi: PrivateInfoType): AdoptedAnimalFollowup {
     followUpStatus: pi.followUpStatus ?? SENTINEL_FOLLOWUP_STATUS,
     litterName: SENTINEL_EMPTY_STRING,
     litterId: SENTINEL_EMPTY_STRING,
+    lastFollowUpOutcome: pi.lastFollowUpOutcome,
   };
 }

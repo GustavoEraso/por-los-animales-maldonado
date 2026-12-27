@@ -122,7 +122,19 @@ export interface PrivateInfoType {
   eventImages?: Img[];
   /** Applicant profile (ficha) of the current adopter, when adoption came from a linked form. */
   currentAdopterApplicantId?: string;
+  /** Last follow-up outcome recorded from the admin app. */
+  lastFollowUpOutcome?: FollowUpOutcome;
+  /** Operational case stage used by the admin "Casos" view. */
+  caseStage?: CaseStage;
+  /** Zone or neighborhood of the case. */
+  zona?: string;
 }
+
+/** Operational case stages used by the admin quick case view. */
+export type CaseStage = 'rescatado' | 'veterinaria' | 'transito' | 'adopcion' | 'adoptado' | 'baja';
+
+/** Outcomes that can be recorded for an adoption follow-up event. */
+export type FollowUpOutcome = 'sinresp' | 'resp' | 'castr' | 'visita' | 'alerta' | 'otro';
 
 export type beforeAfterType = Partial<Animal> & Partial<PrivateInfoType>;
 
@@ -166,6 +178,8 @@ export interface AnimalTransactionType extends Partial<Animal>, PrivateInfoType 
   };
   /** Marks transactions registered for animals without a profile (external cases). */
   isExternal?: boolean;
+  /** Outcome classification recorded for adoption follow-up events. */
+  followUpOutcome?: FollowUpOutcome;
 }
 
 /**
@@ -184,6 +198,176 @@ export interface UserType {
   id: string;
   name: string;
   role: UserRole;
+  /** Explicit permission to access finance modules (Contabilidad and Colaboraciones). */
+  financeAccess?: boolean;
+}
+
+/**
+ * Pending request created by a Google-authenticated user who is not yet authorized.
+ */
+export interface AccessRequestType {
+  id: string;
+  email: string;
+  name: string;
+  requestedAt: number;
+  status: 'pending';
+}
+
+/** Notification preferences stored per user email. */
+export interface NotificationPrefs {
+  recordatorio: boolean;
+  liberado: boolean;
+  urgentes: boolean;
+  seguimientos: boolean;
+  colab: boolean;
+  avisos: boolean;
+}
+
+/** Push tokens and notification preferences for one team member. */
+export interface NotificationSettingsType {
+  id: string;
+  tokens: string[];
+  prefs: NotificationPrefs;
+  updatedAt: number;
+}
+
+/** Team notice shown in the admin activity feed. */
+export interface AvisoType {
+  id: string;
+  txt: string;
+  urg: boolean;
+  tipo: 'aviso' | 'urgentes' | 'liberado' | 'web' | 'seguimiento';
+  animalId?: string;
+  a: string;
+  aName?: string;
+  t: number;
+  /** Released slot document ID (when tipo is liberado). */
+  turnoId?: string;
+  /** Released slot date key YYYY-MM-DD (when tipo is liberado). */
+  fecha?: string;
+  /** Released slot time HH:mm (when tipo is liberado). */
+  hora?: string;
+}
+
+export type TurnoEstado = 'reservado' | 'publicado' | 'nopub';
+
+/** Publication slot reserved in the admin agenda. */
+export interface TurnoType {
+  id: string;
+  /** Local date key in America/Montevideo, format YYYY-MM-DD. */
+  fecha: string;
+  /** Local time in America/Montevideo, format HH:mm. */
+  hora: string;
+  a: string;
+  aName?: string;
+  animalId?: string;
+  txt?: string;
+  urg?: boolean;
+  estado: TurnoEstado;
+  t: number;
+  /** Timestamp when the slot was marked as published. */
+  pt?: number;
+  /** Timestamp when the slot was marked as not published. */
+  nT?: number;
+  /** User who marked the slot as not published. */
+  nA?: string;
+}
+
+export interface InsumoHistoryEntry {
+  t: number;
+  a: string;
+  aName?: string;
+  txt: string;
+}
+
+/** Supply item stored in the team inventory. */
+export interface InsumoType {
+  id: string;
+  nombre: string;
+  cat: string;
+  lugar?: string;
+  unidad: string;
+  cant: number;
+  prest?: number;
+  min?: number;
+  vence?: string;
+  notas?: string;
+  foto?: Img;
+  hist: InsumoHistoryEntry[];
+  u?: number;
+  ua?: string;
+}
+
+export type ColabEstado = 'pendiente' | 'verificado' | 'noaparece';
+
+export interface ColabDestination {
+  id: string;
+  nombre: string;
+}
+
+/** Donation receipt submitted for verification. */
+export interface ColabType {
+  id: string;
+  monto?: number;
+  fecha?: string;
+  donante?: string;
+  destino?: string;
+  animalId?: string;
+  nota?: string;
+  fotos?: Img[];
+  pdfs?: PdfMetadata[];
+  estado: ColabEstado;
+  a: string;
+  aName?: string;
+  t: number;
+  vA?: string;
+  vName?: string;
+  vT?: number;
+  vNota?: string;
+  movId?: string;
+}
+
+/** Finance account with its initial balance. */
+export interface FinanceAccountType {
+  id: string;
+  nombre: string;
+  inicial: number;
+  desde: string;
+  a?: string;
+  t?: number;
+}
+
+export type FinanceMovementKind = 'ingreso' | 'pago';
+
+/** Finance income or expense movement. */
+export interface FinanceMovementType {
+  id: string;
+  tipo: FinanceMovementKind;
+  monto: number;
+  fecha: string;
+  concepto?: string;
+  cat: string;
+  cuentaId: string;
+  prov?: string;
+  animalId?: string;
+  comprobante?: Img;
+  pdfs?: PdfMetadata[];
+  link?: string;
+  a: string;
+  aName?: string;
+  t: number;
+  colabId?: string;
+  transactionId?: string;
+}
+
+/** Config doc stored at config/colab. */
+export interface ColabConfigType {
+  destinos: ColabDestination[];
+}
+
+/** Config doc stored at config/fin. */
+export interface FinanceConfigType {
+  drive?: string;
 }
 
 /**
@@ -198,7 +382,10 @@ export type AuditLogType =
   | 'sponsor'
   | 'carousel'
   | 'form'
-  | 'applicant';
+  | 'applicant'
+  | 'finance'
+  | 'colab'
+  | 'access';
 
 /**
  * Actions that can be performed on entities
@@ -327,7 +514,15 @@ export interface CollectionsType {
     | 'googleFormComments'
     | 'applicantProfiles'
     | 'applicantContactIndex'
-    | 'seguimientoMatches';
+    | 'seguimientoMatches'
+    | 'accessRequests'
+    | 'notificationSettings'
+    | 'avisos'
+    | 'turnos'
+    | 'insumos'
+    | 'colab'
+    | 'financeAccounts'
+    | 'financeMovements';
 }
 
 // ---------------------------------------------------------------------------
@@ -846,6 +1041,8 @@ export interface EventFormData {
   cost: string;
   vaccineName?: string;
   vaccineDate?: string;
+  /** Optional outcome classification shown for follow-up events. */
+  followUpOutcome?: FollowUpOutcome | '';
 }
 
 /** Shared props for action modals that modify animal/private info */

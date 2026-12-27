@@ -17,8 +17,16 @@ import Loader from '@/components/Loader';
 import { PetsIcon } from '@/components/Icons';
 import EventModal from '@/components/EventModal';
 import { mapToFollowup, AdoptedAnimalFollowup } from '@/lib/data/seguimientos';
+import { FOLLOWUP_OUTCOME_DISPLAY, FOLLOWUP_OUTCOME_OPTIONS } from '@/lib/followUpOutcomes';
 import { formatedDateOnly, createTimestamp } from '@/lib/dateUtils';
-import { Animal, AnimalTransactionType, PrivateInfoType, UserType, EventType } from '@/types';
+import {
+  Animal,
+  AnimalTransactionType,
+  PrivateInfoType,
+  UserType,
+  EventType,
+  FollowUpOutcome,
+} from '@/types';
 import { logger } from '@/lib/logger';
 import FollowupMobileCard from './FollowupMobileCard';
 import FollowupActions from './FollowupActions';
@@ -175,6 +183,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('pendiente');
   const [filterSterilized, setFilterSterilized] = useState<FilterSterilized>('todos');
   const [filterSpecies, setFilterSpecies] = useState<FilterSpecies>('todos');
+  const [filterOutcome, setFilterOutcome] = useState<FollowUpOutcome | 'todos'>('todos');
   const [searchName, setSearchName] = useState<string>('');
   const [sortField, setSortField] = useState<SortField>('nextFollowUpDate');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -332,6 +341,10 @@ export default function SeguimientosPageContent(): React.ReactElement {
       );
     }
 
+    if (filterOutcome !== 'todos') {
+      result = result.filter((f) => f.lastFollowUpOutcome === filterOutcome);
+    }
+
     if (searchName.trim()) {
       const lower = searchName.toLowerCase();
       result = result.filter(
@@ -398,7 +411,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
     });
 
     return result;
-  }, [data, filterSterilized, filterSpecies, searchName, sortField, sortDirection]);
+  }, [data, filterOutcome, filterSterilized, filterSpecies, searchName, sortField, sortDirection]);
 
   /** Resolves manager emails to names and formats them for table display */
   const getManagerDisplay = useCallback(
@@ -647,6 +660,25 @@ export default function SeguimientosPageContent(): React.ReactElement {
                 <option value="todos">Todos</option>
                 <option value="perro">Perros</option>
                 <option value="gato">Gatos</option>
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1">
+              <label htmlFor="outcome-filter" className="admin-label">
+                Último resultado
+              </label>
+              <select
+                id="outcome-filter"
+                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
+                value={filterOutcome}
+                onChange={(e) => setFilterOutcome(e.target.value as FollowUpOutcome | 'todos')}
+              >
+                <option value="todos">Todos</option>
+                {FOLLOWUP_OUTCOME_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {FOLLOWUP_OUTCOME_DISPLAY[option.value].label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -1173,6 +1205,13 @@ export default function SeguimientosPageContent(): React.ReactElement {
                         {showCol.seguimiento && (
                           <td className="px-4 py-3">
                             {getManagerDisplay(followup.followUpManager)}
+                            {followup.lastFollowUpOutcome && (
+                              <span
+                                className={`mt-1 inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].className}`}
+                              >
+                                {FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].label}
+                              </span>
+                            )}
                           </td>
                         )}
 

@@ -37,6 +37,19 @@ service cloud.firestore {
       return isAuthenticated() && getRoleLevel(getUserRole()) >= 2;
     }
 
+    function userDocPath() {
+      return /databases/$(database)/documents/authorizedEmails/$(request.auth.token.email);
+    }
+
+    function isFinance() {
+      return isAuthenticated()
+        && exists(userDocPath())
+        && (
+          get(userDocPath()).data.role == 'superadmin'
+          || get(userDocPath()).data.financeAccess == true
+        );
+    }
+
     /* ───── 1) animals ───── */
     match /animals/{id} {
       allow read: if true;
@@ -66,7 +79,7 @@ service cloud.firestore {
 
       allow create: if isAuthenticated()
         && request.resource.data.keys().hasAll(['type', 'action', 'entityId', 'modifiedBy', 'date'])
-        && request.resource.data.type in ['user', 'banner', 'contact', 'animal', 'config', 'sponsor', 'carousel', 'form', 'applicant']
+        && request.resource.data.type in ['user', 'banner', 'contact', 'animal', 'config', 'sponsor', 'carousel', 'form', 'applicant', 'finance', 'colab', 'access']
         && request.resource.data.action in ['create', 'update', 'delete']
         && request.resource.data.entityId is string
         && request.resource.data.modifiedBy is string
@@ -90,7 +103,12 @@ service cloud.firestore {
         (isAdmin() && !isPrivilegedRole(request.resource.data.role))
       )
       && request.resource.data.keys().hasAll(['email', 'name', 'role'])
-      && request.resource.data.email == emailId;
+      && request.resource.data.email == emailId
+      && (
+        isSuperadmin()
+        || !('financeAccess' in request.resource.data)
+        || request.resource.data.financeAccess == false
+      );
 
       allow update: if isAuthenticated()
         && request.resource.data.email == resource.data.email
@@ -100,7 +118,8 @@ service cloud.firestore {
           (
             isAdmin() &&
             !isPrivilegedRole(resource.data.role) &&
-            !isPrivilegedRole(request.resource.data.role)
+            !isPrivilegedRole(request.resource.data.role) &&
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['financeAccess'])
           )
         );
 
@@ -133,8 +152,10 @@ service cloud.firestore {
 
     /* ───── 11) config ───── */
     match /config/{configId} {
-      allow read: if true;
-      allow write: if isRescuer();
+      allow read: if (configId in ['colab', 'fin'] && isFinance())
+        || (!(configId in ['colab', 'fin']) && true);
+      allow write: if (configId in ['colab', 'fin'] && isFinance())
+        || (!(configId in ['colab', 'fin']) && isRescuer());
     }
 
     /* ───── 12) googleForms ───── */
@@ -182,6 +203,58 @@ service cloud.firestore {
     ───── */
     match /dailyTransactionAggregates/{dayKey} {
       allow read, write: if isRescuer();
+    }
+
+    /* ───── 19) accessRequests ─────
+       Google-authenticated users who are not yet in authorizedEmails can
+       request access for their own email. Admins review/approve/delete them.
+    ───── */
+    match /accessRequests/{emailId} {
+      allow read: if isAdmin() || (isAuthenticated() && request.auth.token.email == emailId);
+      allow create: if isAuthenticated()
+        && request.auth.token.email == emailId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasAll(['email', 'name', 'requestedAt', 'status'])
+        && request.resource.data.keys().hasOnly(['email', 'name', 'requestedAt', 'status'])
+        && request.resource.data.name is string
+        && request.resource.data.requestedAt is number
+        && request.resource.data.status == 'pending';
+      allow update, delete: if isAdmin();
+    }
+
+    /* ───── 20) notificationSettings ─────
+       Each user manages their own push tokens and notification preferences.
+    ───── */
+    match /notificationSettings/{emailId} {
+      allow read: if isAuthenticated()
+        && (request.auth.token.email == emailId || isAdmin());
+      allow write: if isAuthenticated() && request.auth.token.email == emailId;
+    }
+
+    /* ───── 21) Operational team modules ───── */
+    match /avisos/{avisoId} {
+      allow read, write: if isRescuer();
+    }
+
+    match /turnos/{turnoId} {
+      allow read, write: if isRescuer();
+    }
+
+    match /insumos/{insumoId} {
+      allow read, write: if isRescuer();
+    }
+
+    /* ───── 22) Finance modules (explicit financeAccess or superadmin) ───── */
+    match /colab/{colabId} {
+      allow read, write: if isFinance();
+    }
+
+    match /financeAccounts/{accountId} {
+      allow read, write: if isFinance();
+    }
+
+    match /financeMovements/{movementId} {
+      allow read, write: if isFinance();
     }
 
   }

@@ -7,6 +7,7 @@ import type { AdoptedAnimalFollowup } from '@/lib/data/seguimientos';
 import type { EventType, UserType } from '@/types';
 import FollowupActions from './FollowupActions';
 import FollowupContacts from './FollowupContacts';
+import { FOLLOWUP_OUTCOME_DISPLAY } from '@/lib/followUpOutcomes';
 import {
   getFollowupDateState,
   getFollowupDateTextClass,
@@ -141,6 +142,13 @@ export default function FollowupMobileCard({
             <StatusBadge className={vaccination.className}>
               Vacunas: {vaccination.label}
             </StatusBadge>
+            {followup.lastFollowUpOutcome && (
+              <StatusBadge
+                className={FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].className}
+              >
+                {FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].label}
+              </StatusBadge>
+            )}
           </div>
         </div>
       </header>

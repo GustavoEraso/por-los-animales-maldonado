@@ -8,7 +8,7 @@ import { getUsersData } from '@/lib/data/users';
  */
 type CheckUserResponse =
   | { authorized: false }
-  | { authorized: true; id: string; role: UserRole; name: string }
+  | { authorized: true; id: string; role: UserRole; name: string; financeAccess: boolean }
   | { error: string };
 
 /**
@@ -71,9 +71,12 @@ export async function POST(request: NextRequest): Promise<NextResponse<CheckUser
   }
 
   try {
+    const normalizedEmail = String(email).trim().toLowerCase();
     const authorizedUsers = await getUsersData();
 
-    const authorizedUser = authorizedUsers.find((userData) => userData.id === email);
+    const authorizedUser = authorizedUsers.find(
+      (userData) => userData.id.toLowerCase() === normalizedEmail
+    );
 
     if (!authorizedUser) {
       return NextResponse.json({ authorized: false });
@@ -81,9 +84,10 @@ export async function POST(request: NextRequest): Promise<NextResponse<CheckUser
 
     return NextResponse.json({
       authorized: true,
-      id: email,
+      id: authorizedUser.id,
       role: authorizedUser.role || 'user',
       name: authorizedUser.name || '',
+      financeAccess: authorizedUser.role === 'superadmin' || authorizedUser.financeAccess === true,
     });
   } catch (error) {
     logger({ level: 'error', code: 'VERIFY_USER', message: 'Error verifying user:', data: error });

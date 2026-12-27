@@ -11,9 +11,11 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DollarIcon,
   EyeIcon,
   FormIcon,
   GridViewIcon,
+  HeartIcon,
   HomeIcon,
   ImageIcon,
   LogoutIcon,
@@ -21,6 +23,7 @@ import {
   PetsIcon,
   RefreshIcon,
   SponsorIcon,
+  StarIcon,
   UserIcon,
   WhatsAppIcon,
   XIcon,
@@ -49,6 +52,8 @@ interface AdminNavItem {
   icon: AdminNavIcon;
   requiredRole: 'rescatista' | 'admin' | 'superadmin';
   exact?: boolean;
+  /** When true, only users with the finance permission see this link. */
+  requiredFinance?: boolean;
 }
 
 interface AdminSidebarContentProps {
@@ -70,9 +75,27 @@ const NAV_ITEMS: AdminNavItem[] = [
     exact: true,
   },
   {
+    label: 'Casos',
+    href: '/plam-admin/casos',
+    icon: GridViewIcon,
+    requiredRole: 'rescatista',
+  },
+  {
     label: 'Animales',
     href: '/plam-admin/animales',
     icon: PetsIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Avisos',
+    href: '/plam-admin/avisos',
+    icon: FormIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Agenda',
+    href: '/plam-admin/agenda',
+    icon: CalendarIcon,
     requiredRole: 'rescatista',
   },
   {
@@ -86,6 +109,26 @@ const NAV_ITEMS: AdminNavItem[] = [
     href: '/plam-admin/seguimientos',
     icon: FollowUpIcon,
     requiredRole: 'rescatista',
+  },
+  {
+    label: 'Colaboraciones',
+    href: '/plam-admin/colaboraciones',
+    icon: HeartIcon,
+    requiredRole: 'rescatista',
+    requiredFinance: true,
+  },
+  {
+    label: 'Insumos',
+    href: '/plam-admin/insumos',
+    icon: StarIcon,
+    requiredRole: 'rescatista',
+  },
+  {
+    label: 'Contabilidad',
+    href: '/plam-admin/contabilidad',
+    icon: DollarIcon,
+    requiredRole: 'rescatista',
+    requiredFinance: true,
   },
   {
     label: 'Usuarios',
@@ -128,6 +171,12 @@ const NAV_ITEMS: AdminNavItem[] = [
     href: '/plam-admin/logs',
     icon: EyeIcon,
     requiredRole: 'superadmin',
+  },
+  {
+    label: 'Mi perfil',
+    href: '/plam-admin/perfil',
+    icon: UserIcon,
+    requiredRole: 'rescatista',
   },
 ];
 
@@ -208,6 +257,7 @@ function AdminSidebarContent({
   onLogout,
   onNavigate,
 }: AdminSidebarContentProps): React.ReactElement {
+  const { canAccessFinance } = useAuth();
   const canConfirmMatches = (process.env.NEXT_PUBLIC_SEGUIMIENTO_ADMIN_EMAILS || '')
     .split(',')
     .filter(Boolean)
@@ -263,6 +313,7 @@ function AdminSidebarContent({
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => {
             const active = isNavItemActive(pathname, item);
+            if (item.requiredFinance && !canAccessFinance) return null;
 
             return (
               <RoleGuard key={item.href} requiredRole={item.requiredRole}>
@@ -359,7 +410,7 @@ function AdminSidebarContent({
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { firebaseUser, isLoadingAuth } = useAuth();
+  const { firebaseUser, isLoadingAuth, isAuthorized } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
@@ -367,10 +418,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   useEffect(() => {
     if (isLoadingAuth) return;
 
-    if (!firebaseUser) {
+    if (!firebaseUser || !isAuthorized) {
       router.replace('/login');
     }
-  }, [firebaseUser, isLoadingAuth, router]);
+  }, [firebaseUser, isLoadingAuth, isAuthorized, router]);
 
   useEffect(() => {
     document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';

@@ -7,6 +7,7 @@ import {
   PrivateInfoType,
   AnimalActionModalProps,
   EventFormData,
+  FollowUpOutcome,
   Img,
   PdfMetadata,
   UserType,
@@ -14,6 +15,8 @@ import {
 import { auth } from '@/firebase';
 import { postFirestoreData } from '@/lib/firebase/postFirestoreData';
 import { postTransactionData } from '@/lib/firebase/dashboardAnalytics';
+import { notifyPlamEvent } from '@/lib/plamNotify';
+import generateId from '@/lib/generateId';
 import { handlePromiseToast, handleToast } from '@/lib/handleToast';
 import { revalidateAnimalCache } from '@/lib/revalidateCache';
 import { createAuditLog } from '@/lib/firebase/createAuditLog';
@@ -27,6 +30,7 @@ import { getPdfThumbnailUrl } from '@/lib/pdfThumbnail';
 import { deleteImage } from '@/lib/deleteIgame';
 import { logger } from '@/lib/logger';
 import { normalizeManager } from '@/lib/data/seguimientos';
+import { FOLLOWUP_OUTCOME_OPTIONS } from '@/lib/followUpOutcomes';
 
 /** Default values for event form */
 const DEFAULT_EVENT_DATA: EventFormData = {
@@ -35,6 +39,7 @@ const DEFAULT_EVENT_DATA: EventFormData = {
   cost: '',
   vaccineName: '',
   vaccineDate: new Date().toISOString().split('T')[0],
+  followUpOutcome: '',
 };
 
 /**
@@ -116,6 +121,7 @@ export default function EventModal({
   const [closeCase, setCloseCase] = useState<boolean>(false);
   const [eventImages, setEventImages] = useState<Img[]>([]);
   const [eventPdfs, setEventPdfs] = useState<PdfMetadata[]>([]);
+  const [notifyTeam, setNotifyTeam] = useState<boolean>(false);
 
   // --- Follow-up manager view state ---
   const [showManagerView, setShowManagerView] = useState<boolean>(false);
@@ -331,6 +337,8 @@ export default function EventModal({
     const isDeceasedEvent = eventData.eventType === 'deceased';
     const isVaccination = eventData.eventType === 'vaccination';
     const isSterilization = eventData.eventType === 'sterilization';
+    const followUpOutcome =
+      isFollowUp && eventData.followUpOutcome ? eventData.followUpOutcome : undefined;
 
     // Parse next follow-up date
     let parsedNextDate: number | undefined;
@@ -374,6 +382,9 @@ export default function EventModal({
     if (isSterilization) {
       animalPatch.isSterilized = 'si';
     }
+    if (isFollowUp && followUpOutcome === 'castr') {
+      animalPatch.isSterilized = 'si';
+    }
     const shouldUpdateAnimal = Object.keys(animalPatch).length > 0;
 
     const now = createTimestamp();
@@ -401,6 +412,11 @@ export default function EventModal({
         isAdopted && {
           lastFollowUpDate: now,
           lastFollowUpNote: eventData.note,
+          ...(followUpOutcome && { lastFollowUpOutcome: followUpOutcome }),
+          ...(followUpOutcome === 'castr' && {
+            isSterilized: 'si' as const,
+            sterilizationDate: now,
+          }),
           ...(closeCase && { followUpStatus: 'closed' as const, nextFollowUpDate: 0 }),
         }),
       ...(isDeceasedEvent && {
@@ -424,6 +440,7 @@ export default function EventModal({
       eventImg: eventImages.length > 0 ? eventImages : undefined,
       eventPdfs: eventPdfs.length > 0 ? eventPdfs : undefined,
       transactionType: eventData.eventType,
+      ...(followUpOutcome && { followUpOutcome }),
       date: now,
       modifiedBy: auth.currentUser?.email || 'system',
       since: now,
@@ -459,6 +476,8 @@ export default function EventModal({
               { ...newVaccination, vaccine: '> ' + newVaccination.vaccine },
             ],
           }),
+          ...(followUpOutcome && { lastFollowUpOutcome: followUpOutcome }),
+          ...(followUpOutcome === 'castr' && { isSterilized: 'si' }),
           ...(costValue && { totalCost: newTotalCost }),
           ...(isDeceasedEvent && { status: 'fallecido', isVisible: false, isAvailable: false }),
           ...(isSterilization && { isSterilized: 'si' }),
@@ -524,12 +543,44 @@ export default function EventModal({
         await revalidateAnimalCache(animal.id);
       }
 
+      if (isFollowUp && notifyTeam && auth.currentUser) {
+        try {
+          const authorEmail = auth.currentUser.email || 'system';
+          const authorName =
+            auth.currentUser.displayName || authorEmail.split('@')[0] || authorEmail;
+          const isAlert = followUpOutcome === 'alerta';
+          const avisoId = generateId();
+          await postFirestoreData({
+            data: {
+              txt: `${isAlert ? '⚠️' : '📅'} Seguimiento de ${animal.name || 'un adoptado'}: ${eventData.note}`,
+              urg: isAlert,
+              tipo: isAlert ? 'urgentes' : 'seguimiento',
+              animalId: animal.id,
+              a: authorEmail,
+              aName: authorName,
+              t: Date.now(),
+            },
+            currentCollection: 'avisos',
+            id: avisoId,
+          });
+          void notifyPlamEvent('aviso', avisoId);
+        } catch (noticeError) {
+          logger({
+            level: 'warn',
+            code: 'FOLLOWUP_NOTICE_ERROR',
+            message: 'Follow-up saved but team notice failed:',
+            data: noticeError,
+          });
+        }
+      }
+
       setEventData(DEFAULT_EVENT_DATA);
       setNextFollowUpDateStr('');
       setQuickDayValue('');
       setCloseCase(false);
       setEventImages([]);
       setEventPdfs([]);
+      setNotifyTeam(false);
       onEventSaved?.();
     } catch (error) {
       logger({
@@ -900,6 +951,40 @@ export default function EventModal({
               {/* Note, image, cost, follow-up — hidden when rename is selected */}
               {eventData.eventType !== 'rename' && (
                 <>
+                  {isFollowUp && (
+                    <div>
+                      <label className="block text-ink font-semibold mb-2">
+                        Resultado del seguimiento (opcional)
+                      </label>
+                      <select
+                        className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
+                        value={eventData.followUpOutcome || ''}
+                        onChange={(e) =>
+                          setEventData((prev) => ({
+                            ...prev,
+                            followUpOutcome: e.target.value as FollowUpOutcome | '',
+                          }))
+                        }
+                      >
+                        <option value="">Sin clasificar</option>
+                        {FOLLOWUP_OUTCOME_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm font-semibold text-ink">
+                        <input
+                          type="checkbox"
+                          checked={notifyTeam}
+                          onChange={(e) => setNotifyTeam(e.target.checked)}
+                          className="admin-checkbox"
+                        />
+                        Avisar a todas en Avisos
+                      </label>
+                    </div>
+                  )}
+
                   {/* Note */}
                   <div>
                     <label className="block text-ink font-semibold mb-2">
