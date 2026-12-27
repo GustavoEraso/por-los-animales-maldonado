@@ -3,7 +3,7 @@ import { ViewTransition } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Animal } from '@/types';
-import { HeartIcon, PetsIcon } from '@/components/Icons';
+import { CalendarIcon, HeartIcon, PetsIcon } from '@/components/Icons';
 import StickerText from '@/components/ui/StickerText';
 import { getStickerTilt } from '@/lib/stickerTilt';
 
@@ -26,11 +26,15 @@ export default function Card({
   href,
   adminView,
   responsible,
+  onEventAction,
+  eventActionDisabled = false,
 }: {
   animal: Animal;
   href?: string;
   adminView?: boolean;
   responsible?: string;
+  onEventAction?: () => void;
+  eventActionDisabled?: boolean;
 }): React.ReactElement {
   const { id, name, gender, lifeStage, images, status } = animal;
   const img = images?.[0] ?? {
@@ -48,7 +52,7 @@ export default function Card({
     <article
       className={`group relative flex h-full flex-col overflow-hidden rounded-sticker border-4 border-paper-light bg-paper-light shadow-sticker transition-all duration-200 hover:-translate-y-1.5 hover:rotate-[-0.4deg] hover:shadow-sticker-lg ${stickerTilt}`}
     >
-      <Link href={href || `/adopta/${id}`} prefetch={false} className="flex h-full flex-col">
+      <Link href={href || `/adopta/${id}`} prefetch={false} className="flex flex-1 flex-col">
         <div className="relative">
           <div
             className={`aspect-square overflow-hidden bg-paper ${isDeceased ? 'grayscale' : ''}`}
@@ -152,6 +156,18 @@ export default function Card({
           </span>
         </div>
       </Link>
+      {adminView && onEventAction && (
+        <button
+          type="button"
+          onClick={onEventAction}
+          disabled={eventActionDisabled}
+          className="relative z-20 flex items-center justify-center gap-1.5 border-t-2 border-ink/10 bg-paper px-3 py-2.5 text-xs font-extrabold uppercase tracking-wide text-ink transition-colors hover:bg-sun disabled:cursor-wait disabled:opacity-60"
+          title="Registrar evento o gasto"
+        >
+          <CalendarIcon size={16} />
+          {eventActionDisabled ? 'Cargando…' : 'Registrar evento'}
+        </button>
+      )}
     </article>
   );
 }
