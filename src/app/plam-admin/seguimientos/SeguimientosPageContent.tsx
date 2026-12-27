@@ -93,6 +93,32 @@ async function mergeLitterData(
   }));
 }
 
+/**
+ * Loads a single adopted follow-up for focused mode (deep link from the
+ * notification bell), without reading the full adopted list.
+ */
+async function fetchFocusedFollowup(animalId: string): Promise<AdoptedAnimalFollowup | null> {
+  const [privateInfo, animalDoc] = await Promise.all([
+    getFirestoreDocById<PrivateInfoType>({
+      currentCollection: 'animalPrivateInfo',
+      id: animalId,
+      logNotFound: false,
+    }),
+    getFirestoreDocById<Animal>({
+      currentCollection: 'animals',
+      id: animalId,
+      logNotFound: false,
+    }).catch(() => null),
+  ]);
+  if (!privateInfo || privateInfo.isAdopted !== true) return null;
+  const followup = mapToFollowup(privateInfo);
+  return {
+    ...followup,
+    litterName: animalDoc?.litterName ?? '',
+    litterId: animalDoc?.litterId ?? '',
+  };
+}
+
 type FilterStatus = 'pendiente' | 'al_dia' | 'sin_seguimiento' | 'cerrados' | 'activos' | 'todos';
 type FilterSterilized = 'todos' | 'si' | 'no' | 'no_se';
 type FilterSpecies = 'todos' | 'perro' | 'gato';
@@ -180,6 +206,9 @@ function buildFilter(
 export default function SeguimientosPageContent(): React.ReactElement {
   const [data, setData] = useState<AdoptedAnimalFollowup[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [queryReady, setQueryReady] = useState<boolean>(false);
+  const [focusedAnimalId, setFocusedAnimalId] = useState<string | null>(null);
+  const [focusedError, setFocusedError] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('pendiente');
   const [filterSterilized, setFilterSterilized] = useState<FilterSterilized>('todos');
   const [filterSpecies, setFilterSpecies] = useState<FilterSpecies>('todos');
@@ -284,8 +313,67 @@ export default function SeguimientosPageContent(): React.ReactElement {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  useEffect(() => {
+    const animalId = new URLSearchParams(window.location.search).get('animal')?.trim() || '';
+    setFocusedAnimalId(animalId || null);
+    setQueryReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!queryReady || !focusedAnimalId) return;
+    const start = createTimestamp();
+    let isActive = true;
+    setLoading(true);
+    setFocusedError('');
+
+    const loadFocused = async (): Promise<void> => {
+      try {
+        const followup = await fetchFocusedFollowup(focusedAnimalId);
+        if (!isActive) return;
+        if (!followup) {
+          setData([]);
+          setFocusedError(
+            'No encontramos este seguimiento. Puede que el animal ya no figure como adoptado.'
+          );
+          return;
+        }
+        setData([followup]);
+      } catch (error) {
+        logger({
+          level: 'error',
+          code: 'FETCH_FOCUSED_SEGUIMIENTO_ERROR',
+          message: 'Error fetching focused follow-up:',
+          data: error,
+        });
+        if (isActive) {
+          setData([]);
+          setFocusedError('No se pudo cargar este seguimiento.');
+        }
+      } finally {
+        if (isActive) {
+          const elapsed = createTimestamp() - start;
+          const remaining = MIN_LOADING_TIME - elapsed;
+          if (remaining > 0) {
+            setTimeout(() => {
+              if (isActive) setLoading(false);
+            }, remaining);
+          } else {
+            setLoading(false);
+          }
+        }
+      }
+    };
+
+    void loadFocused();
+    return () => {
+      isActive = false;
+    };
+  }, [queryReady, focusedAnimalId]);
+
   // Fetch data whenever the status filter changes (new compound query to Firestore)
   useEffect(() => {
+    if (!queryReady || focusedAnimalId) return;
     const start = createTimestamp();
 
     const fetchData = async (): Promise<void> => {
@@ -325,7 +413,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
     };
 
     fetchData();
-  }, [filterStatus, now]);
+  }, [filterStatus, now, queryReady, focusedAnimalId]);
 
   // Client-side filtering (species, sterilization, search — low-cardinality filters)
   const filteredData = useMemo(() => {
@@ -454,6 +542,19 @@ export default function SeguimientosPageContent(): React.ReactElement {
     const start = createTimestamp();
     setLoading(true);
     try {
+      if (focusedAnimalId) {
+        const followup = await fetchFocusedFollowup(focusedAnimalId);
+        if (followup) {
+          setData([followup]);
+          setFocusedError('');
+        } else {
+          setData([]);
+          setFocusedError(
+            'No encontramos este seguimiento. Puede que el animal ya no figure como adoptado.'
+          );
+        }
+        return;
+      }
       const filter = buildFilter(filterStatus, now);
 
       const adoptedPrivateInfo = filter
@@ -485,7 +586,7 @@ export default function SeguimientosPageContent(): React.ReactElement {
         setLoading(false);
       }
     }
-  }, [filterStatus, now]);
+  }, [filterStatus, focusedAnimalId, now]);
 
   const openEventModalForAnimal = async (
     followup: AdoptedAnimalFollowup,
@@ -601,6 +702,14 @@ export default function SeguimientosPageContent(): React.ReactElement {
     }
   };
 
+  const handleShowAllFollowups = (): void => {
+    window.history.replaceState(null, '', window.location.pathname);
+    setFocusedAnimalId(null);
+    setFocusedError('');
+    setData([]);
+    setLoading(true);
+  };
+
   if (loading && !eventModalAnimal) {
     return <Loader />;
   }
@@ -608,710 +717,774 @@ export default function SeguimientosPageContent(): React.ReactElement {
   return (
     <ProtectedRoute requiredRole="rescatista" redirectPath="/plam-admin">
       <section className="admin-page paper-section flex min-h-screen flex-col items-center gap-6">
-        {/* Filters */}
-        <div className="w-full max-w-7xl">
-          <div className="flex flex-wrap items-center gap-4 p-4 bg-paper-light rounded-sticker shadow-sticker-sm">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="status-filter" className="admin-label">
-                Estado seguimiento
-              </label>
-              <select
-                id="status-filter"
-                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}
+        {focusedAnimalId ? (
+          <div className="flex w-full max-w-3xl flex-col gap-4">
+            <div className="flex flex-col gap-3 rounded-sticker border-2 border-ink/10 bg-paper-light p-4 shadow-sticker-sm sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-extrabold uppercase tracking-wide text-ink/50">
+                  Seguimiento seleccionado
+                </p>
+                <h1 className="mt-1 font-display text-xl font-extrabold text-ink">
+                  Mostrando solo el seguimiento de {data[0]?.animalName || 'este animal'}
+                </h1>
+              </div>
+              <button
+                type="button"
+                onClick={handleShowAllFollowups}
+                className="shrink-0 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-green-forest"
               >
-                <option value="pendiente">Pendientes</option>
-                <option value="al_dia">Al día</option>
-                <option value="sin_seguimiento">Sin fecha</option>
-                <option value="cerrados">Cerrados</option>
-                <option value="activos">Activos</option>
-                <option value="todos">Todos</option>
-              </select>
+                Ver todos los seguimientos
+              </button>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="sterilized-filter" className="admin-label">
-                Castración
-              </label>
-              <select
-                id="sterilized-filter"
-                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
-                value={filterSterilized}
-                onChange={(e) => setFilterSterilized(e.target.value as FilterSterilized)}
-              >
-                <option value="todos">Todos</option>
-                <option value="si">Castrados</option>
-                <option value="no">Sin castrar</option>
-                <option value="no_se">No se sabe</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="species-filter" className="admin-label">
-                Especie
-              </label>
-              <select
-                id="species-filter"
-                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
-                value={filterSpecies}
-                onChange={(e) => setFilterSpecies(e.target.value as FilterSpecies)}
-              >
-                <option value="todos">Todos</option>
-                <option value="perro">Perros</option>
-                <option value="gato">Gatos</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="outcome-filter" className="admin-label">
-                Último resultado
-              </label>
-              <select
-                id="outcome-filter"
-                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
-                value={filterOutcome}
-                onChange={(e) => setFilterOutcome(e.target.value as FollowUpOutcome | 'todos')}
-              >
-                <option value="todos">Todos</option>
-                {FOLLOWUP_OUTCOME_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {FOLLOWUP_OUTCOME_DISPLAY[option.value].label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor="search-filter" className="admin-label">
-                Buscar
-              </label>
-              <input
-                id="search-filter"
-                type="text"
-                className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
-                placeholder="Nombre mascota o adoptante..."
-                value={searchName}
-                onChange={(e) => setSearchName(e.target.value)}
+            {focusedError ? (
+              <div className="rounded-sticker border-2 border-dashed border-ink/15 bg-paper-light p-8 text-center">
+                <PetsIcon
+                  size={48}
+                  color="currentColor"
+                  title="Seguimiento no encontrado"
+                  className="mx-auto mb-3 opacity-40"
+                />
+                <p className="text-lg font-semibold text-ink/70">{focusedError}</p>
+                <button
+                  type="button"
+                  onClick={handleShowAllFollowups}
+                  className="mt-4 rounded-2xl border-2 border-ink/15 bg-paper px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-green-forest"
+                >
+                  Volver al listado completo
+                </button>
+              </div>
+            ) : data.length > 0 ? (
+              <FollowupMobileCard
+                followup={data[0]}
+                now={now}
+                users={users}
+                eventModalLoading={eventModalLoading}
+                onOpenEvent={openEventModalForAnimal}
+                onToggleStatus={toggleFollowUpStatus}
               />
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile sort control */}
-        <div className="w-full max-w-7xl flex items-center gap-2 lg:hidden">
-          <label htmlFor="mobile-sort" className="admin-label mb-0 shrink-0">
-            Ordenar
-          </label>
-          <select
-            id="mobile-sort"
-            value={sortField}
-            onChange={(event) => {
-              if (isSortField(event.target.value)) handleSort(event.target.value);
-            }}
-            className="flex-1 p-2 border-2 border-ink/15 rounded-2xl text-sm bg-paper-light"
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-            className="px-3 py-2 border-2 border-ink/15 rounded-2xl text-sm font-semibold bg-paper-light hover:border-green-forest transition-colors"
-            aria-label={
-              sortDirection === 'asc' ? 'Cambiar a orden descendente' : 'Cambiar a orden ascendente'
-            }
-          >
-            {sortDirection === 'asc' ? '↑' : '↓'}
-          </button>
-        </div>
-
-        {/* Column toggles */}
-        <ul className="hidden lg:flex w-full max-w-7xl flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 px-1 pb-1">
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.camada}
-                onChange={() => toggleCol('camada')}
-                className="mr-1 accent-green-forest"
-              />
-              Camada
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.newName}
-                onChange={() => toggleCol('newName')}
-                className="mr-1 accent-green-forest"
-              />
-              N. Adoptante
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.id}
-                onChange={() => toggleCol('id')}
-                className="mr-1 accent-green-forest"
-              />
-              ID
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.adoptante}
-                onChange={() => toggleCol('adoptante')}
-                className="mr-1 accent-green-forest"
-              />
-              Adoptante
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.responsable}
-                onChange={() => toggleCol('responsable')}
-                className="mr-1 accent-green-forest"
-              />
-              Responsable
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.seguimiento}
-                onChange={() => toggleCol('seguimiento')}
-                className="mr-1 accent-green-forest"
-              />
-              Seguimiento
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.adopcion}
-                onChange={() => toggleCol('adopcion')}
-                className="mr-1 accent-green-forest"
-              />
-              Adopción
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.castrado}
-                onChange={() => toggleCol('castrado')}
-                className="mr-1 accent-green-forest"
-              />
-              Castrado
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.vacunas}
-                onChange={() => toggleCol('vacunas')}
-                className="mr-1 accent-green-forest"
-              />
-              Vacunas
-            </label>
-          </li>
-          <li>
-            <label className="cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showCol.proxSeguimiento}
-                onChange={() => toggleCol('proxSeguimiento')}
-                className="mr-1 accent-green-forest"
-              />
-              Próx. Seguimiento
-            </label>
-          </li>
-        </ul>
-
-        {filteredData.length === 0 ? (
-          <div className="w-full max-w-7xl flex flex-col items-center justify-center py-16 text-ink/60 bg-paper-light rounded-sticker shadow-sticker-sm">
-            <PetsIcon
-              size={64}
-              color="currentColor"
-              title="Sin resultados"
-              className="mb-4 opacity-50"
-            />
-            <p className="text-xl">No se encontraron seguimientos</p>
-            <p className="text-sm mt-2">Prueba ajustando los filtros</p>
+            ) : null}
           </div>
         ) : (
           <>
-            {/* Mobile cards */}
-            <div className="w-full max-w-7xl lg:hidden flex flex-col gap-3">
-              {filteredData.map((followup) => (
-                <FollowupMobileCard
-                  key={followup.animalId}
-                  followup={followup}
-                  now={now}
-                  users={users}
-                  eventModalLoading={eventModalLoading}
-                  onOpenEvent={openEventModalForAnimal}
-                  onToggleStatus={toggleFollowUpStatus}
-                />
-              ))}
+            {/* Filters */}
+            <div className="w-full max-w-7xl">
+              <div className="flex flex-wrap items-center gap-4 p-4 bg-paper-light rounded-sticker shadow-sticker-sm">
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="status-filter" className="admin-label">
+                    Estado seguimiento
+                  </label>
+                  <select
+                    id="status-filter"
+                    className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
+                    value={filterStatus}
+                    onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}
+                  >
+                    <option value="pendiente">Pendientes</option>
+                    <option value="al_dia">Al día</option>
+                    <option value="sin_seguimiento">Sin fecha</option>
+                    <option value="cerrados">Cerrados</option>
+                    <option value="activos">Activos</option>
+                    <option value="todos">Todos</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="sterilized-filter" className="admin-label">
+                    Castración
+                  </label>
+                  <select
+                    id="sterilized-filter"
+                    className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
+                    value={filterSterilized}
+                    onChange={(e) => setFilterSterilized(e.target.value as FilterSterilized)}
+                  >
+                    <option value="todos">Todos</option>
+                    <option value="si">Castrados</option>
+                    <option value="no">Sin castrar</option>
+                    <option value="no_se">No se sabe</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="species-filter" className="admin-label">
+                    Especie
+                  </label>
+                  <select
+                    id="species-filter"
+                    className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
+                    value={filterSpecies}
+                    onChange={(e) => setFilterSpecies(e.target.value as FilterSpecies)}
+                  >
+                    <option value="todos">Todos</option>
+                    <option value="perro">Perros</option>
+                    <option value="gato">Gatos</option>
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="outcome-filter" className="admin-label">
+                    Último resultado
+                  </label>
+                  <select
+                    id="outcome-filter"
+                    className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
+                    value={filterOutcome}
+                    onChange={(e) => setFilterOutcome(e.target.value as FollowUpOutcome | 'todos')}
+                  >
+                    <option value="todos">Todos</option>
+                    {FOLLOWUP_OUTCOME_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {FOLLOWUP_OUTCOME_DISPLAY[option.value].label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="search-filter" className="admin-label">
+                    Buscar
+                  </label>
+                  <input
+                    id="search-filter"
+                    type="text"
+                    className="p-2 border-2 border-ink/15 rounded-2xl text-sm"
+                    placeholder="Nombre mascota o adoptante..."
+                    value={searchName}
+                    onChange={(e) => setSearchName(e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* Desktop table */}
-            <div className="hidden lg:block w-full max-w-7xl overflow-x-auto bg-paper-light rounded-sticker shadow-sticker-sm">
-              <table className="w-full table-fixed border-separate border-spacing-0 text-sm text-left">
-                <colgroup ref={colgroupRef}>
-                  <col data-col="animalName" style={{ width: colWidths.animalName }} />
-                  {showCol.camada && <col data-col="camada" style={{ width: colWidths.camada }} />}
-                  {showCol.newName && (
-                    <col data-col="newName" style={{ width: colWidths.newName }} />
-                  )}
-                  {showCol.id && <col data-col="id" style={{ width: colWidths.id }} />}
-                  {showCol.adoptante && (
-                    <col data-col="adoptante" style={{ width: colWidths.adoptante }} />
-                  )}
-                  {showCol.responsable && (
-                    <col data-col="responsable" style={{ width: colWidths.responsable }} />
-                  )}
-                  {showCol.seguimiento && (
-                    <col data-col="seguimiento" style={{ width: colWidths.seguimiento }} />
-                  )}
-                  {showCol.adopcion && (
-                    <col data-col="adopcion" style={{ width: colWidths.adopcion }} />
-                  )}
-                  {showCol.castrado && (
-                    <col data-col="castrado" style={{ width: colWidths.castrado }} />
-                  )}
-                  {showCol.vacunas && (
-                    <col data-col="vacunas" style={{ width: colWidths.vacunas }} />
-                  )}
-                  {showCol.proxSeguimiento && (
-                    <col data-col="proxSeguimiento" style={{ width: colWidths.proxSeguimiento }} />
-                  )}
-                  <col data-col="acciones" style={{ width: colWidths.acciones }} />
-                </colgroup>
-                <thead className="bg-green-forest text-paper-light">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold sticky left-0 z-20 bg-green-forest border-r-2 border-ink/10">
-                      <button
-                        onClick={() => handleSort('animalName')}
-                        className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                      >
-                        <span className="truncate">Mascota </span>
-                        <span className="text-xs opacity-70 shrink-0">
-                          {sortArrow('animalName', sortField, sortDirection)}
-                        </span>
-                      </button>
-                      <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                        onMouseDown={(e) => handleResizeStart('animalName', e)}
-                      />
-                    </th>
-                    {showCol.camada && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('litterName')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">Camada </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('litterName', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('camada', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.newName && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('newName')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">N. Adoptante </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('newName', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('newName', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.id && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('animalId')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">ID </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('animalId', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('id', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.adoptante && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('contactName')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">Adoptante </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('contactName', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('adoptante', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.responsable && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('caseManager')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">Responsable </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('caseManager', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('responsable', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.seguimiento && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('followUpManager')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">Resp. Seguimiento </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('followUpManager', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('seguimiento', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.adopcion && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('adoptionDate')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">Adopción </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('adoptionDate', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('adopcion', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.castrado && (
-                      <th className="px-4 py-3 font-semibold text-center relative">
-                        <button
-                          onClick={() => handleSort('isSterilized')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full justify-center min-w-0"
-                        >
-                          <span className="truncate">Castrado </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('isSterilized', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('castrado', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.vacunas && (
-                      <th className="px-4 py-3 font-semibold text-center relative">
-                        <button
-                          onClick={() => handleSort('vaccinations')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full justify-center min-w-0"
-                        >
-                          <span className="truncate">Vacunas </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('vaccinations', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('vacunas', e)}
-                        />
-                      </th>
-                    )}
-                    {showCol.proxSeguimiento && (
-                      <th className="px-4 py-3 font-semibold relative">
-                        <button
-                          onClick={() => handleSort('nextFollowUpDate')}
-                          className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
-                        >
-                          <span className="truncate">Próx. Seguimiento </span>
-                          <span className="text-xs opacity-70 shrink-0">
-                            {sortArrow('nextFollowUpDate', sortField, sortDirection)}
-                          </span>
-                        </button>
-                        <div
-                          className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                          onMouseDown={(e) => handleResizeStart('proxSeguimiento', e)}
-                        />
-                      </th>
-                    )}
-                    <th className="px-4 py-3 font-semibold text-center relative">
-                      <span className="truncate">Acciones</span>
-                      <div
-                        className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
-                        onMouseDown={(e) => handleResizeStart('acciones', e)}
-                      />
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredData.map((followup) => {
-                    const dateState = getFollowupDateState(followup, now);
-                    const isPastDue = dateState === 'overdue';
-                    const isDueSoon = dateState === 'soon';
-                    const isClosed = dateState === 'closed';
-                    const rowStyle = getFollowupRowStyle(followup, now);
-                    const sterilization = getSterilizationDisplay(followup.isSterilized);
-                    const vaccination = getVaccinationDisplay(followup.vaccinations);
-                    const stickyAccent = isPastDue || isDueSoon ? 'border-l-4 border-l-signal' : '';
+            {/* Mobile sort control */}
+            <div className="w-full max-w-7xl flex items-center gap-2 lg:hidden">
+              <label htmlFor="mobile-sort" className="admin-label mb-0 shrink-0">
+                Ordenar
+              </label>
+              <select
+                id="mobile-sort"
+                value={sortField}
+                onChange={(event) => {
+                  if (isSortField(event.target.value)) handleSort(event.target.value);
+                }}
+                className="flex-1 p-2 border-2 border-ink/15 rounded-2xl text-sm bg-paper-light"
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+                className="px-3 py-2 border-2 border-ink/15 rounded-2xl text-sm font-semibold bg-paper-light hover:border-green-forest transition-colors"
+                aria-label={
+                  sortDirection === 'asc'
+                    ? 'Cambiar a orden descendente'
+                    : 'Cambiar a orden ascendente'
+                }
+              >
+                {sortDirection === 'asc' ? '↑' : '↓'}
+              </button>
+            </div>
 
-                    return (
-                      <tr
-                        key={followup.animalId}
-                        className={`group [&>td]:border-b-2 [&>td]:border-ink/5 hover:bg-paper transition-colors ${isClosed ? '[&>td:not(:first-child)]:opacity-60' : ''} ${rowStyle}`}
-                      >
-                        {/* Mascota */}
-                        <td
-                          className={`px-4 py-3 sticky left-0 z-10 bg-paper-light border-r-2 border-ink/10 group-hover:bg-paper ${stickyAccent}`}
-                        >
-                          <Link
-                            href={`/plam-admin/animales/${followup.animalId}`}
-                            prefetch={false}
-                            className="flex items-center gap-2 hover:text-ink transition-colors font-medium text-ink"
+            {/* Column toggles */}
+            <ul className="hidden lg:flex w-full max-w-7xl flex-wrap gap-x-4 gap-y-1 text-xs text-ink/70 px-1 pb-1">
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.camada}
+                    onChange={() => toggleCol('camada')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Camada
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.newName}
+                    onChange={() => toggleCol('newName')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  N. Adoptante
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.id}
+                    onChange={() => toggleCol('id')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  ID
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.adoptante}
+                    onChange={() => toggleCol('adoptante')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Adoptante
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.responsable}
+                    onChange={() => toggleCol('responsable')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Responsable
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.seguimiento}
+                    onChange={() => toggleCol('seguimiento')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Seguimiento
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.adopcion}
+                    onChange={() => toggleCol('adopcion')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Adopción
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.castrado}
+                    onChange={() => toggleCol('castrado')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Castrado
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.vacunas}
+                    onChange={() => toggleCol('vacunas')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Vacunas
+                </label>
+              </li>
+              <li>
+                <label className="cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showCol.proxSeguimiento}
+                    onChange={() => toggleCol('proxSeguimiento')}
+                    className="mr-1 accent-green-forest"
+                  />
+                  Próx. Seguimiento
+                </label>
+              </li>
+            </ul>
+
+            {filteredData.length === 0 ? (
+              <div className="w-full max-w-7xl flex flex-col items-center justify-center py-16 text-ink/60 bg-paper-light rounded-sticker shadow-sticker-sm">
+                <PetsIcon
+                  size={64}
+                  color="currentColor"
+                  title="Sin resultados"
+                  className="mb-4 opacity-50"
+                />
+                <p className="text-xl">No se encontraron seguimientos</p>
+                <p className="text-sm mt-2">Prueba ajustando los filtros</p>
+              </div>
+            ) : (
+              <>
+                {/* Mobile cards */}
+                <div className="w-full max-w-7xl lg:hidden flex flex-col gap-3">
+                  {filteredData.map((followup) => (
+                    <FollowupMobileCard
+                      key={followup.animalId}
+                      followup={followup}
+                      now={now}
+                      users={users}
+                      eventModalLoading={eventModalLoading}
+                      onOpenEvent={openEventModalForAnimal}
+                      onToggleStatus={toggleFollowUpStatus}
+                    />
+                  ))}
+                </div>
+
+                {/* Desktop table */}
+                <div className="hidden lg:block w-full max-w-7xl overflow-x-auto bg-paper-light rounded-sticker shadow-sticker-sm">
+                  <table className="w-full table-fixed border-separate border-spacing-0 text-sm text-left">
+                    <colgroup ref={colgroupRef}>
+                      <col data-col="animalName" style={{ width: colWidths.animalName }} />
+                      {showCol.camada && (
+                        <col data-col="camada" style={{ width: colWidths.camada }} />
+                      )}
+                      {showCol.newName && (
+                        <col data-col="newName" style={{ width: colWidths.newName }} />
+                      )}
+                      {showCol.id && <col data-col="id" style={{ width: colWidths.id }} />}
+                      {showCol.adoptante && (
+                        <col data-col="adoptante" style={{ width: colWidths.adoptante }} />
+                      )}
+                      {showCol.responsable && (
+                        <col data-col="responsable" style={{ width: colWidths.responsable }} />
+                      )}
+                      {showCol.seguimiento && (
+                        <col data-col="seguimiento" style={{ width: colWidths.seguimiento }} />
+                      )}
+                      {showCol.adopcion && (
+                        <col data-col="adopcion" style={{ width: colWidths.adopcion }} />
+                      )}
+                      {showCol.castrado && (
+                        <col data-col="castrado" style={{ width: colWidths.castrado }} />
+                      )}
+                      {showCol.vacunas && (
+                        <col data-col="vacunas" style={{ width: colWidths.vacunas }} />
+                      )}
+                      {showCol.proxSeguimiento && (
+                        <col
+                          data-col="proxSeguimiento"
+                          style={{ width: colWidths.proxSeguimiento }}
+                        />
+                      )}
+                      <col data-col="acciones" style={{ width: colWidths.acciones }} />
+                    </colgroup>
+                    <thead className="bg-green-forest text-paper-light">
+                      <tr>
+                        <th className="px-4 py-3 font-semibold sticky left-0 z-20 bg-green-forest border-r-2 border-ink/10">
+                          <button
+                            onClick={() => handleSort('animalName')}
+                            className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
                           >
-                            {followup.animalImageUrl ? (
-                              <img
-                                src={followup.animalImageUrl}
-                                alt={followup.animalName}
-                                className="w-8 h-8 rounded-full object-cover hidden sm:block"
-                              />
-                            ) : (
-                              <div className="w-8 h-8 rounded-full bg-green-forest flex items-center justify-center text-paper-light text-xs hidden sm:flex">
-                                <PetsIcon size={16} />
-                              </div>
-                            )}
-                            <div className="max-w-24 truncate">
-                              <span className="font-semibold">{followup.animalName}</span>
-                              {followup.newName && (
-                                <span className="text-xs text-ink/60 block">
-                                  &ldquo;{followup.newName}&rdquo;
-                                </span>
-                              )}
-                            </div>
-                          </Link>
-                        </td>
-
-                        {/* Camada */}
+                            <span className="truncate">Mascota </span>
+                            <span className="text-xs opacity-70 shrink-0">
+                              {sortArrow('animalName', sortField, sortDirection)}
+                            </span>
+                          </button>
+                          <div
+                            className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                            onMouseDown={(e) => handleResizeStart('animalName', e)}
+                          />
+                        </th>
                         {showCol.camada && (
-                          <td className="px-4 py-3">
-                            {followup.litterName ? (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('litterName')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">Camada </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('litterName', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('camada', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.newName && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('newName')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">N. Adoptante </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('newName', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('newName', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.id && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('animalId')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">ID </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('animalId', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('id', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.adoptante && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('contactName')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">Adoptante </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('contactName', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('adoptante', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.responsable && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('caseManager')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">Responsable </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('caseManager', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('responsable', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.seguimiento && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('followUpManager')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">Resp. Seguimiento </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('followUpManager', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('seguimiento', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.adopcion && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('adoptionDate')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">Adopción </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('adoptionDate', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('adopcion', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.castrado && (
+                          <th className="px-4 py-3 font-semibold text-center relative">
+                            <button
+                              onClick={() => handleSort('isSterilized')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full justify-center min-w-0"
+                            >
+                              <span className="truncate">Castrado </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('isSterilized', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('castrado', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.vacunas && (
+                          <th className="px-4 py-3 font-semibold text-center relative">
+                            <button
+                              onClick={() => handleSort('vaccinations')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full justify-center min-w-0"
+                            >
+                              <span className="truncate">Vacunas </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('vaccinations', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('vacunas', e)}
+                            />
+                          </th>
+                        )}
+                        {showCol.proxSeguimiento && (
+                          <th className="px-4 py-3 font-semibold relative">
+                            <button
+                              onClick={() => handleSort('nextFollowUpDate')}
+                              className="flex items-center gap-1 hover:text-sun transition-colors cursor-pointer w-full text-left min-w-0"
+                            >
+                              <span className="truncate">Próx. Seguimiento </span>
+                              <span className="text-xs opacity-70 shrink-0">
+                                {sortArrow('nextFollowUpDate', sortField, sortDirection)}
+                              </span>
+                            </button>
+                            <div
+                              className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                              onMouseDown={(e) => handleResizeStart('proxSeguimiento', e)}
+                            />
+                          </th>
+                        )}
+                        <th className="px-4 py-3 font-semibold text-center relative">
+                          <span className="truncate">Acciones</span>
+                          <div
+                            className="absolute right-0 top-0 bottom-0 w-1.5 cursor-col-resize hover:bg-sun/40 z-10"
+                            onMouseDown={(e) => handleResizeStart('acciones', e)}
+                          />
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredData.map((followup) => {
+                        const dateState = getFollowupDateState(followup, now);
+                        const isPastDue = dateState === 'overdue';
+                        const isDueSoon = dateState === 'soon';
+                        const isClosed = dateState === 'closed';
+                        const rowStyle = getFollowupRowStyle(followup, now);
+                        const sterilization = getSterilizationDisplay(followup.isSterilized);
+                        const vaccination = getVaccinationDisplay(followup.vaccinations);
+                        const stickyAccent =
+                          isPastDue || isDueSoon ? 'border-l-4 border-l-signal' : '';
+
+                        return (
+                          <tr
+                            key={followup.animalId}
+                            className={`group [&>td]:border-b-2 [&>td]:border-ink/5 hover:bg-paper transition-colors ${isClosed ? '[&>td:not(:first-child)]:opacity-60' : ''} ${rowStyle}`}
+                          >
+                            {/* Mascota */}
+                            <td
+                              className={`px-4 py-3 sticky left-0 z-10 bg-paper-light border-r-2 border-ink/10 group-hover:bg-paper ${stickyAccent}`}
+                            >
                               <Link
                                 href={`/plam-admin/animales/${followup.animalId}`}
                                 prefetch={false}
-                                className="text-sm text-ink/70 hover:text-ink hover:underline"
+                                className="flex items-center gap-2 hover:text-ink transition-colors font-medium text-ink"
                               >
-                                {followup.litterName}
+                                {followup.animalImageUrl ? (
+                                  <img
+                                    src={followup.animalImageUrl}
+                                    alt={followup.animalName}
+                                    className="w-8 h-8 rounded-full object-cover hidden sm:block"
+                                  />
+                                ) : (
+                                  <div className="w-8 h-8 rounded-full bg-green-forest flex items-center justify-center text-paper-light text-xs hidden sm:flex">
+                                    <PetsIcon size={16} />
+                                  </div>
+                                )}
+                                <div className="max-w-24 truncate">
+                                  <span className="font-semibold">{followup.animalName}</span>
+                                  {followup.newName && (
+                                    <span className="text-xs text-ink/60 block">
+                                      &ldquo;{followup.newName}&rdquo;
+                                    </span>
+                                  )}
+                                </div>
                               </Link>
-                            ) : (
-                              <span className="text-ink/50 text-sm">—</span>
-                            )}
-                          </td>
-                        )}
+                            </td>
 
-                        {/* N. Adoptante */}
-                        {showCol.newName && (
-                          <td className="px-4 py-3">
-                            {followup.newName ? (
-                              <span className="font-medium text-ink">{followup.newName}</span>
-                            ) : (
-                              <span className="text-ink/50">—</span>
-                            )}
-                          </td>
-                        )}
-
-                        {/* ID */}
-                        {showCol.id && (
-                          <td className="px-4 py-3 max-w-24 truncate">
-                            <code className="text-xs bg-paper px-1.5 py-0.5 rounded-2xl text-ink/60 font-mono ">
-                              {followup.animalId}
-                            </code>
-                          </td>
-                        )}
-
-                        {/* Adoptante */}
-                        {showCol.adoptante && (
-                          <td className="px-4 py-3">
-                            <div className="flex flex-col gap-1">
-                              <span className="font-medium text-ink">
-                                {followup.contactName || '—'}
-                              </span>
-                              <FollowupContacts contacts={followup.contacts} variant="table" />
-                            </div>
-                          </td>
-                        )}
-
-                        {/* Responsable */}
-                        {showCol.responsable && (
-                          <td className="px-4 py-3">{getManagerDisplay(followup.caseManager)}</td>
-                        )}
-
-                        {/* Resp. Seguimiento */}
-                        {showCol.seguimiento && (
-                          <td className="px-4 py-3">
-                            {getManagerDisplay(followup.followUpManager)}
-                            {followup.lastFollowUpOutcome && (
-                              <span
-                                className={`mt-1 inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].className}`}
-                              >
-                                {FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].label}
-                              </span>
-                            )}
-                          </td>
-                        )}
-
-                        {/* Adopción */}
-                        {showCol.adopcion && (
-                          <td className="px-4 py-3 text-ink/70">
-                            {followup.adoptionDate ? formatedDateOnly(followup.adoptionDate) : '—'}
-                          </td>
-                        )}
-
-                        {/* Castrado */}
-                        {showCol.castrado && (
-                          <td className="px-4 py-3 text-center">
-                            <span
-                              className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${sterilization.className}`}
-                            >
-                              {sterilization.label}
-                            </span>
-                          </td>
-                        )}
-
-                        {/* Vacunas */}
-                        {showCol.vacunas && (
-                          <td className="px-4 py-3 text-center">
-                            <span
-                              className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${vaccination.className}`}
-                            >
-                              {vaccination.label}
-                            </span>
-                          </td>
-                        )}
-
-                        {/* Próximo Seguimiento */}
-                        {showCol.proxSeguimiento && (
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              {isClosed ? (
-                                <span className="text-sm font-medium text-ink/60">—</span>
-                              ) : (
-                                <>
-                                  <span
-                                    className={`text-sm font-medium ${getFollowupDateTextClass(dateState)}`}
+                            {/* Camada */}
+                            {showCol.camada && (
+                              <td className="px-4 py-3">
+                                {followup.litterName ? (
+                                  <Link
+                                    href={`/plam-admin/animales/${followup.animalId}`}
+                                    prefetch={false}
+                                    className="text-sm text-ink/70 hover:text-ink hover:underline"
                                   >
-                                    {followup.nextFollowUpDate
-                                      ? formatedDateOnly(followup.nextFollowUpDate)
-                                      : 'Sin fecha'}
-                                  </span>
-                                  {isPastDue && (
-                                    <span className="text-xs bg-signal/15 text-signal px-1.5 py-0.5 rounded-2xl">
-                                      Vencido
-                                    </span>
-                                  )}
-                                  {isDueSoon && (
-                                    <span className="text-xs bg-sun/25 text-ink/80 px-1.5 py-0.5 rounded-2xl">
-                                      Pronto
-                                    </span>
-                                  )}
-                                </>
-                              )}
-                            </div>
-                          </td>
-                        )}
+                                    {followup.litterName}
+                                  </Link>
+                                ) : (
+                                  <span className="text-ink/50 text-sm">—</span>
+                                )}
+                              </td>
+                            )}
 
-                        {/* Acciones */}
-                        <td className="px-4 py-3 text-center">
-                          <FollowupActions
-                            followup={followup}
-                            variant="table"
-                            disabled={eventModalLoading}
-                            onOpenEvent={openEventModalForAnimal}
-                            onToggleStatus={toggleFollowUpStatus}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                            {/* N. Adoptante */}
+                            {showCol.newName && (
+                              <td className="px-4 py-3">
+                                {followup.newName ? (
+                                  <span className="font-medium text-ink">{followup.newName}</span>
+                                ) : (
+                                  <span className="text-ink/50">—</span>
+                                )}
+                              </td>
+                            )}
+
+                            {/* ID */}
+                            {showCol.id && (
+                              <td className="px-4 py-3 max-w-24 truncate">
+                                <code className="text-xs bg-paper px-1.5 py-0.5 rounded-2xl text-ink/60 font-mono ">
+                                  {followup.animalId}
+                                </code>
+                              </td>
+                            )}
+
+                            {/* Adoptante */}
+                            {showCol.adoptante && (
+                              <td className="px-4 py-3">
+                                <div className="flex flex-col gap-1">
+                                  <span className="font-medium text-ink">
+                                    {followup.contactName || '—'}
+                                  </span>
+                                  <FollowupContacts contacts={followup.contacts} variant="table" />
+                                </div>
+                              </td>
+                            )}
+
+                            {/* Responsable */}
+                            {showCol.responsable && (
+                              <td className="px-4 py-3">
+                                {getManagerDisplay(followup.caseManager)}
+                              </td>
+                            )}
+
+                            {/* Resp. Seguimiento */}
+                            {showCol.seguimiento && (
+                              <td className="px-4 py-3">
+                                {getManagerDisplay(followup.followUpManager)}
+                                {followup.lastFollowUpOutcome && (
+                                  <span
+                                    className={`mt-1 inline-flex rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].className}`}
+                                  >
+                                    {FOLLOWUP_OUTCOME_DISPLAY[followup.lastFollowUpOutcome].label}
+                                  </span>
+                                )}
+                              </td>
+                            )}
+
+                            {/* Adopción */}
+                            {showCol.adopcion && (
+                              <td className="px-4 py-3 text-ink/70">
+                                {followup.adoptionDate
+                                  ? formatedDateOnly(followup.adoptionDate)
+                                  : '—'}
+                              </td>
+                            )}
+
+                            {/* Castrado */}
+                            {showCol.castrado && (
+                              <td className="px-4 py-3 text-center">
+                                <span
+                                  className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${sterilization.className}`}
+                                >
+                                  {sterilization.label}
+                                </span>
+                              </td>
+                            )}
+
+                            {/* Vacunas */}
+                            {showCol.vacunas && (
+                              <td className="px-4 py-3 text-center">
+                                <span
+                                  className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${vaccination.className}`}
+                                >
+                                  {vaccination.label}
+                                </span>
+                              </td>
+                            )}
+
+                            {/* Próximo Seguimiento */}
+                            {showCol.proxSeguimiento && (
+                              <td className="px-4 py-3">
+                                <div className="flex items-center gap-2">
+                                  {isClosed ? (
+                                    <span className="text-sm font-medium text-ink/60">—</span>
+                                  ) : (
+                                    <>
+                                      <span
+                                        className={`text-sm font-medium ${getFollowupDateTextClass(dateState)}`}
+                                      >
+                                        {followup.nextFollowUpDate
+                                          ? formatedDateOnly(followup.nextFollowUpDate)
+                                          : 'Sin fecha'}
+                                      </span>
+                                      {isPastDue && (
+                                        <span className="text-xs bg-signal/15 text-signal px-1.5 py-0.5 rounded-2xl">
+                                          Vencido
+                                        </span>
+                                      )}
+                                      {isDueSoon && (
+                                        <span className="text-xs bg-sun/25 text-ink/80 px-1.5 py-0.5 rounded-2xl">
+                                          Pronto
+                                        </span>
+                                      )}
+                                    </>
+                                  )}
+                                </div>
+                              </td>
+                            )}
+
+                            {/* Acciones */}
+                            <td className="px-4 py-3 text-center">
+                              <FollowupActions
+                                followup={followup}
+                                variant="table"
+                                disabled={eventModalLoading}
+                                onOpenEvent={openEventModalForAnimal}
+                                onToggleStatus={toggleFollowUpStatus}
+                              />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+
+            {/* Legend */}
+            <div className="w-full max-w-7xl flex flex-wrap gap-4 text-xs text-ink/60 px-4">
+              <span className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-signal/10 border-l-4 border-signal inline-block" />{' '}
+                Vencido
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-signal/10 border-l-4 border-signal inline-block" />{' '}
+                Próximo (≤7 días)
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-3 h-3 rounded-sm bg-paper-light inline-block border-2" /> Al día
+                / Sin fecha
+              </span>
+              <span className="flex items-center gap-1 opacity-60">
+                <span className="text-ink/50">Texto gris</span> = Cerrado
+              </span>
             </div>
           </>
         )}
-
-        {/* Legend */}
-        <div className="w-full max-w-7xl flex flex-wrap gap-4 text-xs text-ink/60 px-4">
-          <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-sm bg-signal/10 border-l-4 border-signal inline-block" />{' '}
-            Vencido
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-sm bg-signal/10 border-l-4 border-signal inline-block" />{' '}
-            Próximo (≤7 días)
-          </span>
-          <span className="flex items-center gap-1">
-            <span className="w-3 h-3 rounded-sm bg-paper-light inline-block border-2" /> Al día /
-            Sin fecha
-          </span>
-          <span className="flex items-center gap-1 opacity-60">
-            <span className="text-ink/50">Texto gris</span> = Cerrado
-          </span>
-        </div>
 
         {/* EventModal controlled from table rows */}
         {eventModalAnimal && eventModalPrivateInfo && (

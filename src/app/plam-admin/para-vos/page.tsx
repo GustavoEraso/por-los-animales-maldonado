@@ -288,7 +288,7 @@ export default function ParaVosPage(): React.ReactElement {
         privateInfo.id,
         `Toca el seguimiento de ${privateInfo.name || 'un adoptado/a'}`,
         nextFollowUpDate,
-        '/plam-admin/seguimientos'
+        `/plam-admin/seguimientos?animal=${encodeURIComponent(privateInfo.id)}`
       );
     });
 
