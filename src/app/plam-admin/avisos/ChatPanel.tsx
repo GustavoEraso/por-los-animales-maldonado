@@ -25,6 +25,8 @@ import type {
   UserType,
 } from '@/types';
 import { logger } from '@/lib/logger';
+import { getFirstChatUrl, splitTextByLinks } from '@/lib/chatLinks';
+import MessageLinkPreview from './MessageLinkPreview';
 
 const REACTION_EMOJIS = ['👍', '❤️', '😂', '🎉', '🙏', '🐾'];
 const SWIPE_REPLY_THRESHOLD = 56;
@@ -148,6 +150,34 @@ function SwipeReplyContainer({ children, onReply }: SwipeReplyContainerProps): R
         {children}
       </div>
     </div>
+  );
+}
+
+function LinkifiedMessageText({ text }: { text: string }): React.ReactElement {
+  const segments = splitTextByLinks(text);
+  const firstUrl = getFirstChatUrl(text);
+  return (
+    <>
+      <span className="whitespace-pre-wrap break-words">
+        {segments.map((segment, index) =>
+          segment.type === 'link' && segment.href ? (
+            <a
+              key={`${segment.href}-${index}`}
+              href={segment.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              className="break-all font-bold underline decoration-2 underline-offset-2"
+            >
+              {segment.text}
+            </a>
+          ) : (
+            <span key={`text-${index}`}>{segment.text}</span>
+          )
+        )}
+      </span>
+      {firstUrl && <MessageLinkPreview url={firstUrl} />}
+    </>
   );
 }
 
@@ -539,7 +569,9 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                               : '💬 Aviso'}
                           {aviso.urg ? ' · Urgente' : ''}
                         </p>
-                        <p className="mt-1 whitespace-pre-wrap break-words">{aviso.txt}</p>
+                        <div className="mt-1">
+                          <LinkifiedMessageText text={aviso.txt} />
+                        </div>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           {aviso.kind === 'lev' && (
                             <Link
@@ -608,7 +640,9 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                             <strong>{aviso.re.n}</strong>: {aviso.re.txt}
                           </div>
                         )}
-                        <p className="mt-0.5 whitespace-pre-wrap break-words">{aviso.txt}</p>
+                        <div className="mt-0.5">
+                          <LinkifiedMessageText text={aviso.txt} />
+                        </div>
                         {aviso.animalId && (
                           <Link
                             href={`/plam-admin/animales/${aviso.animalId}`}
