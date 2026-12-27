@@ -252,6 +252,8 @@ export interface AvisoType {
   kind?: 'lev' | 'ev' | 'caso' | '';
   /** Related document ID for system messages (levantar item or event). */
   ref?: string;
+  /** Flyer attached to event notifications so the chat can show it immediately. */
+  flyer?: Img;
   /** Released slot document ID (when tipo is liberado). */
   turnoId?: string;
   /** Released slot date key YYYY-MM-DD (when tipo is liberado). */

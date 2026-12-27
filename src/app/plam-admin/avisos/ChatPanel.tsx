@@ -495,9 +495,11 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
               const linkedAnimalName = aviso.animalId
                 ? animalNameById.get(aviso.animalId)
                 : undefined;
-              const linkedEvent =
-                aviso.kind === 'ev' && aviso.ref ? eventById.get(aviso.ref) : undefined;
-              const linkedEventFlyer = linkedEvent?.flyer;
+              const linkedEventId =
+                aviso.kind === 'ev' || aviso.tipo === 'ev' ? aviso.ref : undefined;
+              const linkedEvent = linkedEventId ? eventById.get(linkedEventId) : undefined;
+              const eventFlyer = linkedEvent?.flyer || aviso.flyer;
+              const eventFlyerUrl = eventFlyer?.imgUrl;
               const isSystem = Boolean(aviso.kind) || (!aviso.a && aviso.aName);
               const reactionHtml = reactions.length > 0 && (
                 <div className="mt-1 flex flex-wrap gap-1">
@@ -581,15 +583,15 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                         <div className="mt-1">
                           <LinkifiedMessageText text={aviso.txt} />
                         </div>
-                        {linkedEventFlyer?.imgUrl && (
+                        {eventFlyerUrl && (
                           <Link
-                            href={`/plam-admin/agenda?mode=events&event=${linkedEvent?.id || aviso.ref}`}
+                            href={`/plam-admin/agenda?mode=events&event=${linkedEvent?.id || linkedEventId || ''}`}
                             prefetch={false}
                             onClick={(clickEvent) => clickEvent.stopPropagation()}
                             className="mt-2 block w-fit"
                           >
                             <img
-                              src={linkedEventFlyer.imgUrl}
+                              src={eventFlyerUrl}
                               alt={
                                 linkedEvent?.titulo
                                   ? `Flyer de ${linkedEvent.titulo}`
