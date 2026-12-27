@@ -3,13 +3,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { type ComponentType, useEffect, useState } from 'react';
+import { type ComponentType, Fragment, useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import {
   ArrowUpRightIcon,
   BellIcon,
   CalendarIcon,
   CheckIcon,
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   DollarIcon,
@@ -23,6 +24,7 @@ import {
   MenuIcon,
   PetsIcon,
   RefreshIcon,
+  ShieldIcon,
   SponsorIcon,
   StarIcon,
   UserIcon,
@@ -59,6 +61,13 @@ interface AdminNavItem {
   requiredFinance?: boolean;
 }
 
+interface AdminNavGroup {
+  id: string;
+  label: string;
+  icon: AdminNavIcon;
+  items: AdminNavItem[];
+}
+
 interface AdminSidebarContentProps {
   compact: boolean;
   pathname: string;
@@ -67,7 +76,12 @@ interface AdminSidebarContentProps {
   onRevalidate: () => void;
   onLogout: () => void;
   onNavigate?: () => void;
+  onRequestExpand?: () => void;
+  openGroups: Record<string, boolean>;
+  onToggleGroup: (groupId: string, nextOpen: boolean) => void;
 }
+
+const NAV_GROUP_STORAGE_KEY = 'plam-admin-nav-groups';
 
 const NAV_ITEMS: AdminNavItem[] = [
   {
@@ -114,74 +128,147 @@ const NAV_ITEMS: AdminNavItem[] = [
     requiredRole: 'rescatista',
   },
   {
-    label: 'Colaboraciones',
-    href: '/plam-admin/colaboraciones',
-    icon: HeartIcon,
-    requiredRole: 'rescatista',
-    requiredFinance: true,
-  },
-  {
     label: 'Insumos',
     href: '/plam-admin/insumos',
     icon: StarIcon,
     requiredRole: 'rescatista',
   },
+];
+
+const NAV_GROUPS: AdminNavGroup[] = [
   {
-    label: 'Contabilidad',
-    href: '/plam-admin/contabilidad',
-    icon: DollarIcon,
-    requiredRole: 'rescatista',
-    requiredFinance: true,
-  },
-  {
-    label: 'Usuarios',
-    href: '/plam-admin/usuarios',
-    icon: UserIcon,
-    requiredRole: 'admin',
-  },
-  {
-    label: 'Contactos',
-    href: '/plam-admin/contactos',
-    icon: WhatsAppIcon,
-    requiredRole: 'rescatista',
-  },
-  {
-    label: 'Formularios',
-    href: '/plam-admin/formularios',
-    icon: FormIcon,
-    requiredRole: 'rescatista',
-  },
-  {
-    label: 'Postulantes',
-    href: '/plam-admin/postulantes',
+    id: 'postulaciones',
+    label: 'Postulaciones',
     icon: GridViewIcon,
-    requiredRole: 'rescatista',
+    items: [
+      {
+        label: 'Formularios',
+        href: '/plam-admin/formularios',
+        icon: FormIcon,
+        requiredRole: 'rescatista',
+      },
+      {
+        label: 'Postulantes',
+        href: '/plam-admin/postulantes',
+        icon: GridViewIcon,
+        requiredRole: 'rescatista',
+      },
+      {
+        label: 'Contactos',
+        href: '/plam-admin/contactos',
+        icon: WhatsAppIcon,
+        requiredRole: 'rescatista',
+      },
+    ],
   },
   {
-    label: 'Banners',
-    href: '/plam-admin/banners',
+    id: 'difusion',
+    label: 'Difusión',
     icon: ImageIcon,
-    requiredRole: 'admin',
+    items: [
+      {
+        label: 'Banners',
+        href: '/plam-admin/banners',
+        icon: ImageIcon,
+        requiredRole: 'admin',
+      },
+      {
+        label: 'Sponsors',
+        href: '/plam-admin/sponsors',
+        icon: SponsorIcon,
+        requiredRole: 'admin',
+      },
+    ],
   },
   {
-    label: 'Sponsors',
-    href: '/plam-admin/sponsors',
-    icon: SponsorIcon,
-    requiredRole: 'admin',
+    id: 'economia',
+    label: 'Economía',
+    icon: DollarIcon,
+    items: [
+      {
+        label: 'Colaboraciones',
+        href: '/plam-admin/colaboraciones',
+        icon: HeartIcon,
+        requiredRole: 'rescatista',
+        requiredFinance: true,
+      },
+      {
+        label: 'Contabilidad',
+        href: '/plam-admin/contabilidad',
+        icon: DollarIcon,
+        requiredRole: 'rescatista',
+        requiredFinance: true,
+      },
+    ],
   },
   {
-    label: 'Auditoría',
-    href: '/plam-admin/logs',
-    icon: EyeIcon,
-    requiredRole: 'superadmin',
-  },
-  {
-    label: 'Mi perfil',
-    href: '/plam-admin/perfil',
-    icon: UserIcon,
-    requiredRole: 'rescatista',
+    id: 'administracion',
+    label: 'Administración',
+    icon: ShieldIcon,
+    items: [
+      {
+        label: 'Usuarios',
+        href: '/plam-admin/usuarios',
+        icon: UserIcon,
+        requiredRole: 'admin',
+      },
+      {
+        label: 'Auditoría',
+        href: '/plam-admin/logs',
+        icon: EyeIcon,
+        requiredRole: 'superadmin',
+      },
+    ],
   },
 ];
+
+const PROFILE_NAV_ITEM: AdminNavItem = {
+  label: 'Mi perfil',
+  href: '/plam-admin/perfil',
+  icon: UserIcon,
+  requiredRole: 'rescatista',
+};
+
+const CONFIRM_NAV_ITEM: AdminNavItem = {
+  label: 'Confirmar',
+  href: '/plam-admin/seguimientos/confirmar',
+  icon: CheckIcon,
+  requiredRole: 'rescatista',
+};
+
+/**
+ * Reads the persisted open/closed state of the sidebar groups.
+ */
+function readStoredGroupState(): Record<string, boolean> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const rawValue = window.localStorage.getItem(NAV_GROUP_STORAGE_KEY);
+    if (!rawValue) return {};
+    const parsedValue: unknown = JSON.parse(rawValue);
+    if (!parsedValue || typeof parsedValue !== 'object' || Array.isArray(parsedValue)) {
+      return {};
+    }
+    const storedState: Record<string, boolean> = {};
+    for (const [groupId, value] of Object.entries(parsedValue as Record<string, unknown>)) {
+      if (typeof value === 'boolean') storedState[groupId] = value;
+    }
+    return storedState;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Returns whether a navigation item is visible for the current user.
+ */
+function isNavItemVisible(
+  item: AdminNavItem,
+  checkPermission: (requiredRole: AdminNavItem['requiredRole']) => boolean,
+  canAccessFinance: boolean
+): boolean {
+  if (item.requiredFinance && !canAccessFinance) return false;
+  return checkPermission(item.requiredRole);
+}
 
 /**
  * Returns whether a navigation item is active for the current pathname.
@@ -246,6 +333,106 @@ function AdminNavLink({
 }
 
 /**
+ * Renders a collapsible sidebar group with its visible child links.
+ *
+ * @param props.group - Group metadata
+ * @param props.items - Child links visible for the current user
+ * @param props.pathname - Current route
+ * @param props.compact - Hides labels on the desktop sidebar
+ * @param props.isOpen - Whether the child list is expanded
+ * @param props.isActive - Whether a child matches the current route
+ * @param props.onToggle - Called with the requested open state
+ * @param props.onNavigate - Optional callback fired after navigating
+ * @param props.onRequestExpand - Expands the collapsed desktop sidebar
+ * @returns The group list item
+ */
+function AdminNavGroupSection({
+  group,
+  items,
+  pathname,
+  compact,
+  isOpen,
+  isActive,
+  onToggle,
+  onNavigate,
+  onRequestExpand,
+}: {
+  group: AdminNavGroup;
+  items: AdminNavItem[];
+  pathname: string;
+  compact: boolean;
+  isOpen: boolean;
+  isActive: boolean;
+  onToggle: (nextOpen: boolean) => void;
+  onNavigate?: () => void;
+  onRequestExpand?: () => void;
+}): React.ReactElement {
+  const GroupIcon = group.icon;
+  const showChildren = isOpen && !compact;
+  const groupListId = `admin-nav-group-${group.id}`;
+
+  const handleGroupClick = (): void => {
+    if (compact) {
+      onRequestExpand?.();
+      onToggle(true);
+      return;
+    }
+    onToggle(!isOpen);
+  };
+
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={handleGroupClick}
+        title={compact ? group.label : undefined}
+        aria-label={compact ? group.label : undefined}
+        aria-expanded={showChildren}
+        aria-controls={groupListId}
+        className={`group flex min-h-11 w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left text-sm font-extrabold transition-all duration-200 ${
+          isActive
+            ? 'border-sun/40 bg-paper-light/10 text-paper-light'
+            : 'border-paper-light/10 bg-paper-light/5 text-paper-light/80 hover:bg-paper-light/10 hover:text-paper-light'
+        } ${compact ? 'justify-center px-2' : ''}`}
+      >
+        <GroupIcon
+          size={22}
+          className="h-[22px] w-[22px] shrink-0 transition-transform duration-200 group-hover:scale-110"
+        />
+        {!compact && (
+          <>
+            <span className="min-w-0 flex-1 truncate">{group.label}</span>
+            <ChevronDownIcon
+              size={16}
+              className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                isOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </>
+        )}
+      </button>
+      {showChildren && (
+        <ul
+          id={groupListId}
+          className="mt-1 ml-3 flex flex-col gap-1 border-l-2 border-paper-light/15 pl-2"
+        >
+          {items.map((item) => (
+            <li key={item.href}>
+              <AdminNavLink
+                item={item}
+                compact={compact}
+                active={isNavItemActive(pathname, item)}
+                onNavigate={onNavigate}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+/**
  * Sidebar navigation shared by the desktop rail and the mobile drawer.
  *
  * @param props - Current route, compact mode and actions
@@ -259,12 +446,19 @@ function AdminSidebarContent({
   onRevalidate,
   onLogout,
   onNavigate,
+  onRequestExpand,
+  openGroups,
+  onToggleGroup,
 }: AdminSidebarContentProps): React.ReactElement {
-  const { canAccessFinance } = useAuth();
+  const { canAccessFinance, checkPermission } = useAuth();
   const canConfirmMatches = (process.env.NEXT_PUBLIC_SEGUIMIENTO_ADMIN_EMAILS || '')
     .split(',')
     .filter(Boolean)
     .includes(userEmail || '');
+  const visibleGroups = NAV_GROUPS.map((group) => ({
+    group,
+    items: group.items.filter((item) => isNavItemVisible(item, checkPermission, canAccessFinance)),
+  })).filter((entry) => entry.items.length > 0);
 
   return (
     <>
@@ -316,44 +510,67 @@ function AdminSidebarContent({
         <ul className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => {
             const active = isNavItemActive(pathname, item);
-            if (item.requiredFinance && !canAccessFinance) return null;
+            const showConfirmItem = item.href === '/plam-admin/seguimientos' && canConfirmMatches;
 
             return (
-              <RoleGuard key={item.href} requiredRole={item.requiredRole}>
-                <li>
-                  <AdminNavLink
-                    item={item}
-                    compact={compact}
-                    active={active}
-                    onNavigate={onNavigate}
-                  />
-                </li>
-              </RoleGuard>
+              <Fragment key={item.href}>
+                <RoleGuard requiredRole={item.requiredRole}>
+                  <li>
+                    <AdminNavLink
+                      item={item}
+                      compact={compact}
+                      active={active}
+                      onNavigate={onNavigate}
+                    />
+                  </li>
+                </RoleGuard>
+
+                {showConfirmItem && (
+                  <RoleGuard requiredRole="rescatista">
+                    <li>
+                      <AdminNavLink
+                        item={CONFIRM_NAV_ITEM}
+                        compact={compact}
+                        active={isNavItemActive(pathname, CONFIRM_NAV_ITEM)}
+                        onNavigate={onNavigate}
+                      />
+                    </li>
+                  </RoleGuard>
+                )}
+              </Fragment>
             );
           })}
 
-          {canConfirmMatches && (
-            <RoleGuard requiredRole="rescatista">
-              <li>
-                <AdminNavLink
-                  item={{
-                    label: 'Confirmar',
-                    href: '/plam-admin/seguimientos/confirmar',
-                    icon: CheckIcon,
-                    requiredRole: 'rescatista',
-                  }}
-                  compact={compact}
-                  active={isNavItemActive(pathname, {
-                    label: 'Confirmar',
-                    href: '/plam-admin/seguimientos/confirmar',
-                    icon: CheckIcon,
-                    requiredRole: 'rescatista',
-                  })}
-                  onNavigate={onNavigate}
-                />
-              </li>
-            </RoleGuard>
-          )}
+          {visibleGroups.map(({ group, items }) => {
+            const isActive = items.some((item) => isNavItemActive(pathname, item));
+            const isOpen = openGroups[group.id] ?? isActive;
+
+            return (
+              <AdminNavGroupSection
+                key={group.id}
+                group={group}
+                items={items}
+                pathname={pathname}
+                compact={compact}
+                isOpen={isOpen}
+                isActive={isActive}
+                onToggle={(nextOpen) => onToggleGroup(group.id, nextOpen)}
+                onNavigate={onNavigate}
+                onRequestExpand={onRequestExpand}
+              />
+            );
+          })}
+
+          <RoleGuard requiredRole={PROFILE_NAV_ITEM.requiredRole}>
+            <li>
+              <AdminNavLink
+                item={PROFILE_NAV_ITEM}
+                compact={compact}
+                active={isNavItemActive(pathname, PROFILE_NAV_ITEM)}
+                onNavigate={onNavigate}
+              />
+            </li>
+          </RoleGuard>
         </ul>
       </nav>
 
@@ -417,6 +634,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
   const [isRevalidating, setIsRevalidating] = useState<boolean>(false);
+  const [openNavGroups, setOpenNavGroups] = useState<Record<string, boolean>>(readStoredGroupState);
+
+  const handleToggleNavGroup = (groupId: string, nextOpen: boolean): void => {
+    const nextState = { ...openNavGroups, [groupId]: nextOpen };
+    setOpenNavGroups(nextState);
+    try {
+      window.localStorage.setItem(NAV_GROUP_STORAGE_KEY, JSON.stringify(nextState));
+    } catch {
+      // Ignore storage errors (quota/private browsing).
+    }
+  };
 
   useEffect(() => {
     if (isLoadingAuth) return;
@@ -537,6 +765,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   isRevalidating={isRevalidating}
                   onRevalidate={handleRevalidate}
                   onLogout={handleLogout}
+                  onRequestExpand={() => setIsSidebarOpen(true)}
+                  openGroups={openNavGroups}
+                  onToggleGroup={handleToggleNavGroup}
                 />
               </div>
 
@@ -593,6 +824,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     onRevalidate={handleRevalidate}
                     onLogout={handleLogout}
                     onNavigate={() => setIsMobileMenuOpen(false)}
+                    openGroups={openNavGroups}
+                    onToggleGroup={handleToggleNavGroup}
                   />
                 </div>
               </aside>
