@@ -50,7 +50,6 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
   });
   const { items: users } = useFirestoreCollection<UserType>('authorizedEmails', {
     limitCount: 200,
-    enabled: isAdmin,
   });
   const responsibleByAnimalId = useMemo(() => {
     const map = new Map<string, string>();
@@ -75,7 +74,6 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
   const [eventModalLoadingId, setEventModalLoadingId] = useState<string | null>(null);
 
   const openEventModalForAnimal = async (animalId: string): Promise<void> => {
-    if (!isAdmin) return;
     setEventModalLoadingId(animalId);
     try {
       const [animalDoc, privateInfoDoc] = await Promise.all([
@@ -414,7 +412,7 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
                 animal={animal}
                 href={`/plam-admin/animales/${animal.id}`}
                 responsible={isAdmin ? responsibleByAnimalId.get(animal.id) : undefined}
-                onEventAction={isAdmin ? () => void openEventModalForAnimal(animal.id) : undefined}
+                onEventAction={() => void openEventModalForAnimal(animal.id)}
                 eventActionDisabled={eventModalLoadingId === animal.id}
               />
             ))}
@@ -473,11 +471,9 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
                   <th scope="col" className=" py-3">
                     <span className="sr-only">Editar</span>
                   </th>
-                  {isAdmin && (
-                    <th scope="col" className=" py-3">
-                      <span className="sr-only">Registrar evento</span>
-                    </th>
-                  )}
+                  <th scope="col" className=" py-3">
+                    <span className="sr-only">Registrar evento</span>
+                  </th>
                   <th scope="col hidden md:table-cell" className=" py-3">
                     <span className="sr-only">Elimiar</span>
                   </th>
@@ -541,22 +537,20 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
                           <span className="hidden lg:inline">Editar</span>
                         </Link>
                       </td>
-                      {isAdmin && (
-                        <td className="px-2 py-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => void openEventModalForAnimal(animal.id)}
-                            disabled={eventModalLoadingId === animal.id}
-                            className="font-medium text-green-forest hover:underline inline-flex items-center justify-end gap-1 disabled:cursor-wait disabled:opacity-50"
-                            title="Registrar evento o gasto"
-                          >
-                            <CalendarIcon size={16} title="Registrar evento" />
-                            <span className="hidden lg:inline">
-                              {eventModalLoadingId === animal.id ? 'Cargando…' : 'Evento'}
-                            </span>
-                          </button>
-                        </td>
-                      )}
+                      <td className="px-2 py-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => void openEventModalForAnimal(animal.id)}
+                          disabled={eventModalLoadingId === animal.id}
+                          className="font-medium text-green-forest hover:underline inline-flex items-center justify-end gap-1 disabled:cursor-wait disabled:opacity-50"
+                          title="Registrar evento o gasto"
+                        >
+                          <CalendarIcon size={16} title="Registrar evento" />
+                          <span className="hidden lg:inline">
+                            {eventModalLoadingId === animal.id ? 'Cargando…' : 'Evento'}
+                          </span>
+                        </button>
+                      </td>
                     </tr>
                   ))}
               </tbody>

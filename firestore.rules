@@ -284,11 +284,32 @@ service cloud.firestore {
     }
 
     match /vets/{vetId} {
+      allow read: if isRescuer();
+      allow write: if isFinance()
+        && request.resource.data.keys().hasOnly(['nombre', 'orden', 'a', 't'])
+        && request.resource.data.nombre is string;
+    }
+
+    match /vetPrivateInfo/{vetId} {
       allow read, write: if isFinance();
     }
 
     match /vetMovements/{vetMovementId} {
-      allow read, write: if isFinance();
+      allow read, update, delete: if isFinance();
+      allow create: if isFinance() || (
+        isRescuer()
+        && request.resource.data.keys().hasOnly([
+          'vet', 'tipo', 'monto', 'fecha', 'animal', 'resp', 'detalle', 'animalId',
+          'a', 'aName', 't'
+        ])
+        && request.resource.data.tipo == 'gasto'
+        && request.resource.data.monto is number
+        && request.resource.data.monto > 0
+        && request.resource.data.vet is string
+        && request.resource.data.fecha is string
+        && request.resource.data.a == request.auth.token.email
+        && exists(/databases/$(database)/documents/vets/$(request.resource.data.vet))
+      );
     }
 
     match /vaccineLitters/{litterId} {

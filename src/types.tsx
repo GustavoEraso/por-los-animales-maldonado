@@ -471,10 +471,18 @@ export interface TazaVentaType {
   eT?: number;
 }
 
-/** Veterinary clinic account profile. */
+/** Veterinary clinic basic directory entry (readable by rescatista+). */
 export interface VetType {
   id: string;
   nombre: string;
+  orden?: number;
+  a?: string;
+  t?: number;
+}
+
+/** Sensitive veterinary clinic details (finance users only). */
+export interface VetPrivateInfoType {
+  id: string;
   contacto?: string;
   situacion?: string;
   aviso?: string;
@@ -487,9 +495,6 @@ export interface VetType {
   factura?: string;
   notas?: string;
   detalle?: boolean;
-  orden?: number;
-  a?: string;
-  t?: number;
 }
 
 export type VetMovementKind = 'gasto' | 'pago' | 'entrega' | 'nc';
@@ -713,6 +718,7 @@ export interface CollectionsType {
     | 'tazas'
     | 'tazaVentas'
     | 'vets'
+    | 'vetPrivateInfo'
     | 'vetMovements'
     | 'vaccineLitters';
 }

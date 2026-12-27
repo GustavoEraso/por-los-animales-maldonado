@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import {
@@ -11,7 +11,10 @@ import {
   Img,
   PdfMetadata,
   UserType,
+  VetType,
 } from '@/types';
+import { useFirestoreCollection } from '@/hooks/useFirestoreCollection';
+import { getTodayKeyUY } from '@/lib/adminFormat';
 import { auth } from '@/firebase';
 import { postFirestoreData } from '@/lib/firebase/postFirestoreData';
 import { postTransactionData } from '@/lib/firebase/dashboardAnalytics';
@@ -111,6 +114,21 @@ export default function EventModal({
 }: EventModalProps): React.ReactElement {
   const [eventModalOpen, setEventModalOpen] = useState<boolean>(false);
   const [eventData, setEventData] = useState<EventFormData>(DEFAULT_EVENT_DATA);
+  const [eventVetId, setEventVetId] = useState<string>('');
+  const modalVisible = controlledIsOpen !== undefined ? controlledIsOpen : eventModalOpen;
+  const { items: vets } = useFirestoreCollection<VetType>('vets', {
+    limitCount: 200,
+    enabled: modalVisible,
+  });
+  const sortedVets = useMemo(
+    () =>
+      [...vets].sort(
+        (firstVet, secondVet) =>
+          (firstVet.orden || 99) - (secondVet.orden || 99) ||
+          String(firstVet.nombre || '').localeCompare(String(secondVet.nombre || ''))
+      ),
+    [vets]
+  );
 
   // --- Rename state ---
   const [renameName, setRenameName] = useState<string>('');
@@ -198,6 +216,8 @@ export default function EventModal({
     if (isOpen) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setCloseCase(privateInfo.followUpStatus === 'closed');
+    } else {
+      setEventVetId('');
     }
   }, [isOpen, privateInfo.followUpStatus]);
 
@@ -334,6 +354,8 @@ export default function EventModal({
     const parsedCost = eventData.cost.trim() ? parseFloat(eventData.cost) : undefined;
     const costValue =
       parsedCost !== undefined && Number.isFinite(parsedCost) ? parsedCost : undefined;
+    const selectedVet = eventVetId ? sortedVets.find((vet) => vet.id === eventVetId) : undefined;
+    const vetExpenseId = costValue && costValue > 0 && selectedVet ? generateId() : '';
     const isDeceasedEvent = eventData.eventType === 'deceased';
     const isVaccination = eventData.eventType === 'vaccination';
     const isSterilization = eventData.eventType === 'sterilization';
@@ -531,6 +553,34 @@ export default function EventModal({
         promises.push(updateDoc(piRef, { nextFollowUpDate: 0 }));
       }
 
+      if (vetExpenseId && selectedVet && costValue) {
+        const actorEmail = auth.currentUser?.email || '';
+        const actorName = auth.currentUser?.displayName || actorEmail.split('@')[0] || actorEmail;
+        const eventLabel = eventLabels[eventData.eventType] || 'Evento';
+        const expenseDetail = eventData.note.trim()
+          ? `${eventLabel}: ${eventData.note.trim()}`
+          : eventLabel;
+        promises.push(
+          postFirestoreData({
+            data: {
+              vet: selectedVet.id,
+              tipo: 'gasto',
+              monto: costValue,
+              fecha: getTodayKeyUY(),
+              animal: animal.name || '',
+              resp: normalizeManager(privateInfo.caseManager)[0] || '',
+              detalle: expenseDetail,
+              animalId: animal.id,
+              a: actorEmail,
+              aName: actorName,
+              t: now,
+            },
+            currentCollection: 'vetMovements',
+            id: vetExpenseId,
+          })
+        );
+      }
+
       await handlePromiseToast(Promise.all(promises), {
         messages: {
           pending: { title: 'Registrando evento', text: 'Por favor espera...' },
@@ -575,6 +625,7 @@ export default function EventModal({
       }
 
       setEventData(DEFAULT_EVENT_DATA);
+      setEventVetId('');
       setNextFollowUpDateStr('');
       setQuickDayValue('');
       setCloseCase(false);
@@ -1234,6 +1285,30 @@ export default function EventModal({
                       />
                     </div>
                   </div>
+
+                  {Number(eventData.cost) > 0 && (
+                    <div>
+                      <label htmlFor="event-vet" className="block text-ink font-semibold mb-2">
+                        Asignar gasto a veterinaria
+                      </label>
+                      <select
+                        id="event-vet"
+                        className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl"
+                        value={eventVetId}
+                        onChange={(e) => setEventVetId(e.target.value)}
+                      >
+                        <option value="">Sin asignar a veterinaria</option>
+                        {sortedVets.map((vet) => (
+                          <option key={vet.id} value={vet.id}>
+                            {vet.nombre}
+                          </option>
+                        ))}
+                      </select>
+                      {sortedVets.length === 0 && (
+                        <p className="text-xs text-ink/60 mt-1">No hay veterinarias cargadas.</p>
+                      )}
+                    </div>
+                  )}
 
                   {/* Follow-up manager — only for adopted animals */}
                   {isAdopted && (

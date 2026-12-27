@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
+import { deleteDoc, doc, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import AdminDialog from '@/components/AdminDialog';
 import ConfirmDialog from '@/components/ConfirmDialog';
@@ -31,6 +31,7 @@ import type {
   FinanceMovementType,
   VetMovementKind,
   VetMovementType,
+  VetPrivateInfoType,
   VetSettingsType,
   VetType,
 } from '@/types';
@@ -40,6 +41,8 @@ interface VetsSectionProps {
   accounts: FinanceAccountType[];
   accountMovements: FinanceMovementType[];
 }
+
+interface VetWithDetails extends VetType, Omit<VetPrivateInfoType, 'id'> {}
 
 interface VetFormState {
   nombre: string;
@@ -112,7 +115,7 @@ export default function VetsSection({
   const { currentUser } = useAuth();
   const [selectedVetId, setSelectedVetId] = useState<string | null>(null);
   const [vetFormOpen, setVetFormOpen] = useState<boolean>(false);
-  const [editingVet, setEditingVet] = useState<VetType | null>(null);
+  const [editingVet, setEditingVet] = useState<VetWithDetails | null>(null);
   const [vetForm, setVetForm] = useState<VetFormState>(EMPTY_VET_FORM);
   const [movementForm, setMovementForm] = useState<VetMovementFormState | null>(null);
   const [mvForm, setMvForm] = useState({
@@ -130,12 +133,19 @@ export default function VetsSection({
   });
   const [selectedMovementId, setSelectedMovementId] = useState<string | null>(null);
   const [movementToDelete, setMovementToDelete] = useState<VetMovementType | null>(null);
-  const [vetToDelete, setVetToDelete] = useState<VetType | null>(null);
+  const [vetToDelete, setVetToDelete] = useState<VetWithDetails | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [protocol, setProtocol] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const { items: vets } = useFirestoreCollection<VetType>('vets', { limitCount: 200 });
+  const { items: vetBasics } = useFirestoreCollection<VetType>('vets', { limitCount: 200 });
+  const { items: vetPrivateInfos } = useFirestoreCollection<VetPrivateInfoType>('vetPrivateInfo', {
+    limitCount: 200,
+  });
+  const vets = useMemo<VetWithDetails[]>(() => {
+    const privateById = new Map(vetPrivateInfos.map((info) => [info.id, info]));
+    return vetBasics.map((vet) => ({ ...vet, ...(privateById.get(vet.id) || {}) }));
+  }, [vetBasics, vetPrivateInfos]);
   const { items: vetMovements } = useFirestoreCollection<VetMovementType>('vetMovements', {
     limitCount: 2000,
   });
@@ -236,7 +246,7 @@ export default function VetsSection({
     setVetFormOpen(true);
   };
 
-  const openEditVet = (vet: VetType): void => {
+  const openEditVet = (vet: VetWithDetails): void => {
     setEditingVet(vet);
     setVetForm({
       nombre: vet.nombre || '',
@@ -266,8 +276,7 @@ export default function VetsSection({
     }
     setIsSaving(true);
     try {
-      const data = {
-        nombre,
+      const privateData = {
         contacto: vetForm.contacto.trim(),
         situacion: vetForm.situacion.trim(),
         aviso: vetForm.aviso.trim(),
@@ -281,19 +290,19 @@ export default function VetsSection({
         notas: vetForm.notas.trim(),
         detalle: vetForm.detalle,
       };
-      if (editingVet) {
-        await updateDoc(doc(db, 'vets', editingVet.id), data);
-        handleToast({ type: 'success', title: 'Veterinaria guardada', text: '' });
-      } else {
-        const vetId = generateId();
-        await postFirestoreData({
-          data: { ...data, orden: 99, a: currentUser.id, t: Date.now() },
-          currentCollection: 'vets',
-          id: vetId,
-        });
-        setSelectedVetId(vetId);
-        handleToast({ type: 'success', title: 'Veterinaria guardada', text: '' });
-      }
+      const vetId = editingVet?.id || generateId();
+      const basicData = {
+        nombre,
+        orden: editingVet?.orden ?? 99,
+        a: editingVet?.a || currentUser.id,
+        t: editingVet?.t || Date.now(),
+      };
+      await Promise.all([
+        setDoc(doc(db, 'vets', vetId), basicData),
+        setDoc(doc(db, 'vetPrivateInfo', vetId), privateData),
+      ]);
+      if (!editingVet) setSelectedVetId(vetId);
+      handleToast({ type: 'success', title: 'Veterinaria guardada', text: '' });
       setVetFormOpen(false);
       setEditingVet(null);
     } catch (error) {
@@ -313,7 +322,10 @@ export default function VetsSection({
     if (!vetToDelete) return;
     setIsSaving(true);
     try {
-      await deleteDoc(doc(db, 'vets', vetToDelete.id));
+      await Promise.all([
+        deleteDoc(doc(db, 'vets', vetToDelete.id)),
+        deleteDoc(doc(db, 'vetPrivateInfo', vetToDelete.id)).catch(() => {}),
+      ]);
       setSelectedVetId(null);
       handleToast({ type: 'success', title: 'Veterinaria borrada', text: '' });
     } catch (error) {
