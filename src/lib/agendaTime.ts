@@ -161,12 +161,13 @@ export function isTurnoPublished(
 export function getTurnoDisplayState(
   turno: Pick<TurnoType, 'estado' | 'fecha' | 'hora'>,
   now: { fecha: string; minutes: number }
-): 'published' | 'nopub' | 'pending' {
+): 'published' | 'nopub' | 'scheduled' | 'pending' {
   if (turno.estado === 'nopub') return 'nopub';
   if (turno.estado === 'publicado') return 'published';
   if (turno.fecha < now.fecha) return 'published';
   if (turno.fecha === now.fecha && parseTimeToMinutes(turno.hora) < now.minutes) {
     return 'published';
   }
+  if (turno.estado === 'programado') return 'scheduled';
   return 'pending';
 }

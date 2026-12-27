@@ -152,10 +152,10 @@ service cloud.firestore {
 
     /* ───── 11) config ───── */
     match /config/{configId} {
-      allow read: if (configId in ['colab', 'fin'] && isFinance())
-        || (!(configId in ['colab', 'fin']) && true);
-      allow write: if (configId in ['colab', 'fin'] && isFinance())
-        || (!(configId in ['colab', 'fin']) && isRescuer());
+      allow read: if (configId in ['colab', 'fin', 'vetSettings', 'vaccineSettings'] && isFinance())
+        || (!(configId in ['colab', 'fin', 'vetSettings', 'vaccineSettings']) && true);
+      allow write: if (configId in ['colab', 'fin', 'vetSettings', 'vaccineSettings'] && isFinance())
+        || (!(configId in ['colab', 'fin', 'vetSettings', 'vaccineSettings']) && isRescuer());
     }
 
     /* ───── 12) googleForms ───── */
@@ -244,6 +244,26 @@ service cloud.firestore {
       allow read, write: if isRescuer();
     }
 
+    match /levantar/{levantarId} {
+      allow read, write: if isRescuer();
+    }
+
+    match /jornadas/{jornadaId} {
+      allow read, write: if isRescuer();
+    }
+
+    match /jparts/{partId} {
+      allow read, write: if isRescuer();
+    }
+
+    match /tazas/{tazaId} {
+      allow read, write: if isRescuer();
+    }
+
+    match /tazaVentas/{ventaId} {
+      allow read, write: if isRescuer();
+    }
+
     /* ───── 22) Finance modules (explicit financeAccess or superadmin) ───── */
     match /colab/{colabId} {
       allow read, write: if isFinance();
@@ -254,6 +274,22 @@ service cloud.firestore {
     }
 
     match /financeMovements/{movementId} {
+      allow read, write: if isFinance();
+    }
+
+    match /vets/{vetId} {
+      allow read, write: if isFinance();
+    }
+
+    match /vetMovements/{vetMovementId} {
+      allow read, write: if isFinance();
+    }
+
+    match /vaccineRecords/{animalId} {
+      allow read, write: if isFinance();
+    }
+
+    match /vaccineLitters/{litterId} {
       allow read, write: if isFinance();
     }
 

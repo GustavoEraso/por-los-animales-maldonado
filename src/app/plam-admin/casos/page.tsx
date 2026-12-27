@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   limit as firestoreLimit,
   query,
@@ -22,9 +23,12 @@ import { postTransactionData } from '@/lib/firebase/dashboardAnalytics';
 import { createAuditLog } from '@/lib/firebase/createAuditLog';
 import { revalidateAnimalCache } from '@/lib/revalidateCache';
 import { handleToast } from '@/lib/handleToast';
+import { notifyPlamEvent } from '@/lib/plamNotify';
+import generateId from '@/lib/generateId';
 import { logger } from '@/lib/logger';
-import { formatDateKey, formatRelativeTime } from '@/lib/adminFormat';
+import { formatDateKey, formatMoney, formatRelativeTime, getTodayKeyUY } from '@/lib/adminFormat';
 import {
+  CASE_HIDDEN_FILTER_STAGES,
   CASE_STAGE_CLASSES,
   CASE_STAGE_LABELS,
   CASE_STAGES,
@@ -50,6 +54,9 @@ import type {
   ColabType,
   PrivateInfoType,
   TurnoType,
+  VaccineRecordType,
+  VetMovementType,
+  VetType,
 } from '@/types';
 
 interface TimelineItem {
@@ -66,9 +73,61 @@ const STAGE_CASE_CHANGE: Record<
   veterinaria: { animalStatus: 'protectora' },
   transito: { animalStatus: 'transitorio' },
   adopcion: { animalStatus: 'protectora', visible: true, available: true },
+  nodisp: { animalStatus: 'protectora', visible: false, available: false },
   adoptado: { animalStatus: 'adoptado', visible: false, available: false },
   baja: { animalStatus: 'fallecido', visible: false, available: false },
 };
+
+interface LitterFormState {
+  grupo: string;
+  especie: 'perro' | 'gato' | 'otros';
+  zona: string;
+  fecha: string;
+  acargo: string;
+  contacto: string;
+  notas: string;
+  namesText: string;
+  count: string;
+}
+
+const EMPTY_LITTER_FORM: LitterFormState = {
+  grupo: '',
+  especie: 'perro',
+  zona: '',
+  fecha: getTodayKeyUY(),
+  acargo: '',
+  contacto: '',
+  notas: '',
+  namesText: '',
+  count: '',
+};
+
+function parseLitterNames(
+  namesText: string,
+  countText: string,
+  groupName: string
+): Array<{ nombre: string; sexo: 'Hembra' | 'Macho' | '' }> {
+  const parsedRows = namesText
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const match = line.match(/^(.*?)[\s,;:(\-–—]+(h|m|hembra|macho)\)?\.?$/i);
+      if (match && match[1]) {
+        return {
+          nombre: match[1].trim(),
+          sexo: /^h/i.test(match[2]) ? ('Hembra' as const) : ('Macho' as const),
+        };
+      }
+      return { nombre: line, sexo: '' as const };
+    });
+  if (parsedRows.length > 0) return parsedRows.slice(0, 20);
+  const count = Math.min(20, Math.max(0, Number(countText) || 0));
+  return Array.from({ length: count }, (_, index) => ({
+    nombre: `${groupName} ${index + 1}`,
+    sexo: '' as const,
+  }));
+}
 
 /**
  * Operational case view built on top of the existing animals and
@@ -80,11 +139,17 @@ export default function CasosPage(): React.ReactElement {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<TimelineItem[]>([]);
+  const [vetExpenseTotal, setVetExpenseTotal] = useState<number>(0);
+  const [vaccineStatus, setVaccineStatus] = useState<string>('');
   const [isLoadingTimeline, setIsLoadingTimeline] = useState<boolean>(false);
   const [editStage, setEditStage] = useState<CaseStage>('rescatado');
   const [editZone, setEditZone] = useState<string>('');
   const [isSavingStage, setIsSavingStage] = useState<boolean>(false);
   const [stageMessage, setStageMessage] = useState<string>('');
+  const [isLitterOpen, setIsLitterOpen] = useState<boolean>(false);
+  const [litterForm, setLitterForm] = useState<LitterFormState>(EMPTY_LITTER_FORM);
+  const [isSavingLitter, setIsSavingLitter] = useState<boolean>(false);
+  const openedFromUrlRef = useRef<boolean>(false);
 
   const { items: animals, loading: loadingAnimals } = useFirestoreCollection<Animal>('animals', {
     limitCount: 1000,
@@ -119,13 +184,26 @@ export default function CasosPage(): React.ReactElement {
     : null;
 
   useEffect(() => {
+    if (openedFromUrlRef.current || loadingAnimals || loadingPrivate) return;
+    openedFromUrlRef.current = true;
+    const animalParam = new URLSearchParams(window.location.search).get('animal');
+    if (animalParam && cases.some((item) => item.animal.id === animalParam)) {
+      setSelectedAnimalId(animalParam);
+    }
+  }, [cases, loadingAnimals, loadingPrivate]);
+
+  useEffect(() => {
     if (!selectedCase) {
       setTimeline([]);
+      setVetExpenseTotal(0);
+      setVaccineStatus('');
       return;
     }
     setEditStage(selectedCase.stage);
     setEditZone(selectedCase.privateInfo?.zona || '');
     setStageMessage('');
+    setVetExpenseTotal(0);
+    setVaccineStatus('');
 
     let isActive = true;
     const loadTimeline = async (): Promise<void> => {
@@ -146,6 +224,9 @@ export default function CasosPage(): React.ReactElement {
           query(collection(db, 'turnos'), where('animalId', '==', animalId), firestoreLimit(40))
         );
         let colabs: ColabType[] = [];
+        let vetMovements: VetMovementType[] = [];
+        const vetNamesById = new Map<string, string>();
+        let vaccineRecord: VaccineRecordType | null = null;
         if (checkCanAccessFinance()) {
           try {
             const colabSnapshot = await getDocs(
@@ -157,6 +238,35 @@ export default function CasosPage(): React.ReactElement {
             })) as ColabType[];
           } catch {
             colabs = [];
+          }
+          try {
+            const [vetMovementSnapshot, vetsSnapshot, vaccineSnapshot] = await Promise.all([
+              getDocs(
+                query(
+                  collection(db, 'vetMovements'),
+                  where('animalId', '==', animalId),
+                  firestoreLimit(40)
+                )
+              ),
+              getDocs(query(collection(db, 'vets'), firestoreLimit(100))),
+              getDoc(doc(db, 'vaccineRecords', animalId)),
+            ]);
+            vetMovements = vetMovementSnapshot.docs.map((item) => ({
+              id: item.id,
+              ...item.data(),
+            })) as VetMovementType[];
+            vetsSnapshot.docs.forEach((item) => {
+              const vetData = item.data() as Partial<VetType>;
+              vetNamesById.set(item.id, String(vetData.nombre || 'Veterinaria'));
+            });
+            if (vaccineSnapshot.exists()) {
+              vaccineRecord = {
+                id: vaccineSnapshot.id,
+                ...vaccineSnapshot.data(),
+              } as VaccineRecordType;
+            }
+          } catch {
+            vetMovements = [];
           }
         }
 
@@ -197,9 +307,39 @@ export default function CasosPage(): React.ReactElement {
             text: `Colaboración $ ${Math.round(colab.monto || 0).toLocaleString('es-UY')}${colab.donante ? ` de ${colab.donante}` : ''}`,
           });
         });
+        const vetMovementLabels: Record<VetMovementType['tipo'], string> = {
+          gasto: 'Gasto',
+          pago: 'Pago',
+          entrega: 'Entrega directa',
+          nc: 'Nota de crédito',
+        };
+        let vetTotal = 0;
+        vetMovements.forEach((movement) => {
+          const amount = Number(movement.monto || 0);
+          if (movement.tipo === 'gasto') vetTotal += amount;
+          items.push({
+            t: Date.parse(`${movement.fecha}T12:00:00`) || movement.t || 0,
+            icon: '🩺',
+            text: `${vetNamesById.get(movement.vet) || 'Veterinaria'} (${formatDateKey(movement.fecha)}): ${movement.detalle || vetMovementLabels[movement.tipo]} — ${formatMoney(amount)}`,
+          });
+        });
+        let vaccineLabel = '';
+        if (vaccineRecord) {
+          if (vaccineRecord.estado === 'pedida') {
+            vaccineLabel = `Pedidas el ${formatDateKey(vaccineRecord.fecha)}`;
+          } else if (vaccineRecord.estado === 'recibida') {
+            vaccineLabel = `Llegaron el ${formatDateKey(vaccineRecord.fRec)}`;
+          } else if (vaccineRecord.estado === 'no') {
+            vaccineLabel = 'No corresponde / ya tenía';
+          } else {
+            vaccineLabel = 'Por pedir a la intendencia';
+          }
+        }
         items.sort((firstItem, secondItem) => secondItem.t - firstItem.t);
         if (isActive) {
           setTimeline(items.slice(0, 30));
+          setVetExpenseTotal(vetTotal);
+          setVaccineStatus(vaccineLabel);
           setIsLoadingTimeline(false);
         }
       } catch (error) {
@@ -211,6 +351,8 @@ export default function CasosPage(): React.ReactElement {
         });
         if (isActive) {
           setTimeline([]);
+          setVetExpenseTotal(0);
+          setVaccineStatus('');
           setIsLoadingTimeline(false);
         }
       }
@@ -230,7 +372,7 @@ export default function CasosPage(): React.ReactElement {
       counts[item.stage] = (counts[item.stage] || 0) + 1;
       if (isCaseStageOpen(item.stage)) {
         counts.abiertos += 1;
-        if (!item.animal.isVisible) counts.web += 1;
+        if (item.stage !== 'nodisp' && !item.animal.isVisible) counts.web += 1;
       }
     });
     return counts;
@@ -242,7 +384,8 @@ export default function CasosPage(): React.ReactElement {
       .filter((item) => {
         if (filter === 'todos') return true;
         if (filter === 'abiertos') return isCaseStageOpen(item.stage);
-        if (filter === 'web') return isCaseStageOpen(item.stage) && !item.animal.isVisible;
+        if (filter === 'web')
+          return isCaseStageOpen(item.stage) && item.stage !== 'nodisp' && !item.animal.isVisible;
         return item.stage === filter;
       })
       .filter((item) => {
@@ -292,7 +435,7 @@ export default function CasosPage(): React.ReactElement {
       if (targetStage === 'adopcion') {
         animalPatch.isVisible = true;
         animalPatch.isAvailable = true;
-      } else if (targetStage === 'adoptado' || targetStage === 'baja') {
+      } else if (targetStage === 'adoptado' || targetStage === 'baja' || targetStage === 'nodisp') {
         animalPatch.isVisible = false;
         animalPatch.isAvailable = false;
       } else {
@@ -364,6 +507,36 @@ export default function CasosPage(): React.ReactElement {
       await postTransactionData({ data: transaction });
       await revalidateAnimalCache(animal.id);
 
+      if (targetStage === 'adoptado' || targetStage === 'baja') {
+        try {
+          const avisoId = generateId();
+          await postFirestoreData<Omit<AvisoType, 'id'>>({
+            data: {
+              txt:
+                targetStage === 'adoptado'
+                  ? `🎉 ${animal.name || 'Un caso'} fue adoptado/a.`
+                  : `${animal.name || 'Un caso'} se dio de baja (${CASE_STAGE_LABELS[targetStage]}).`,
+              urg: false,
+              tipo: 'adop',
+              animalId: animal.id,
+              a: currentUser.id,
+              aName: currentUser.name,
+              t: now,
+            },
+            currentCollection: 'avisos',
+            id: avisoId,
+          });
+          void notifyPlamEvent('aviso', avisoId);
+        } catch (noticeError) {
+          logger({
+            level: 'warn',
+            code: 'CASE_STAGE_NOTICE_ERROR',
+            message: 'Stage updated but adoption notice failed:',
+            data: noticeError,
+          });
+        }
+      }
+
       setStageMessage('Etapa actualizada.');
       handleToast({
         type: 'success',
@@ -384,6 +557,110 @@ export default function CasosPage(): React.ReactElement {
       });
     } finally {
       setIsSavingStage(false);
+    }
+  };
+
+  const handleCreateLitter = async (event: React.FormEvent): Promise<void> => {
+    event.preventDefault();
+    if (!currentUser) return;
+    const groupName = litterForm.grupo.trim().slice(0, 60);
+    if (!groupName) {
+      handleToast({
+        type: 'warning',
+        title: 'Falta el nombre',
+        text: 'Poné el nombre de la camada.',
+      });
+      return;
+    }
+    const rows = parseLitterNames(litterForm.namesText, litterForm.count, groupName);
+    if (rows.length === 0) {
+      handleToast({
+        type: 'warning',
+        title: 'Faltan los cachorros',
+        text: 'Escribí los nombres (uno por línea) o la cantidad.',
+      });
+      return;
+    }
+
+    setIsSavingLitter(true);
+    try {
+      const now = Date.now();
+      const createdIds: string[] = [];
+      for (const row of rows) {
+        const animalId = generateId();
+        const gender: Animal['gender'] =
+          row.sexo === 'Macho' ? 'macho' : row.sexo === 'Hembra' ? 'hembra' : 'hembra';
+        const animalData: Omit<Animal, 'id'> = {
+          name: row.nombre.slice(0, 60),
+          gender,
+          species: litterForm.especie,
+          images: [],
+          description: '',
+          aproxBirthDate: now,
+          lifeStage: 'cachorro',
+          size: 'no_se_sabe',
+          compatibility: { dogs: 'no_se', cats: 'no_se', kids: 'no_se' },
+          isSterilized: 'no',
+          isAvailable: false,
+          isVisible: false,
+          status: 'protectora',
+          waitingSince: now,
+          isDeleted: false,
+          litterName: groupName,
+          litterId: groupName,
+          createdAt: now,
+          createdBy: currentUser.id,
+        };
+        await postFirestoreData<Omit<Animal, 'id'>>({
+          data: animalData,
+          currentCollection: 'animals',
+          id: animalId,
+        });
+        const privateInfoData = {
+          id: animalId,
+          name: row.nombre.slice(0, 60),
+          species: litterForm.especie,
+          caseManager: [currentUser.id],
+          contacts: [],
+          notes: [litterForm.notas.trim()].filter(Boolean),
+          contactName: litterForm.contacto.trim(),
+          caseStage: 'rescatado' as const,
+          zona: litterForm.zona.trim(),
+          followUpStatus: 'active' as const,
+          isAdopted: false,
+          isSterilized: 'no' as const,
+          mainImageUrl: '',
+          nextFollowUpDate: 0,
+        };
+        await postFirestoreData({
+          data: privateInfoData,
+          currentCollection: 'animalPrivateInfo',
+          id: animalId,
+        });
+        createdIds.push(animalId);
+      }
+      if (createdIds[0]) void notifyPlamEvent('caso', createdIds[0]);
+      handleToast({
+        type: 'success',
+        title: 'Camada creada',
+        text: `Se cargaron ${createdIds.length} cachorros en “${groupName}”.`,
+      });
+      setIsLitterOpen(false);
+      setLitterForm(EMPTY_LITTER_FORM);
+    } catch (error) {
+      logger({
+        level: 'error',
+        code: 'CREATE_LITTER_ERROR',
+        message: 'Error creating litter:',
+        data: error,
+      });
+      handleToast({
+        type: 'error',
+        title: 'No se pudo crear la camada',
+        text: 'Intentá de nuevo.',
+      });
+    } finally {
+      setIsSavingLitter(false);
     }
   };
 
@@ -408,9 +685,25 @@ export default function CasosPage(): React.ReactElement {
               Vista rápida de los animales rescatados usando las mismas fichas de Animales.
             </p>
           </div>
-          <Link href="/plam-admin/animales/crear" prefetch={false} className={ADMIN_PRIMARY_BUTTON}>
-            + Caso
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/plam-admin/animales/crear"
+              prefetch={false}
+              className={ADMIN_PRIMARY_BUTTON}
+            >
+              + Caso
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setLitterForm({ ...EMPTY_LITTER_FORM, fecha: getTodayKeyUY() });
+                setIsLitterOpen(true);
+              }}
+              className={ADMIN_SECONDARY_BUTTON}
+            >
+              + Camada
+            </button>
+          </div>
         </header>
 
         <div className="flex max-w-5xl flex-wrap gap-2">
@@ -419,7 +712,9 @@ export default function CasosPage(): React.ReactElement {
             ...(stageCounts.web > 0
               ? ([['web', 'No visibles en la web']] as [string, string][])
               : []),
-            ...CASE_STAGES.map((stage) => [stage, CASE_STAGE_LABELS[stage]] as [string, string]),
+            ...CASE_STAGES.filter(
+              (stage) => !CASE_HIDDEN_FILTER_STAGES.includes(stage) || (stageCounts[stage] || 0) > 0
+            ).map((stage) => [stage, CASE_STAGE_LABELS[stage]] as [string, string]),
             ['todos', 'Todos'],
           ].map(([key, label]) => (
             <button
@@ -500,7 +795,7 @@ export default function CasosPage(): React.ReactElement {
                       >
                         {CASE_STAGE_LABELS[stage]}
                       </span>
-                      {isCaseStageOpen(stage) && !animal.isVisible && (
+                      {isCaseStageOpen(stage) && stage !== 'nodisp' && !animal.isVisible && (
                         <span className="inline-flex rounded-full border-2 border-signal px-2 py-0.5 text-[11px] font-extrabold text-signal">
                           No visible en la web
                         </span>
@@ -539,11 +834,13 @@ export default function CasosPage(): React.ReactElement {
               >
                 {CASE_STAGE_LABELS[selectedCase.stage]}
               </span>
-              {isCaseStageOpen(selectedCase.stage) && !selectedCase.animal.isVisible && (
-                <span className="inline-flex rounded-full border-2 border-signal px-2 py-0.5 text-[11px] font-extrabold text-signal">
-                  No visible en la web
-                </span>
-              )}
+              {isCaseStageOpen(selectedCase.stage) &&
+                selectedCase.stage !== 'nodisp' &&
+                !selectedCase.animal.isVisible && (
+                  <span className="inline-flex rounded-full border-2 border-signal px-2 py-0.5 text-[11px] font-extrabold text-signal">
+                    No visible en la web
+                  </span>
+                )}
             </div>
 
             <dl className="grid gap-2 sm:grid-cols-2">
@@ -565,6 +862,7 @@ export default function CasosPage(): React.ReactElement {
                 ],
                 ['ID', selectedCase.animal.id],
                 ['En la web', selectedCase.animal.isVisible ? 'Visible' : 'No visible'],
+                ['Vacunas', vaccineStatus],
               ]
                 .filter(([, value]) => Boolean(value))
                 .map(([label, value]) => (
@@ -672,6 +970,14 @@ export default function CasosPage(): React.ReactElement {
               <h3 className="mb-2 font-display text-lg font-extrabold text-ink">
                 Seguimiento del caso
               </h3>
+              {vetExpenseTotal > 0 && (
+                <p className="mb-2 text-xs font-semibold text-ink/65">
+                  Gastos de veterinaria cargados:{' '}
+                  <strong className="font-extrabold text-ink">
+                    {formatMoney(vetExpenseTotal)}
+                  </strong>
+                </p>
+              )}
               {isLoadingTimeline ? (
                 <p className="text-sm font-semibold text-ink/55">Cargando movimientos…</p>
               ) : timeline.length === 0 ? (
@@ -707,6 +1013,154 @@ export default function CasosPage(): React.ReactElement {
             </div>
           </div>
         )}
+      </AdminDialog>
+
+      <AdminDialog
+        isOpen={isLitterOpen}
+        title="Nueva camada"
+        onClose={() => setIsLitterOpen(false)}
+      >
+        <form onSubmit={(event) => void handleCreateLitter(event)} className="flex flex-col gap-4">
+          <div>
+            <label htmlFor="litter-group" className={ADMIN_LABEL_CLASS}>
+              Nombre de la camada
+            </label>
+            <input
+              id="litter-group"
+              type="text"
+              required
+              maxLength={60}
+              value={litterForm.grupo}
+              onChange={(event) => setLitterForm({ ...litterForm, grupo: event.target.value })}
+              placeholder="Ej.: Bebés vertedero"
+              className={ADMIN_INPUT_CLASS}
+            />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="litter-species" className={ADMIN_LABEL_CLASS}>
+                Especie
+              </label>
+              <select
+                id="litter-species"
+                value={litterForm.especie}
+                onChange={(event) =>
+                  setLitterForm({
+                    ...litterForm,
+                    especie: event.target.value as LitterFormState['especie'],
+                  })
+                }
+                className={ADMIN_SELECT_CLASS}
+              >
+                <option value="perro">Perro</option>
+                <option value="gato">Gato</option>
+                <option value="otros">Otro</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="litter-date" className={ADMIN_LABEL_CLASS}>
+                Fecha de ingreso
+              </label>
+              <input
+                id="litter-date"
+                type="date"
+                required
+                value={litterForm.fecha}
+                onChange={(event) => setLitterForm({ ...litterForm, fecha: event.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="litter-zone" className={ADMIN_LABEL_CLASS}>
+                Zona
+              </label>
+              <input
+                id="litter-zone"
+                type="text"
+                value={litterForm.zona}
+                onChange={(event) => setLitterForm({ ...litterForm, zona: event.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label htmlFor="litter-manager" className={ADMIN_LABEL_CLASS}>
+                A cargo de
+              </label>
+              <input
+                id="litter-manager"
+                type="text"
+                value={litterForm.acargo}
+                onChange={(event) => setLitterForm({ ...litterForm, acargo: event.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+          </div>
+          <div>
+            <label htmlFor="litter-contact" className={ADMIN_LABEL_CLASS}>
+              Contacto
+            </label>
+            <input
+              id="litter-contact"
+              type="text"
+              value={litterForm.contacto}
+              onChange={(event) => setLitterForm({ ...litterForm, contacto: event.target.value })}
+              className={ADMIN_INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="litter-names" className={ADMIN_LABEL_CLASS}>
+              Nombres (uno por línea, opcionalmente “Nombre h” o “Nombre m”)
+            </label>
+            <textarea
+              id="litter-names"
+              rows={4}
+              value={litterForm.namesText}
+              onChange={(event) => setLitterForm({ ...litterForm, namesText: event.target.value })}
+              placeholder={'Luna h\nTito m\nNube'}
+              className="min-h-24 w-full rounded-2xl border-2 border-ink/15 bg-paper-light px-3 py-2 text-sm font-semibold focus:border-green-forest focus:outline-none"
+            />
+          </div>
+          <div>
+            <label htmlFor="litter-count" className={ADMIN_LABEL_CLASS}>
+              O cantidad de cachorros (si no ponés nombres)
+            </label>
+            <input
+              id="litter-count"
+              type="number"
+              min="1"
+              max="20"
+              value={litterForm.count}
+              onChange={(event) => setLitterForm({ ...litterForm, count: event.target.value })}
+              className={ADMIN_INPUT_CLASS}
+            />
+          </div>
+          <div>
+            <label htmlFor="litter-notes" className={ADMIN_LABEL_CLASS}>
+              Notas
+            </label>
+            <textarea
+              id="litter-notes"
+              rows={2}
+              value={litterForm.notas}
+              onChange={(event) => setLitterForm({ ...litterForm, notas: event.target.value })}
+              className="min-h-20 w-full rounded-2xl border-2 border-ink/15 bg-paper-light px-3 py-2 text-sm font-semibold focus:border-green-forest focus:outline-none"
+            />
+          </div>
+          <div className="flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setIsLitterOpen(false)}
+              className={ADMIN_GHOST_BUTTON}
+            >
+              Cancelar
+            </button>
+            <button type="submit" disabled={isSavingLitter} className={ADMIN_PRIMARY_BUTTON}>
+              {isSavingLitter ? 'Cargando…' : 'Cargar camada'}
+            </button>
+          </div>
+        </form>
       </AdminDialog>
     </ProtectedRoute>
   );

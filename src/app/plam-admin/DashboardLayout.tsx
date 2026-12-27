@@ -7,6 +7,7 @@ import { type ComponentType, useEffect, useState } from 'react';
 import { signOut } from 'firebase/auth';
 import {
   ArrowUpRightIcon,
+  BellIcon,
   CalendarIcon,
   CheckIcon,
   ChevronLeftIcon,
@@ -75,6 +76,12 @@ const NAV_ITEMS: AdminNavItem[] = [
     exact: true,
   },
   {
+    label: 'Para vos',
+    href: '/plam-admin/para-vos',
+    icon: BellIcon,
+    requiredRole: 'rescatista',
+  },
+  {
     label: 'Casos',
     href: '/plam-admin/casos',
     icon: GridViewIcon,
@@ -87,7 +94,7 @@ const NAV_ITEMS: AdminNavItem[] = [
     requiredRole: 'rescatista',
   },
   {
-    label: 'Avisos',
+    label: 'Chat',
     href: '/plam-admin/avisos',
     icon: FormIcon,
     requiredRole: 'rescatista',

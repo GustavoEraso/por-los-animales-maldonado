@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { doc, updateDoc } from 'firebase/firestore';
+import { deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import Link from 'next/link';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -20,11 +20,13 @@ import { postTransactionData } from '@/lib/firebase/dashboardAnalytics';
 import { createAuditLog } from '@/lib/firebase/createAuditLog';
 import { revalidateAnimalCache } from '@/lib/revalidateCache';
 import { handleToast } from '@/lib/handleToast';
+import generateId from '@/lib/generateId';
 import { logger } from '@/lib/logger';
 import { normalizeTotalCost } from '@/lib/animalTotalCost';
 import { formatDateKey, formatMoney, getTodayKeyUY } from '@/lib/adminFormat';
 import {
   ADMIN_CARD_CLASS,
+  ADMIN_CHIP_CLASS,
   ADMIN_DANGER_BUTTON,
   ADMIN_GHOST_BUTTON,
   ADMIN_INPUT_CLASS,
@@ -45,15 +47,23 @@ import type {
   Img,
   PdfMetadata,
   PrivateInfoType,
+  VetMovementType,
+  VetType,
 } from '@/types';
+import VetsSection from './VetsSection';
+import VaccinesSection from './VaccinesSection';
 
 const PAYMENT_CATEGORIES = [
   'Veterinaria',
   'Castraciones',
+  'Vacunas',
   'Medicamentos',
   'Alimento',
+  'Pensionados',
   'Traslados',
+  'Baños y peluquería',
   'Insumos',
+  'Eventos y difusión',
   'Comisiones bancarias',
   'Otros gastos',
 ];
@@ -106,7 +116,10 @@ function ContabilidadContent(): React.ReactElement {
   const [accountName, setAccountName] = useState<string>('');
   const [accountInitial, setAccountInitial] = useState<string>('');
   const [accountSince, setAccountSince] = useState<string>(getTodayKeyUY());
+  const [accountCurrency, setAccountCurrency] = useState<'UYU' | 'USD'>('UYU');
+  const [accountOnlyExpenses, setAccountOnlyExpenses] = useState<boolean>(false);
   const [isSavingAccount, setIsSavingAccount] = useState<boolean>(false);
+  const [financeMode, setFinanceMode] = useState<'accounts' | 'vets' | 'vaccines'>('accounts');
   const [movementForm, setMovementForm] = useState<MovementFormState | null>(null);
   const [formAmount, setFormAmount] = useState<string>('');
   const [formDate, setFormDate] = useState<string>(getTodayKeyUY());
@@ -115,6 +128,7 @@ function ContabilidadContent(): React.ReactElement {
   const [formAccountId, setFormAccountId] = useState<string>('');
   const [formProvider, setFormProvider] = useState<string>('');
   const [formAnimalId, setFormAnimalId] = useState<string>('');
+  const [formVetId, setFormVetId] = useState<string>('');
   const [formLink, setFormLink] = useState<string>('');
   const [formReceipt, setFormReceipt] = useState<Img | undefined>(undefined);
   const [formPdfs, setFormPdfs] = useState<PdfMetadata[]>([]);
@@ -138,6 +152,10 @@ function ContabilidadContent(): React.ReactElement {
     });
   const { items: animals } = useFirestoreCollection<Animal>('animals', {
     limitCount: 500,
+  });
+  const { items: vets } = useFirestoreCollection<VetType>('vets', { limitCount: 200 });
+  const { items: vetMovements } = useFirestoreCollection<VetMovementType>('vetMovements', {
+    limitCount: 2000,
   });
 
   const activeAnimals = useMemo(
@@ -189,17 +207,55 @@ function ContabilidadContent(): React.ReactElement {
 
   const totalBalance = useMemo(
     () =>
-      accounts.reduce((total, account) => {
-        const movementTotal = movements
-          .filter((movement) => movement.cuentaId === account.id)
-          .reduce(
-            (sum, movement) =>
-              sum + (movement.tipo === 'ingreso' ? 1 : -1) * Number(movement.monto || 0),
-            0
-          );
-        return total + Number(account.inicial || 0) + movementTotal;
-      }, 0),
+      accounts
+        .filter((account) => account.moneda !== 'USD' && !account.soloEgresos)
+        .reduce((total, account) => {
+          const movementTotal = movements
+            .filter((movement) => movement.cuentaId === account.id)
+            .reduce(
+              (sum, movement) =>
+                sum + (movement.tipo === 'ingreso' ? 1 : -1) * Number(movement.monto || 0),
+              0
+            );
+          return total + Number(account.inicial || 0) + movementTotal;
+        }, 0),
     [accounts, movements]
+  );
+
+  const orderedAccounts = useMemo(
+    () =>
+      [...accounts].sort(
+        (firstAccount, secondAccount) =>
+          (firstAccount.orden || 99) - (secondAccount.orden || 99) ||
+          String(firstAccount.nombre || '').localeCompare(String(secondAccount.nombre || ''))
+      ),
+    [accounts]
+  );
+
+  const accountMonthExpenses = (accountId: string): number =>
+    movements
+      .filter(
+        (movement) =>
+          movement.cuentaId === accountId &&
+          movement.tipo === 'pago' &&
+          String(movement.fecha || '').slice(0, 7) === selectedMonth
+      )
+      .reduce((total, movement) => total + Number(movement.monto || 0), 0);
+
+  const accountDisplayValue = (account: FinanceAccountType): string => {
+    if (account.moneda === 'USD') {
+      const dollars = Math.round(Number(accountBalance(account)) * 100) / 100;
+      return `U$S ${dollars.toLocaleString('es-UY')}`;
+    }
+    if (account.soloEgresos)
+      return `gastó ${formatMoney(accountMonthExpenses(account.id))} en el mes`;
+    return formatMoney(accountBalance(account));
+  };
+
+  const usdAccountIds = useMemo(
+    () =>
+      new Set(accounts.filter((account) => account.moneda === 'USD').map((account) => account.id)),
+    [accounts]
   );
 
   const months = useMemo(() => {
@@ -212,8 +268,12 @@ function ContabilidadContent(): React.ReactElement {
 
   const monthMovements = useMemo(
     () =>
-      movements.filter((movement) => String(movement.fecha || '').slice(0, 7) === selectedMonth),
-    [movements, selectedMonth]
+      movements.filter(
+        (movement) =>
+          String(movement.fecha || '').slice(0, 7) === selectedMonth &&
+          !usdAccountIds.has(movement.cuentaId)
+      ),
+    [movements, selectedMonth, usdAccountIds]
   );
 
   const monthIncome = monthMovements
@@ -256,6 +316,7 @@ function ContabilidadContent(): React.ReactElement {
     setFormAccountId(accounts[0]?.id || '');
     setFormProvider('');
     setFormAnimalId('');
+    setFormVetId('');
     setFormLink('');
     setFormReceipt(undefined);
     setFormPdfs([]);
@@ -286,6 +347,7 @@ function ContabilidadContent(): React.ReactElement {
     setFormAccountId(movement.cuentaId || accounts[0]?.id || '');
     setFormProvider(movement.prov || '');
     setFormAnimalId(movement.animalId || '');
+    setFormVetId(movement.vet || '');
     setFormLink(movement.link || '');
     setFormReceipt(movement.comprobante);
     setFormPdfs(movement.pdfs || []);
@@ -313,15 +375,21 @@ function ContabilidadContent(): React.ReactElement {
           nombre: name,
           inicial: Number(accountInitial) || 0,
           desde: accountSince || getTodayKeyUY(),
+          moneda: accountCurrency,
+          soloEgresos: accountOnlyExpenses,
+          orden: accounts.length + 1,
           a: currentUser.id,
           t: Date.now(),
         },
         currentCollection: 'financeAccounts',
+        id: generateId(),
       });
       handleToast({ type: 'success', title: 'Cuenta agregada', text: '' });
       setAccountName('');
       setAccountInitial('');
       setAccountSince(getTodayKeyUY());
+      setAccountCurrency('UYU');
+      setAccountOnlyExpenses(false);
     } catch (error) {
       logger({
         level: 'error',
@@ -362,6 +430,7 @@ function ContabilidadContent(): React.ReactElement {
       cuentaId: formAccountId,
       prov: formProvider.trim(),
       animalId: formAnimalId,
+      vet: formVetId,
       comprobante: formReceipt,
       pdfs: formPdfs,
       link: safeLink,
@@ -373,12 +442,13 @@ function ContabilidadContent(): React.ReactElement {
     };
 
     setIsSavingMovement(true);
+    const movementId = editingMovement?.id || generateId();
     try {
       if (movementForm.mode === 'edit' && movementForm.movement) {
         await postFirestoreData({
           data,
           currentCollection: 'financeMovements',
-          id: movementForm.movement.id,
+          id: movementId,
         });
         handleToast({ type: 'success', title: 'Movimiento actualizado', text: '' });
       } else {
@@ -439,6 +509,7 @@ function ContabilidadContent(): React.ReactElement {
             ...(transactionId ? { transactionId } : {}),
           },
           currentCollection: 'financeMovements',
+          id: movementId,
         });
         setSelectedMonth((formDate || getTodayKeyUY()).slice(0, 7));
         handleToast({
@@ -446,6 +517,48 @@ function ContabilidadContent(): React.ReactElement {
           title: movementForm.tipo === 'pago' ? 'Pago registrado' : 'Ingreso registrado',
           text: '',
         });
+      }
+
+      const linkedVetMovement = vetMovements.find(
+        (vetMovement) => vetMovement.movId === movementId
+      );
+      if (movementForm.tipo === 'pago' && formVetId) {
+        if (linkedVetMovement) {
+          await updateDoc(doc(db, 'vetMovements', linkedVetMovement.id), {
+            vet: formVetId,
+            monto: amount,
+            fecha: data.fecha,
+            detalle: data.concepto || '',
+            animalId: formAnimalId,
+            movId: movementId,
+            desdeMov: linkedVetMovement.desdeMov ?? true,
+          });
+        } else {
+          await postFirestoreData({
+            data: {
+              vet: formVetId,
+              tipo: 'pago',
+              monto: amount,
+              fecha: data.fecha,
+              detalle: data.concepto || '',
+              animalId: formAnimalId,
+              resp: '',
+              movId: movementId,
+              desdeMov: true,
+              a: currentUser.id,
+              aName: currentUser.name,
+              t: Date.now(),
+            },
+            currentCollection: 'vetMovements',
+            id: generateId(),
+          });
+        }
+      } else if (linkedVetMovement) {
+        if (linkedVetMovement.desdeMov) {
+          await deleteFirestoreData({ collection: 'vetMovements', docId: linkedVetMovement.id });
+        } else {
+          await updateDoc(doc(db, 'vetMovements', linkedVetMovement.id), { movId: '' });
+        }
       }
       setMovementForm(null);
     } catch (error) {
@@ -486,6 +599,18 @@ function ContabilidadContent(): React.ReactElement {
           },
         },
       });
+      const linkedVetMovement = vetMovements.find(
+        (vetMovement) => vetMovement.movId === movementToDelete.id
+      );
+      if (linkedVetMovement) {
+        if (linkedVetMovement.desdeMov) {
+          await deleteDoc(doc(db, 'vetMovements', linkedVetMovement.id)).catch(() => {});
+        } else {
+          await updateDoc(doc(db, 'vetMovements', linkedVetMovement.id), {
+            movId: '',
+          }).catch(() => {});
+        }
+      }
       await deleteFirestoreData({
         collection: 'financeMovements',
         docId: movementToDelete.id,
@@ -570,177 +695,221 @@ function ContabilidadContent(): React.ReactElement {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => openNewMovement('pago')}
-              className={ADMIN_SECONDARY_BUTTON}
-            >
-              + Pago
-            </button>
-            <button
-              type="button"
-              onClick={() => openNewMovement('ingreso')}
-              className={ADMIN_PRIMARY_BUTTON}
-            >
-              + Ingreso
-            </button>
+            {financeMode === 'accounts' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openNewMovement('pago')}
+                  className={ADMIN_SECONDARY_BUTTON}
+                >
+                  + Pago
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openNewMovement('ingreso')}
+                  className={ADMIN_PRIMARY_BUTTON}
+                >
+                  + Ingreso
+                </button>
+              </>
+            )}
           </div>
         </header>
 
-        <section className="max-w-5xl rounded-sticker-lg border-4 border-paper-light bg-green-forest p-5 text-paper-light shadow-sticker">
-          <p className="text-xs font-extrabold uppercase tracking-wide text-paper-light/75">
-            Dinero disponible
-          </p>
-          <p className="mt-1 font-display text-4xl font-extrabold">{formatMoney(totalBalance)}</p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {accounts.length === 0 ? (
-              <p className="rounded-2xl bg-paper-light/10 px-3 py-2 text-sm font-semibold">
-                Cargá una cuenta para empezar.
-              </p>
-            ) : (
-              accounts.map((account) => (
-                <div
-                  key={account.id}
-                  className="flex items-center justify-between gap-2 rounded-2xl bg-paper-light/10 px-3 py-2 text-sm font-extrabold"
-                >
-                  <span>{account.nombre}</span>
-                  <span>{formatMoney(accountBalance(account))}</span>
-                </div>
-              ))
-            )}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <div className="admin-toolbar max-w-5xl">
+          {(
+            [
+              ['accounts', '💰 Cuentas'],
+              ['vets', '🩺 Veterinarias'],
+              ['vaccines', '💉 Vacunas'],
+            ] as Array<[typeof financeMode, string]>
+          ).map(([modeKey, label]) => (
             <button
+              key={modeKey}
               type="button"
-              onClick={() => setIsAccountsOpen(true)}
-              className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-paper-light/40 bg-paper-light/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-paper-light transition-colors hover:bg-paper-light/20"
+              onClick={() => setFinanceMode(modeKey)}
+              aria-pressed={financeMode === modeKey}
+              className={`${ADMIN_CHIP_CLASS} ${
+                financeMode === modeKey
+                  ? 'border-green-forest bg-green-forest text-paper-light'
+                  : 'border-transparent bg-transparent text-ink'
+              }`}
             >
-              Cuentas
+              {label}
             </button>
-            {driveUrl && (
-              <a
-                href={driveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-paper-light/40 bg-paper-light/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-paper-light transition-colors hover:bg-paper-light/20"
-              >
-                Abrir Drive ↗
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setDriveInput(driveUrl);
-                setIsDriveOpen(true);
-              }}
-              className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-paper-light/40 bg-paper-light/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-paper-light transition-colors hover:bg-paper-light/20"
-            >
-              {driveUrl ? 'Cambiar Drive' : 'Vincular Drive'}
-            </button>
-          </div>
-        </section>
+          ))}
+        </div>
 
-        <section className="flex max-w-5xl flex-col gap-4">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="min-w-48">
-              <label htmlFor="finance-month" className={ADMIN_LABEL_CLASS}>
-                Mes
-              </label>
-              <select
-                id="finance-month"
-                value={selectedMonth}
-                onChange={(event) => setSelectedMonth(event.target.value)}
-                className={ADMIN_SELECT_CLASS}
-              >
-                {months.map((monthKey) => (
-                  <option key={monthKey} value={monthKey}>
-                    {getMonthLabel(monthKey)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className={ADMIN_PANEL_CLASS}>
-              <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">Entró</p>
-              <p className="mt-1 font-display text-3xl font-extrabold text-green-forest">
-                {formatMoney(monthIncome)}
+        {financeMode === 'vets' ? (
+          <VetsSection accounts={accounts} accountMovements={movements} />
+        ) : financeMode === 'vaccines' ? (
+          <VaccinesSection />
+        ) : (
+          <>
+            <section className="max-w-5xl rounded-sticker-lg border-4 border-paper-light bg-green-forest p-5 text-paper-light shadow-sticker">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-paper-light/75">
+                Dinero disponible
               </p>
-            </div>
-            <div className={ADMIN_PANEL_CLASS}>
-              <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">Se pagó</p>
-              <p className="mt-1 font-display text-3xl font-extrabold text-signal">
-                {formatMoney(monthExpenses)}
+              <p className="mt-1 font-display text-4xl font-extrabold">
+                {formatMoney(totalBalance)}
               </p>
-            </div>
-          </div>
-
-          {categoryBreakdown.length > 0 && (
-            <div className={ADMIN_PANEL_CLASS}>
-              <h2 className="font-display text-lg font-extrabold text-ink">En qué se gastó</h2>
-              <div className="mt-3 flex flex-col gap-2">
-                {categoryBreakdown.map((entry) => (
-                  <div
-                    key={entry.category}
-                    className="grid grid-cols-[8rem_1fr_auto] items-center gap-2 text-xs font-bold"
-                  >
-                    <span className="truncate text-ink/75">{entry.category}</span>
-                    <span className="h-3 overflow-hidden rounded-full bg-paper">
-                      <span
-                        className="block h-full rounded-full bg-signal"
-                        style={{ width: `${entry.percentage}%` }}
-                      />
-                    </span>
-                    <span className="text-ink">{formatMoney(entry.amount)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <h2 className="font-display text-xl font-extrabold text-ink">Movimientos del mes</h2>
-          {monthMovements.length === 0 ? (
-            <div className="admin-empty">
-              <p className="font-bold">Sin movimientos este mes.</p>
-              <p className="text-xs">Cargá un ingreso o un pago con los botones de arriba.</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2">
-              {monthMovements.map((movement) => {
-                const accountName =
-                  accounts.find((account) => account.id === movement.cuentaId)?.nombre ||
-                  'Sin cuenta';
-                return (
-                  <button
-                    key={movement.id}
-                    type="button"
-                    onClick={() => setSelectedMovementId(movement.id)}
-                    className={`${ADMIN_CARD_CLASS} flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between`}
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate font-display text-base font-extrabold text-ink">
-                        {movement.concepto || movement.cat}
-                      </span>
-                      <span className="block text-xs font-semibold text-ink/55">
-                        {formatDateKey(movement.fecha)} · {movement.cat}
-                        {movement.prov ? ` · ${movement.prov}` : ''} · {accountName}
-                        {movement.comprobante || (movement.pdfs || []).length > 0 ? ' · 📎' : ''}
-                      </span>
-                    </span>
-                    <span
-                      className={`shrink-0 font-display text-lg font-extrabold ${
-                        movement.tipo === 'ingreso' ? 'text-green-forest' : 'text-signal'
-                      }`}
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {orderedAccounts.length === 0 ? (
+                  <p className="rounded-2xl bg-paper-light/10 px-3 py-2 text-sm font-semibold">
+                    Cargá una cuenta para empezar.
+                  </p>
+                ) : (
+                  orderedAccounts.map((account) => (
+                    <div
+                      key={account.id}
+                      className="flex items-center justify-between gap-2 rounded-2xl bg-paper-light/10 px-3 py-2 text-sm font-extrabold"
                     >
-                      {movement.tipo === 'ingreso' ? '+' : '−'} {formatMoney(movement.monto)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </section>
+                      <span>{account.nombre}</span>
+                      <span>{accountDisplayValue(account)}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsAccountsOpen(true)}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-paper-light/40 bg-paper-light/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-paper-light transition-colors hover:bg-paper-light/20"
+                >
+                  Cuentas
+                </button>
+                {driveUrl && (
+                  <a
+                    href={driveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-paper-light/40 bg-paper-light/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-paper-light transition-colors hover:bg-paper-light/20"
+                  >
+                    Abrir Drive ↗
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDriveInput(driveUrl);
+                    setIsDriveOpen(true);
+                  }}
+                  className="inline-flex min-h-10 items-center justify-center rounded-full border-2 border-paper-light/40 bg-paper-light/10 px-4 py-2 text-xs font-extrabold uppercase tracking-wide text-paper-light transition-colors hover:bg-paper-light/20"
+                >
+                  {driveUrl ? 'Cambiar Drive' : 'Vincular Drive'}
+                </button>
+              </div>
+            </section>
+
+            <section className="flex max-w-5xl flex-col gap-4">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div className="min-w-48">
+                  <label htmlFor="finance-month" className={ADMIN_LABEL_CLASS}>
+                    Mes
+                  </label>
+                  <select
+                    id="finance-month"
+                    value={selectedMonth}
+                    onChange={(event) => setSelectedMonth(event.target.value)}
+                    className={ADMIN_SELECT_CLASS}
+                  >
+                    {months.map((monthKey) => (
+                      <option key={monthKey} value={monthKey}>
+                        {getMonthLabel(monthKey)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className={ADMIN_PANEL_CLASS}>
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">
+                    Entró
+                  </p>
+                  <p className="mt-1 font-display text-3xl font-extrabold text-green-forest">
+                    {formatMoney(monthIncome)}
+                  </p>
+                </div>
+                <div className={ADMIN_PANEL_CLASS}>
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-ink/55">
+                    Se pagó
+                  </p>
+                  <p className="mt-1 font-display text-3xl font-extrabold text-signal">
+                    {formatMoney(monthExpenses)}
+                  </p>
+                </div>
+              </div>
+
+              {categoryBreakdown.length > 0 && (
+                <div className={ADMIN_PANEL_CLASS}>
+                  <h2 className="font-display text-lg font-extrabold text-ink">En qué se gastó</h2>
+                  <div className="mt-3 flex flex-col gap-2">
+                    {categoryBreakdown.map((entry) => (
+                      <div
+                        key={entry.category}
+                        className="grid grid-cols-[8rem_1fr_auto] items-center gap-2 text-xs font-bold"
+                      >
+                        <span className="truncate text-ink/75">{entry.category}</span>
+                        <span className="h-3 overflow-hidden rounded-full bg-paper">
+                          <span
+                            className="block h-full rounded-full bg-signal"
+                            style={{ width: `${entry.percentage}%` }}
+                          />
+                        </span>
+                        <span className="text-ink">{formatMoney(entry.amount)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <h2 className="font-display text-xl font-extrabold text-ink">Movimientos del mes</h2>
+              {monthMovements.length === 0 ? (
+                <div className="admin-empty">
+                  <p className="font-bold">Sin movimientos este mes.</p>
+                  <p className="text-xs">Cargá un ingreso o un pago con los botones de arriba.</p>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  {monthMovements.map((movement) => {
+                    const accountName =
+                      accounts.find((account) => account.id === movement.cuentaId)?.nombre ||
+                      'Sin cuenta';
+                    return (
+                      <button
+                        key={movement.id}
+                        type="button"
+                        onClick={() => setSelectedMovementId(movement.id)}
+                        className={`${ADMIN_CARD_CLASS} flex w-full flex-col gap-2 text-left sm:flex-row sm:items-center sm:justify-between`}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-display text-base font-extrabold text-ink">
+                            {movement.concepto || movement.cat}
+                          </span>
+                          <span className="block text-xs font-semibold text-ink/55">
+                            {formatDateKey(movement.fecha)} · {movement.cat}
+                            {movement.prov ? ` · ${movement.prov}` : ''} · {accountName}
+                            {movement.comprobante || (movement.pdfs || []).length > 0
+                              ? ' · 📎'
+                              : ''}
+                          </span>
+                        </span>
+                        <span
+                          className={`shrink-0 font-display text-lg font-extrabold ${
+                            movement.tipo === 'ingreso' ? 'text-green-forest' : 'text-signal'
+                          }`}
+                        >
+                          {movement.tipo === 'ingreso' ? '+' : '−'} {formatMoney(movement.monto)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
 
       <AdminDialog isOpen={isAccountsOpen} title="Cuentas" onClose={() => setIsAccountsOpen(false)}>
@@ -749,19 +918,21 @@ function ContabilidadContent(): React.ReactElement {
             El saldo de cada cuenta = saldo inicial + ingresos − pagos cargados desde esa fecha.
           </p>
           <div className="flex flex-col gap-2">
-            {accounts.map((account) => (
+            {orderedAccounts.map((account) => (
               <div
                 key={account.id}
                 className="flex items-center justify-between gap-2 rounded-2xl bg-paper px-3 py-2"
               >
                 <span className="text-sm font-extrabold text-ink">
                   {account.nombre}
+                  {account.moneda === 'USD' ? ' (USD)' : ''}
+                  {account.soloEgresos ? ' (solo gastos)' : ''}
                   <span className="block text-[11px] font-semibold text-ink/55">
                     Inicial {formatMoney(account.inicial)} al {formatDateKey(account.desde)}
                   </span>
                 </span>
                 <span className="font-display text-lg font-extrabold text-ink">
-                  {formatMoney(accountBalance(account))}
+                  {accountDisplayValue(account)}
                 </span>
               </div>
             ))}
@@ -813,6 +984,31 @@ function ContabilidadContent(): React.ReactElement {
                   className={ADMIN_INPUT_CLASS}
                 />
               </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="account-currency" className={ADMIN_LABEL_CLASS}>
+                  Moneda
+                </label>
+                <select
+                  id="account-currency"
+                  value={accountCurrency}
+                  onChange={(event) => setAccountCurrency(event.target.value as 'UYU' | 'USD')}
+                  className={ADMIN_SELECT_CLASS}
+                >
+                  <option value="UYU">Pesos (UYU)</option>
+                  <option value="USD">Dólares (USD)</option>
+                </select>
+              </div>
+              <label className="flex cursor-pointer items-center gap-2 self-end text-sm font-extrabold text-ink">
+                <input
+                  type="checkbox"
+                  checked={accountOnlyExpenses}
+                  onChange={(event) => setAccountOnlyExpenses(event.target.checked)}
+                  className="admin-checkbox"
+                />
+                Solo registra gastos
+              </label>
             </div>
             <button type="submit" disabled={isSavingAccount} className={ADMIN_PRIMARY_BUTTON}>
               {isSavingAccount ? 'Agregando…' : 'Agregar cuenta'}
@@ -949,6 +1145,28 @@ function ContabilidadContent(): React.ReactElement {
                 ))}
               </select>
             </div>
+            {movementForm.tipo === 'pago' && vets.length > 0 && (
+              <div>
+                <label htmlFor="movement-vet" className={ADMIN_LABEL_CLASS}>
+                  ¿Es un pago a una veterinaria?
+                </label>
+                <select
+                  id="movement-vet"
+                  value={formVetId}
+                  onChange={(event) => setFormVetId(event.target.value)}
+                  className={ADMIN_SELECT_CLASS}
+                >
+                  <option value="">No</option>
+                  {[...vets]
+                    .sort((firstVet, secondVet) => (firstVet.orden || 99) - (secondVet.orden || 99))
+                    .map((vet) => (
+                      <option key={vet.id} value={vet.id}>
+                        {vet.nombre}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
             {movementForm.mode === 'create' && movementForm.tipo === 'pago' && formAnimalId && (
               <label className="flex cursor-pointer items-center gap-2 text-sm font-extrabold text-ink">
                 <input
@@ -1066,6 +1284,12 @@ function ContabilidadContent(): React.ReactElement {
                 [
                   'Cuenta',
                   accounts.find((account) => account.id === selectedMovement.cuentaId)?.nombre,
+                ],
+                [
+                  'Veterinaria',
+                  selectedMovement.vet
+                    ? vets.find((vet) => vet.id === selectedMovement.vet)?.nombre
+                    : '',
                 ],
                 [
                   'Animal',

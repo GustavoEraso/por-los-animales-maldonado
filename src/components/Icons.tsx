@@ -486,6 +486,15 @@ function LogoutIcon({ size = DEFAULT_SIZE, title, ...props }: IconProps): React.
   );
 }
 
+/** Notification bell icon */
+function BellIcon({ size = DEFAULT_SIZE, title, ...props }: IconProps): React.ReactElement {
+  return (
+    <SvgBase {...props} size={size} title={title}>
+      <path d="M160-200v-80h80v-300q0-83 50-147.5T420-810v-40q0-25 17.5-42.5T480-910q25 0 42.5 17.5T540-850v40q80 18 130 82.5T720-580v300h80v80H160Zm320-360Zm-160 360h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Zm160 320q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80Z" />
+    </SvgBase>
+  );
+}
+
 function SvgBase({ title, size, color, viewBox, children, ...props }: IconProps) {
   const iconSize = typeof size === 'string' ? sizeMap[size] || DEFAULT_SIZE : size || DEFAULT_SIZE;
 
@@ -564,4 +573,5 @@ export {
   VaccinationIcon,
   CopyIcon,
   LogoutIcon,
+  BellIcon,
 };

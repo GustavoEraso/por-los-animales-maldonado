@@ -43,6 +43,27 @@ export function formatRelativeTime(timestamp: number | undefined): string {
 }
 
 /**
+ * Builds a wa.me URL for a Uruguayan phone number, optionally with prefilled text.
+ *
+ * @param phone - Raw phone string
+ * @param message - Optional prefilled message
+ * @returns WhatsApp URL or empty string when the phone is invalid
+ */
+export function getWhatsAppUrl(phone: string | undefined, message?: string): string {
+  let digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('598')) {
+    // Keep country code as-is.
+  } else if (digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  if (digits.length < 8) return '';
+  const fullNumber = digits.startsWith('598') ? digits : `598${digits}`;
+  const query = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${fullNumber}${query}`;
+}
+
+/**
  * Returns today's date key in America/Montevideo (`YYYY-MM-DD`).
  *
  * @returns Local date key

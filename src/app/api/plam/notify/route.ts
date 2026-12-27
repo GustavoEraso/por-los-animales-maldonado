@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDocument } from '@/lib/server/firebaseRest';
 import {
   handleAvisoCreated,
+  handleCasoCreated,
   handleColabCreated,
   verifyFirebaseIdToken,
 } from '@/lib/server/plamNotifications';
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const body: NotifyRequestBody = await request.json();
     const eventType = typeof body.type === 'string' ? body.type : '';
     const documentId = typeof body.id === 'string' ? body.id.trim() : '';
-    if (!['aviso', 'colab'].includes(eventType) || !documentId || documentId.length > 200) {
+    if (!['aviso', 'colab', 'caso'].includes(eventType) || !documentId || documentId.length > 200) {
       return NextResponse.json({ error: 'Invalid notification payload' }, { status: 400 });
     }
 
@@ -55,6 +56,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         return NextResponse.json({ error: 'Not allowed' }, { status: 403 });
       }
       sent = await handleAvisoCreated(documentId);
+    } else if (eventType === 'caso') {
+      sent = await handleCasoCreated(documentId, verifiedUser.email);
     } else {
       const colab = await getDocument('colab', documentId);
       if (!colab) return NextResponse.json({ error: 'Receipt not found' }, { status: 404 });

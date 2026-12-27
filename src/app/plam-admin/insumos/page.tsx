@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -29,6 +29,8 @@ import {
   ADMIN_TEXTAREA_CLASS,
 } from '@/lib/adminUi';
 import type { Animal, AnimalTransactionType, Img, InsumoHistoryEntry, InsumoType } from '@/types';
+import PickupsSection from './PickupsSection';
+import TazasSection from './TazasSection';
 
 const INSUMO_CATEGORIES = [
   'Alimento',
@@ -37,6 +39,8 @@ const INSUMO_CATEGORIES = [
   'Higiene y limpieza',
   'Cuchas y camas',
   'Accesorios',
+  'Jaulas',
+  'Tramperas',
   'Otros',
 ];
 
@@ -63,6 +67,7 @@ interface InsumoFormState {
   unidad: string;
   cant: string;
   donante: string;
+  compra: boolean;
   min: string;
   vence: string;
   notas: string;
@@ -76,6 +81,7 @@ const EMPTY_INSUMO_FORM: InsumoFormState = {
   unidad: 'unidades',
   cant: '0',
   donante: '',
+  compra: false,
   min: '',
   vence: '',
   notas: '',
@@ -100,6 +106,16 @@ export default function InsumosPage(): React.ReactElement {
   const [isMoving, setIsMoving] = useState<boolean>(false);
   const [insumoToDelete, setInsumoToDelete] = useState<InsumoType | null>(null);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [insumoMode, setInsumoMode] = useState<'stock' | 'levantar' | 'taza'>('stock');
+  const processedModeRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (processedModeRef.current) return;
+    processedModeRef.current = true;
+    const mode = new URLSearchParams(window.location.search).get('mode');
+    if (mode === 'levantar') setInsumoMode('levantar');
+    if (mode === 'tazas' || mode === 'taza') setInsumoMode('taza');
+  }, []);
 
   const { items: insumos, loading } = useFirestoreCollection<InsumoType>('insumos', {
     orderByField: 'nombre',
@@ -175,6 +191,7 @@ export default function InsumosPage(): React.ReactElement {
       unidad: insumo.unidad || 'unidades',
       cant: String(insumo.cant ?? 0),
       donante: '',
+      compra: false,
       min: insumo.min ? String(insumo.min) : '',
       vence: insumo.vence || '',
       notas: insumo.notas || '',
@@ -194,12 +211,14 @@ export default function InsumosPage(): React.ReactElement {
 
     const now = Date.now();
     const cantidad = Math.max(0, Number(formState.cant) || 0);
-    const donante = formState.donante.trim();
-    if (!editingInsumo && cantidad > 0 && !donante) {
+    const donorText = formState.compra
+      ? `Compra de PLAM${formState.donante.trim() ? ` — ${formState.donante.trim()}` : ''}`
+      : formState.donante.trim();
+    if (!editingInsumo && cantidad > 0 && !donorText) {
       handleToast({
         type: 'warning',
         title: 'Falta el donante',
-        text: 'Contá de quién es la donación.',
+        text: 'Contá de quién es la donación o marcá que lo compramos.',
       });
       return;
     }
@@ -237,7 +256,7 @@ export default function InsumosPage(): React.ReactElement {
           t: now,
           a: currentUser.id,
           aName: currentUser.name,
-          txt: `Lo cargó con ${cantidad} ${formState.unidad.trim() || 'unidades'}${donante ? ` — ${donante}` : ''}`,
+          txt: `Lo cargó con ${cantidad} ${formState.unidad.trim() || 'unidades'}${donorText ? ` — ${donorText}` : ''}`,
         };
         await postFirestoreData({
           data: {
@@ -431,136 +450,170 @@ export default function InsumosPage(): React.ReactElement {
             <p className="admin-eyebrow">Depósito</p>
             <h1 className="admin-title mt-2">Insumos</h1>
             <p className="admin-subtitle">
-              Stock, préstamos y movimientos de lo que tienen en veterinaria o en casa.
+              Stock, cosas para levantar, tazas, préstamos y movimientos.
             </p>
           </div>
-          <button type="button" onClick={openCreateDialog} className={ADMIN_PRIMARY_BUTTON}>
-            + Insumo
-          </button>
+          {insumoMode === 'stock' && (
+            <button type="button" onClick={openCreateDialog} className={ADMIN_PRIMARY_BUTTON}>
+              + Insumo
+            </button>
+          )}
         </header>
 
-        <div className="flex max-w-5xl flex-wrap gap-2">
-          {[
-            ['todos', 'Todos'],
-            ['poco', 'Poco stock'],
-            ...INSUMO_CATEGORIES.filter((category) => filterCounts[category] > 0).map(
-              (category) => [category, category] as [string, string]
-            ),
-          ].map(([key, label]) => (
+        <div className="admin-toolbar max-w-5xl">
+          {(
+            [
+              ['stock', '📦 Stock'],
+              ['levantar', '🚗 Para levantar'],
+              ['taza', '☕ Tazas'],
+            ] as Array<[typeof insumoMode, string]>
+          ).map(([modeKey, label]) => (
             <button
-              key={key}
+              key={modeKey}
               type="button"
-              onClick={() => setCategoryFilter(key)}
-              aria-pressed={categoryFilter === key}
+              onClick={() => setInsumoMode(modeKey)}
+              aria-pressed={insumoMode === modeKey}
               className={`${ADMIN_CHIP_CLASS} ${
-                categoryFilter === key
+                insumoMode === modeKey
                   ? 'border-green-forest bg-green-forest text-paper-light'
-                  : 'border-ink/15 bg-paper-light text-ink'
-              } ${key === 'poco' && filterCounts.poco > 0 && categoryFilter !== key ? 'border-signal text-signal' : ''}`}
+                  : 'border-transparent bg-transparent text-ink'
+              }`}
             >
               {label}
-              <span className="opacity-70">{filterCounts[key] || 0}</span>
             </button>
           ))}
         </div>
 
-        <div className="max-w-5xl">
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Buscar insumo o veterinaria…"
-            aria-label="Buscar insumos"
-            className={ADMIN_INPUT_CLASS}
-          />
-        </div>
-
-        {loading ? (
-          <Loader />
-        ) : filteredInsumos.length === 0 ? (
-          <div className="admin-empty max-w-5xl">
-            <p className="font-bold">
-              {insumos.length
-                ? 'No hay insumos con ese filtro.'
-                : 'Todavía no hay insumos cargados.'}
-            </p>
-            <p className="text-xs">Cargá lo que tienen con el botón “+ Insumo”.</p>
-          </div>
+        {insumoMode === 'levantar' ? (
+          <PickupsSection />
+        ) : insumoMode === 'taza' ? (
+          <TazasSection />
         ) : (
-          <section className="flex max-w-5xl flex-col gap-3">
-            {filteredInsumos.map((insumo) => (
-              <article
-                key={insumo.id}
-                className={`${ADMIN_CARD_CLASS} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
-                  isLowStock(insumo) ? 'border-l-4 border-l-signal' : ''
-                }`}
-              >
+          <>
+            <div className="flex max-w-5xl flex-wrap gap-2">
+              {[
+                ['todos', 'Todos'],
+                ['poco', 'Poco stock'],
+                ...INSUMO_CATEGORIES.filter((category) => filterCounts[category] > 0).map(
+                  (category) => [category, category] as [string, string]
+                ),
+              ].map(([key, label]) => (
                 <button
+                  key={key}
                   type="button"
-                  onClick={() => openDetailDialog(insumo, 'in')}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                  onClick={() => setCategoryFilter(key)}
+                  aria-pressed={categoryFilter === key}
+                  className={`${ADMIN_CHIP_CLASS} ${
+                    categoryFilter === key
+                      ? 'border-green-forest bg-green-forest text-paper-light'
+                      : 'border-ink/15 bg-paper-light text-ink'
+                  } ${key === 'poco' && filterCounts.poco > 0 && categoryFilter !== key ? 'border-signal text-signal' : ''}`}
                 >
-                  {insumo.foto?.imgUrl ? (
-                    <img
-                      src={insumo.foto.imgUrl}
-                      alt=""
-                      className="h-14 w-14 shrink-0 rounded-2xl object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-paper font-display text-2xl font-extrabold text-green-forest">
-                      {(insumo.nombre || '?').charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                  <span className="min-w-0">
-                    <span className="block truncate font-display text-lg font-extrabold text-ink">
-                      {insumo.nombre}
-                    </span>
-                    <span className="block text-xs font-semibold text-ink/55">
-                      {[insumo.cat, insumo.lugar].filter(Boolean).join(' · ')}
-                      {Number(insumo.prest || 0) > 0
-                        ? ` · ${Number(insumo.prest)} prestada(s)`
-                        : ''}
-                    </span>
-                    {isLowStock(insumo) && (
-                      <span className="mt-1 inline-block rounded-full bg-signal/15 px-2 py-0.5 text-[11px] font-extrabold text-signal">
-                        Reponer
-                      </span>
-                    )}
-                  </span>
+                  {label}
+                  <span className="opacity-70">{filterCounts[key] || 0}</span>
                 </button>
-                <div className="flex items-center justify-end gap-2">
-                  <button
-                    type="button"
-                    aria-label={`Sacar ${insumo.nombre}`}
-                    onClick={() => openDetailDialog(insumo, 'out')}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-ink/10 bg-paper font-display text-xl font-extrabold text-ink hover:bg-sun"
+              ))}
+            </div>
+
+            <div className="max-w-5xl">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder="Buscar insumo o veterinaria…"
+                aria-label="Buscar insumos"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+
+            {loading ? (
+              <Loader />
+            ) : filteredInsumos.length === 0 ? (
+              <div className="admin-empty max-w-5xl">
+                <p className="font-bold">
+                  {insumos.length
+                    ? 'No hay insumos con ese filtro.'
+                    : 'Todavía no hay insumos cargados.'}
+                </p>
+                <p className="text-xs">Cargá lo que tienen con el botón “+ Insumo”.</p>
+              </div>
+            ) : (
+              <section className="flex max-w-5xl flex-col gap-3">
+                {filteredInsumos.map((insumo) => (
+                  <article
+                    key={insumo.id}
+                    className={`${ADMIN_CARD_CLASS} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+                      isLowStock(insumo) ? 'border-l-4 border-l-signal' : ''
+                    }`}
                   >
-                    −
-                  </button>
-                  <div className="min-w-16 text-center">
-                    <span
-                      className={`block font-display text-xl font-extrabold leading-none ${
-                        isLowStock(insumo) ? 'text-signal' : 'text-ink'
-                      }`}
+                    <button
+                      type="button"
+                      onClick={() => openDetailDialog(insumo, 'in')}
+                      className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
-                      {Number(insumo.cant || 0)}
-                    </span>
-                    <span className="text-[10px] font-semibold text-ink/50">
-                      {insumo.unidad || 'u.'}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Sumar ${insumo.nombre}`}
-                    onClick={() => openDetailDialog(insumo, 'in')}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-ink/10 bg-paper font-display text-xl font-extrabold text-ink hover:bg-sun"
-                  >
-                    +
-                  </button>
-                </div>
-              </article>
-            ))}
-          </section>
+                      {insumo.foto?.imgUrl ? (
+                        <img
+                          src={insumo.foto.imgUrl}
+                          alt=""
+                          className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+                        />
+                      ) : (
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-paper font-display text-2xl font-extrabold text-green-forest">
+                          {(insumo.nombre || '?').charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate font-display text-lg font-extrabold text-ink">
+                          {insumo.nombre}
+                        </span>
+                        <span className="block text-xs font-semibold text-ink/55">
+                          {[insumo.cat, insumo.lugar].filter(Boolean).join(' · ')}
+                          {Number(insumo.prest || 0) > 0
+                            ? ` · ${Number(insumo.prest)} prestada(s)`
+                            : ''}
+                        </span>
+                        {isLowStock(insumo) && (
+                          <span className="mt-1 inline-block rounded-full bg-signal/15 px-2 py-0.5 text-[11px] font-extrabold text-signal">
+                            Reponer
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        aria-label={`Sacar ${insumo.nombre}`}
+                        onClick={() => openDetailDialog(insumo, 'out')}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-ink/10 bg-paper font-display text-xl font-extrabold text-ink hover:bg-sun"
+                      >
+                        −
+                      </button>
+                      <div className="min-w-16 text-center">
+                        <span
+                          className={`block font-display text-xl font-extrabold leading-none ${
+                            isLowStock(insumo) ? 'text-signal' : 'text-ink'
+                          }`}
+                        >
+                          {Number(insumo.cant || 0)}
+                        </span>
+                        <span className="text-[10px] font-semibold text-ink/50">
+                          {insumo.unidad || 'u.'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={`Sumar ${insumo.nombre}`}
+                        onClick={() => openDetailDialog(insumo, 'in')}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border-2 border-ink/10 bg-paper font-display text-xl font-extrabold text-ink hover:bg-sun"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
+            )}
+          </>
         )}
       </main>
 
@@ -644,6 +697,17 @@ export default function InsumosPage(): React.ReactElement {
                   placeholder="Obligatorio si hay cantidad"
                   className={ADMIN_INPUT_CLASS}
                 />
+                <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-extrabold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={formState.compra}
+                    onChange={(event) =>
+                      setFormState({ ...formState, compra: event.target.checked })
+                    }
+                    className="admin-checkbox"
+                  />
+                  🛒 Lo compramos nosotr@s
+                </label>
               </div>
             </div>
           )}

@@ -17,10 +17,15 @@ const OPERATIONAL_ROLES = ['rescatista', 'admin', 'superadmin'];
 const NOTIFICATION_DEFAULTS: NotificationPrefs = {
   recordatorio: true,
   liberado: true,
-  urgentes: true,
-  seguimientos: true,
+  web: true,
+  urg: true,
+  caso: true,
   colab: true,
-  avisos: false,
+  chat: false,
+  adop: false,
+  lev: false,
+  ev: false,
+  seguimientos: true,
 };
 
 interface TeamMember {
@@ -94,15 +99,23 @@ function asNumber(value: unknown, fallback = 0): number {
 function parsePreferences(rawPrefs: unknown): NotificationPrefs {
   const source =
     rawPrefs && typeof rawPrefs === 'object' ? (rawPrefs as Record<string, unknown>) : {};
+  const readBoolean = (key: keyof NotificationPrefs, legacyKey?: string): boolean => {
+    if (key in source) return Boolean(source[key]);
+    if (legacyKey && legacyKey in source) return Boolean(source[legacyKey]);
+    return NOTIFICATION_DEFAULTS[key];
+  };
   return {
-    recordatorio:
-      'recordatorio' in source ? Boolean(source.recordatorio) : NOTIFICATION_DEFAULTS.recordatorio,
-    liberado: 'liberado' in source ? Boolean(source.liberado) : NOTIFICATION_DEFAULTS.liberado,
-    urgentes: 'urgentes' in source ? Boolean(source.urgentes) : NOTIFICATION_DEFAULTS.urgentes,
-    seguimientos:
-      'seguimientos' in source ? Boolean(source.seguimientos) : NOTIFICATION_DEFAULTS.seguimientos,
-    colab: 'colab' in source ? Boolean(source.colab) : NOTIFICATION_DEFAULTS.colab,
-    avisos: 'avisos' in source ? Boolean(source.avisos) : NOTIFICATION_DEFAULTS.avisos,
+    recordatorio: readBoolean('recordatorio'),
+    liberado: readBoolean('liberado'),
+    web: readBoolean('web'),
+    urg: readBoolean('urg', 'urgentes'),
+    caso: readBoolean('caso'),
+    colab: readBoolean('colab'),
+    chat: readBoolean('chat', 'avisos'),
+    adop: readBoolean('adop'),
+    lev: readBoolean('lev'),
+    ev: readBoolean('ev'),
+    seguimientos: readBoolean('seguimientos'),
   };
 }
 
@@ -340,10 +353,19 @@ export async function verifyFirebaseIdToken(
   }
 }
 
+const AVISO_TITLES: Partial<Record<keyof NotificationPrefs, string>> = {
+  urg: '🚨 Urgente',
+  adop: '🎉 Adopciones y bajas',
+  lev: '🚗 Para levantar',
+  ev: '🎪 Eventos',
+  web: '🔄 Cambios en la web',
+  chat: '💬 Chat de PLAM',
+};
+
 /**
- * Sends notifications after a notice is created. Released-slot notices use the
- * special `tipo: 'liberado'` payload to notify other members with a "Reservarlo"
- * action.
+ * Sends notifications after a notice/chat message is created. Released-slot
+ * notices use the special `tipo: 'liberado'` payload to notify other members
+ * with a "Reservarlo" action.
  *
  * @param avisoId - Firestore notice document ID
  * @returns Number of successful deliveries
@@ -352,7 +374,8 @@ export async function handleAvisoCreated(avisoId: string): Promise<number> {
   const record = await getDocument('avisos', avisoId);
   if (!record) return 0;
   const data = record.data;
-  const tipo = asString(data.tipo, data.urg ? 'urgentes' : 'aviso');
+  const tipo = asString(data.tipo, data.urg ? 'urg' : 'chat');
+  const kind = asString(data.kind);
   const authorEmail = asString(data.a).toLowerCase();
 
   if (tipo === 'liberado') {
@@ -379,32 +402,86 @@ export async function handleAvisoCreated(avisoId: string): Promise<number> {
     });
   }
 
-  const preferenceKey: keyof NotificationPrefs | null =
-    tipo === 'urgentes' || tipo === 'urgente'
-      ? 'urgentes'
-      : tipo === 'seguimiento'
-        ? 'seguimientos'
-        : null;
+  const isUrgent = data.urg === true || tipo === 'urg' || tipo === 'urgentes';
+  const category: keyof NotificationPrefs = isUrgent
+    ? 'urg'
+    : kind === 'lev' || tipo === 'lev'
+      ? 'lev'
+      : kind === 'ev' || tipo === 'ev'
+        ? 'ev'
+        : kind === 'adop' || tipo === 'adop'
+          ? 'adop'
+          : tipo === 'seguimiento'
+            ? 'seguimientos'
+            : tipo === 'web'
+              ? 'web'
+              : 'chat';
+
   const members = await loadOperationalMembers();
   const recipients = members.filter(
     (member) =>
       member.email !== authorEmail &&
-      ((preferenceKey && wants(member, preferenceKey)) || wants(member, 'avisos'))
+      (wants(member, category) || (category !== 'chat' && wants(member, 'chat')))
   );
   const authorName =
     members.find((member) => member.email === authorEmail)?.name || asString(data.aName) || '';
-  const title =
-    preferenceKey === 'urgentes'
-      ? '🚨 Urgente'
-      : preferenceKey === 'seguimientos'
-        ? '📅 Seguimiento'
-        : `💬 Aviso del equipo${authorName ? ' · ' + authorName : ''}`;
+  const baseTitle = AVISO_TITLES[category] || AVISO_TITLES.chat || 'PLAM';
+  const title = `${baseTitle}${authorName ? ' · ' + authorName : ''}`;
+  const animalId = asString(data.animalId);
+  const referenceId = asString(data.ref);
+  const targetUrl =
+    category === 'lev'
+      ? `${ADMIN_URL}/insumos?mode=levantar`
+      : category === 'ev'
+        ? `${ADMIN_URL}/agenda?mode=events${referenceId ? `&event=${encodeURIComponent(referenceId)}` : ''}`
+        : animalId
+          ? `${ADMIN_URL}/casos?animal=${encodeURIComponent(animalId)}`
+          : `${ADMIN_URL}/avisos`;
 
   return sendToMembers(recipients, {
     title,
     body: asString(data.txt),
-    url: data.animalId ? `${ADMIN_URL}/casos` : `${ADMIN_URL}/avisos`,
+    url: targetUrl,
     tag: `aviso-${avisoId}`,
+  });
+}
+
+/**
+ * Sends notifications when a new case/animal is created from the admin app.
+ *
+ * @param animalId - Firestore animal document ID
+ * @param actorEmail - Member who created the case
+ * @returns Number of successful deliveries
+ */
+export async function handleCasoCreated(animalId: string, actorEmail: string): Promise<number> {
+  const [animal, privateInfo] = await Promise.all([
+    getDocument('animals', animalId),
+    getDocument('animalPrivateInfo', animalId),
+  ]);
+  if (!animal) return 0;
+
+  const members = await loadOperationalMembers();
+  const recipients = members.filter(
+    (member) => member.email !== actorEmail.toLowerCase() && wants(member, 'caso')
+  );
+  const animalName = asString(animal.data.name, 'Sin nombre');
+  const privateData = privateInfo?.data || {};
+  const details = [
+    asString(animal.data.species),
+    asString(animal.data.litterName),
+    asString(privateData.zona),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const authorName =
+    members.find((member) => member.email === actorEmail.toLowerCase())?.name || '';
+  const body = `${details}${authorName ? ` — lo cargó ${authorName}` : ''}`;
+
+  return sendToMembers(recipients, {
+    title: `🐾 Caso nuevo: ${animalName}`,
+    body,
+    url: `${ADMIN_URL}/casos?animal=${encodeURIComponent(animalId)}`,
+    tag: `caso-${animalId}`,
   });
 }
 
@@ -456,7 +533,8 @@ export async function runScheduledNotifications(): Promise<ScheduledRunResult> {
   });
   const pendingReminders = todayTurnos.filter((record) => {
     const data = record.data;
-    if (data.estado !== 'reservado' || data.recordado) return false;
+    const estado = asString(data.estado);
+    if (data.recordado || ['publicado', 'programado', 'nopub'].includes(estado)) return false;
     const hora = asString(data.hora);
     const [hoursPart, minutesPart] = hora.split(':').map(Number);
     const remaining = (Number(hoursPart) || 0) * 60 + (Number(minutesPart) || 0) - clock.minutes;

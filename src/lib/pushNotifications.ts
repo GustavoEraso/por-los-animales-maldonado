@@ -49,10 +49,17 @@ export async function loadNotificationSettings(email: string): Promise<Notificat
     }
     const data = snapshot.data();
     const storedPrefs = (data.prefs || {}) as Partial<NotificationPrefs>;
+    const seen: Record<string, number> = {};
+    if (data.seen && typeof data.seen === 'object') {
+      Object.entries(data.seen as Record<string, unknown>).forEach(([key, value]) => {
+        if (typeof value === 'number') seen[key] = value;
+      });
+    }
     return {
       id: email,
       tokens: Array.isArray(data.tokens) ? data.tokens : [],
       prefs: { ...NOTIFICATION_DEFAULTS, ...storedPrefs },
+      seen,
       updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : 0,
     };
   } catch {
@@ -60,9 +67,30 @@ export async function loadNotificationSettings(email: string): Promise<Notificat
       id: email,
       tokens: [],
       prefs: { ...NOTIFICATION_DEFAULTS },
+      seen: {},
       updatedAt: 0,
     };
   }
+}
+
+/**
+ * Persists the last-seen markers used by the in-app notification bell.
+ *
+ * @param email - Member email
+ * @param seen - Timestamps keyed by notification category
+ */
+export async function saveNotificationSeen(
+  email: string,
+  seen: Record<string, number>
+): Promise<void> {
+  await setDoc(
+    doc(db, 'notificationSettings', email),
+    {
+      seen,
+      updatedAt: Date.now(),
+    },
+    { merge: true }
+  );
 }
 
 /**

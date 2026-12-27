@@ -12,7 +12,10 @@ import { logger } from '@/lib/logger';
  * @param type - Notification event type
  * @param documentId - Firestore document ID
  */
-export async function notifyPlamEvent(type: 'aviso' | 'colab', documentId: string): Promise<void> {
+export async function notifyPlamEvent(
+  type: 'aviso' | 'colab' | 'caso',
+  documentId: string
+): Promise<void> {
   try {
     const currentUser = auth.currentUser;
     if (!currentUser) return;

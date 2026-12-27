@@ -17,6 +17,7 @@ import { notifyPlamEvent } from '@/lib/plamNotify';
 import generateId from '@/lib/generateId';
 import { logger } from '@/lib/logger';
 import { formatDateKey } from '@/lib/adminFormat';
+import EventsSection from './EventsSection';
 import {
   AGENDA_SLOTS,
   addDaysToDateKey,
@@ -67,6 +68,8 @@ export default function AgendaPage(): React.ReactElement {
   const [isReleasing, setIsReleasing] = useState<boolean>(false);
   const [reminderTurno, setReminderTurno] = useState<TurnoType | null>(null);
   const [processingTurnoId, setProcessingTurnoId] = useState<string | null>(null);
+  const [agendaMode, setAgendaMode] = useState<'pub' | 'events'>('pub');
+  const [initialEventId, setInitialEventId] = useState<string>('');
   const processedLinkRef = useRef<boolean>(false);
 
   const todayKey = now.fecha;
@@ -137,8 +140,14 @@ export default function AgendaPage(): React.ReactElement {
     const searchParams = new URLSearchParams(window.location.search);
     const tomarId = searchParams.get('tomar');
     const liberarId = searchParams.get('liberar');
-    if (!tomarId && !liberarId) return;
+    const mode = searchParams.get('mode');
+    const eventId = searchParams.get('event') || '';
+    if (!tomarId && !liberarId && !mode && !eventId) return;
     processedLinkRef.current = true;
+    if (mode === 'events' || eventId) {
+      setAgendaMode('events');
+      setInitialEventId(eventId);
+    }
 
     if (tomarId) {
       const [fechaKey, timePart] = tomarId.split('_');
@@ -340,22 +349,31 @@ export default function AgendaPage(): React.ReactElement {
 
   const updateTurnoEstado = async (
     turno: TurnoType,
-    estado: 'publicado' | 'nopub'
+    estado: 'publicado' | 'nopub' | 'programado' | 'reservado'
   ): Promise<void> => {
     if (!currentUser) return;
     setProcessingTurnoId(turno.id);
     try {
-      const payload =
-        estado === 'nopub'
-          ? { estado: 'nopub', nT: Date.now(), nA: currentUser.id }
-          : { estado: 'publicado', pt: Date.now() };
+      let payload: Record<string, unknown>;
+      if (estado === 'nopub') {
+        payload = { estado: 'nopub', nT: Date.now(), nA: currentUser.id };
+      } else if (estado === 'programado') {
+        payload = { estado: 'programado', prT: Date.now(), prA: currentUser.id };
+      } else if (estado === 'reservado') {
+        payload = { estado: 'reservado', prT: 0, prA: '' };
+      } else {
+        payload = { estado: 'publicado', pt: Date.now() };
+      }
       await updateDoc(doc(db, 'turnos', turno.id), payload);
-      handleToast({
-        type: 'success',
-        title: estado === 'nopub' ? 'Anotado: no se publicó' : 'Marcado como publicado',
-        text: '',
-        simple: true,
-      });
+      const toastTitle =
+        estado === 'nopub'
+          ? 'Anotado: no se publicó'
+          : estado === 'programado'
+            ? 'Marcado como programado'
+            : estado === 'reservado'
+              ? 'Se quitó lo de programado'
+              : 'Marcado como publicado';
+      handleToast({ type: 'success', title: toastTitle, text: '', simple: true });
     } catch (error) {
       logger({
         level: 'error',
@@ -449,22 +467,81 @@ export default function AgendaPage(): React.ReactElement {
     setTurnoToRelease(turno);
   };
 
+  const buildCalendarUrl = (turno: TurnoType): string => {
+    const [year, month, day] = turno.fecha.split('-').map(Number);
+    const [hour, minute] = turno.hora.split(':').map(Number);
+    if (!year || !day || Number.isNaN(hour)) return '';
+    const pad = (value: number): string => String(value).padStart(2, '0');
+    const dateKeyText = `${year}${pad(month)}${pad(day)}`;
+    const start = `${dateKeyText}T${pad(hour)}${pad(minute)}00`;
+    const endDate = new Date(year, month - 1, day, hour, minute + 30);
+    const end = `${endDate.getFullYear()}${pad(endDate.getMonth() + 1)}${pad(endDate.getDate())}T${pad(endDate.getHours())}${pad(endDate.getMinutes())}00`;
+    const animalName = turno.animalId ? animalNameById.get(turno.animalId) : '';
+    const title = `PLAM: publicar${animalName ? ` a ${animalName}` : turno.txt ? ` — ${turno.txt}` : ''}`;
+    const details = `${turno.txt ? `${turno.txt}\n` : ''}Horario reservado en la app de PLAM. El calendario te avisa antes (fijá el aviso en 30 minutos).`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${start}/${end}&ctz=America/Montevideo&details=${encodeURIComponent(details)}`;
+  };
+
   const renderSlotActions = (turno: TurnoType, isPastSlot: boolean): React.ReactNode => {
     const displayState = getTurnoDisplayState(turno, now);
     const isBusy = processingTurnoId === turno.id;
     const buttons: React.ReactNode[] = [];
+    const calendarUrl =
+      !isPastSlot && displayState !== 'published' && turno.a === currentUser?.id
+        ? buildCalendarUrl(turno)
+        : '';
 
-    if (displayState === 'pending' && !isPastSlot) {
+    if (calendarUrl) {
       buttons.push(
-        <button
-          key="publish"
-          type="button"
-          disabled={isBusy}
-          onClick={() => void updateTurnoEstado(turno, 'publicado')}
+        <a
+          key="calendar"
+          href={calendarUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           className={ADMIN_SMALL_BUTTON}
+          title="Agregar a mi calendario"
         >
-          Ya publiqué
-        </button>,
+          📅 Calendario
+        </a>
+      );
+    }
+
+    if ((displayState === 'pending' || displayState === 'scheduled') && !isPastSlot) {
+      if (displayState === 'scheduled') {
+        buttons.push(
+          <button
+            key="unschedule"
+            type="button"
+            disabled={isBusy}
+            onClick={() => void updateTurnoEstado(turno, 'reservado')}
+            className={ADMIN_SMALL_BUTTON}
+          >
+            Quitar programado
+          </button>
+        );
+      } else {
+        buttons.push(
+          <button
+            key="publish"
+            type="button"
+            disabled={isBusy}
+            onClick={() => void updateTurnoEstado(turno, 'publicado')}
+            className={ADMIN_SMALL_BUTTON}
+          >
+            Ya publiqué
+          </button>,
+          <button
+            key="schedule"
+            type="button"
+            disabled={isBusy}
+            onClick={() => void updateTurnoEstado(turno, 'programado')}
+            className={ADMIN_SMALL_BUTTON}
+          >
+            ⏰ Programado
+          </button>
+        );
+      }
+      buttons.push(
         <button
           key="release"
           type="button"
@@ -540,6 +617,11 @@ export default function AgendaPage(): React.ReactElement {
                   No se publicó
                 </span>
               )}
+              {displayState === 'scheduled' && (
+                <span className="rounded-full bg-sun px-2 py-0.5 text-[11px] font-extrabold text-ink">
+                  ⏰ Programado
+                </span>
+              )}
               {turno.urg && (
                 <span className="rounded-full bg-signal/15 px-2 py-0.5 text-[11px] font-extrabold text-signal">
                   Urgente
@@ -572,15 +654,46 @@ export default function AgendaPage(): React.ReactElement {
       <main className="admin-page flex min-h-screen w-full min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="admin-eyebrow">Publicaciones</p>
+            <p className="admin-eyebrow">Publicaciones y eventos</p>
             <h1 className="admin-title mt-2">Agenda</h1>
             <p className="admin-subtitle">
-              Reservá horarios para publicar y avisá al equipo cuando liberás uno.
+              Reservá horarios para publicar, liberá los que no puedas y organizá eventos y
+              jornadas.
             </p>
           </div>
-          <button type="button" onClick={openUrgentDialog} className={ADMIN_DANGER_BUTTON}>
-            + Urgente
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="admin-toolbar">
+              <button
+                type="button"
+                onClick={() => setAgendaMode('pub')}
+                aria-pressed={agendaMode === 'pub'}
+                className={`${ADMIN_CHIP_CLASS} ${
+                  agendaMode === 'pub'
+                    ? 'border-green-forest bg-green-forest text-paper-light'
+                    : 'border-transparent bg-transparent text-ink'
+                }`}
+              >
+                📣 Publicaciones
+              </button>
+              <button
+                type="button"
+                onClick={() => setAgendaMode('events')}
+                aria-pressed={agendaMode === 'events'}
+                className={`${ADMIN_CHIP_CLASS} ${
+                  agendaMode === 'events'
+                    ? 'border-green-forest bg-green-forest text-paper-light'
+                    : 'border-transparent bg-transparent text-ink'
+                }`}
+              >
+                🎪 Eventos
+              </button>
+            </div>
+            {agendaMode === 'pub' && (
+              <button type="button" onClick={openUrgentDialog} className={ADMIN_DANGER_BUTTON}>
+                + Urgente
+              </button>
+            )}
+          </div>
         </header>
 
         {reminderTurno && (
@@ -616,97 +729,105 @@ export default function AgendaPage(): React.ReactElement {
           </section>
         )}
 
-        <div className="flex max-w-5xl flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedDay('hist')}
-            aria-pressed={selectedDay === 'hist'}
-            className={`${ADMIN_CHIP_CLASS} ${
-              selectedDay === 'hist'
-                ? 'border-green-forest bg-green-forest text-paper-light'
-                : 'border-ink/15 bg-paper-light text-ink'
-            }`}
-          >
-            🕘 Anteriores <span>{pastTurnos.length}</span>
-          </button>
-          {days.map(({ dateKey, offset }) => {
-            const count = turnos.filter((turno) => turno.fecha === dateKey).length;
-            const isSelected = selectedDay === dateKey;
-            return (
+        {agendaMode === 'events' ? (
+          <EventsSection initialEventId={initialEventId} />
+        ) : (
+          <>
+            <div className="flex max-w-5xl flex-wrap gap-2">
               <button
-                key={dateKey}
                 type="button"
-                onClick={() => setSelectedDay(dateKey)}
-                aria-pressed={isSelected}
+                onClick={() => setSelectedDay('hist')}
+                aria-pressed={selectedDay === 'hist'}
                 className={`${ADMIN_CHIP_CLASS} ${
-                  isSelected
+                  selectedDay === 'hist'
                     ? 'border-green-forest bg-green-forest text-paper-light'
                     : 'border-ink/15 bg-paper-light text-ink'
                 }`}
               >
-                {getDayChipLabel(dateKey, offset)}
-                <span className="opacity-70">
-                  {count}/{AGENDA_SLOTS.length}
-                </span>
+                🕘 Anteriores <span>{pastTurnos.length}</span>
               </button>
-            );
-          })}
-        </div>
-
-        {loadingTurnos ? (
-          <Loader />
-        ) : selectedDay === 'hist' ? (
-          <section className="flex max-w-5xl flex-col gap-5">
-            {historyGroups.length === 0 ? (
-              <div className="admin-empty">
-                <p className="font-bold">Todavía no hay publicaciones anteriores.</p>
-                <p className="text-xs">Acá vas a ver todo lo que se fue publicando, día por día.</p>
-              </div>
-            ) : (
-              historyGroups.map((group) => (
-                <div key={group.fecha} className="flex flex-col gap-2">
-                  <h2 className="font-display text-lg font-extrabold text-ink">
-                    {getLongDateLabel(group.fecha)}
-                  </h2>
-                  {group.turnos.map((turno) => renderTurnoCard(turno, true, true))}
-                </div>
-              ))
-            )}
-          </section>
-        ) : (
-          <section className="flex max-w-5xl flex-col gap-2">
-            {dayHours.map((hora) => {
-              const turno = selectedDayTurnos.find((item) => item.hora === hora);
-              const isPastSlot = isSlotPast(selectedDay, hora, now);
-              if (!turno) {
+              {days.map(({ dateKey, offset }) => {
+                const count = turnos.filter((turno) => turno.fecha === dateKey).length;
+                const isSelected = selectedDay === dateKey;
                 return (
-                  <div
-                    key={hora}
-                    className={`${ADMIN_CARD_CLASS} flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
-                      isPastSlot ? 'opacity-55' : ''
+                  <button
+                    key={dateKey}
+                    type="button"
+                    onClick={() => setSelectedDay(dateKey)}
+                    aria-pressed={isSelected}
+                    className={`${ADMIN_CHIP_CLASS} ${
+                      isSelected
+                        ? 'border-green-forest bg-green-forest text-paper-light'
+                        : 'border-ink/15 bg-paper-light text-ink'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="font-display text-lg font-extrabold text-ink/60">
-                        {hora}
-                      </span>
-                      <span className="text-sm font-semibold text-ink/45">Libre</span>
-                    </div>
-                    {!isPastSlot && (
-                      <button
-                        type="button"
-                        onClick={() => openReserveDialog(hora)}
-                        className={ADMIN_GHOST_BUTTON}
-                      >
-                        Reservar
-                      </button>
-                    )}
-                  </div>
+                    {getDayChipLabel(dateKey, offset)}
+                    <span className="opacity-70">
+                      {count}/{AGENDA_SLOTS.length}
+                    </span>
+                  </button>
                 );
-              }
-              return renderTurnoCard(turno, isPastSlot);
-            })}
-          </section>
+              })}
+            </div>
+
+            {loadingTurnos ? (
+              <Loader />
+            ) : selectedDay === 'hist' ? (
+              <section className="flex max-w-5xl flex-col gap-5">
+                {historyGroups.length === 0 ? (
+                  <div className="admin-empty">
+                    <p className="font-bold">Todavía no hay publicaciones anteriores.</p>
+                    <p className="text-xs">
+                      Acá vas a ver todo lo que se fue publicando, día por día.
+                    </p>
+                  </div>
+                ) : (
+                  historyGroups.map((group) => (
+                    <div key={group.fecha} className="flex flex-col gap-2">
+                      <h2 className="font-display text-lg font-extrabold text-ink">
+                        {getLongDateLabel(group.fecha)}
+                      </h2>
+                      {group.turnos.map((turno) => renderTurnoCard(turno, true, true))}
+                    </div>
+                  ))
+                )}
+              </section>
+            ) : (
+              <section className="flex max-w-5xl flex-col gap-2">
+                {dayHours.map((hora) => {
+                  const turno = selectedDayTurnos.find((item) => item.hora === hora);
+                  const isPastSlot = isSlotPast(selectedDay, hora, now);
+                  if (!turno) {
+                    return (
+                      <div
+                        key={hora}
+                        className={`${ADMIN_CARD_CLASS} flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
+                          isPastSlot ? 'opacity-55' : ''
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="font-display text-lg font-extrabold text-ink/60">
+                            {hora}
+                          </span>
+                          <span className="text-sm font-semibold text-ink/45">Libre</span>
+                        </div>
+                        {!isPastSlot && (
+                          <button
+                            type="button"
+                            onClick={() => openReserveDialog(hora)}
+                            className={ADMIN_GHOST_BUTTON}
+                          >
+                            Reservar
+                          </button>
+                        )}
+                      </div>
+                    );
+                  }
+                  return renderTurnoCard(turno, isPastSlot);
+                })}
+              </section>
+            )}
+          </>
         )}
       </main>
 

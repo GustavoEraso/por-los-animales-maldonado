@@ -53,6 +53,10 @@ export interface Animal {
   litterName?: string;
   motherId?: string;
   fatherId?: string;
+  /** Timestamp when the case was created from the admin app (used by the notification bell). */
+  createdAt?: number;
+  /** Member email that created the case from the admin app. */
+  createdBy?: string;
 }
 
 interface ContactType {
@@ -131,7 +135,14 @@ export interface PrivateInfoType {
 }
 
 /** Operational case stages used by the admin quick case view. */
-export type CaseStage = 'rescatado' | 'veterinaria' | 'transito' | 'adopcion' | 'adoptado' | 'baja';
+export type CaseStage =
+  | 'rescatado'
+  | 'veterinaria'
+  | 'transito'
+  | 'adopcion'
+  | 'nodisp'
+  | 'adoptado'
+  | 'baja';
 
 /** Outcomes that can be recorded for an adoption follow-up event. */
 export type FollowUpOutcome = 'sinresp' | 'resp' | 'castr' | 'visita' | 'alerta' | 'otro';
@@ -217,30 +228,55 @@ export interface AccessRequestType {
 export interface NotificationPrefs {
   recordatorio: boolean;
   liberado: boolean;
-  urgentes: boolean;
-  seguimientos: boolean;
+  web: boolean;
+  urg: boolean;
+  caso: boolean;
   colab: boolean;
-  avisos: boolean;
+  chat: boolean;
+  adop: boolean;
+  lev: boolean;
+  ev: boolean;
+  seguimientos: boolean;
 }
 
-/** Push tokens and notification preferences for one team member. */
+/** Push tokens, preferences and seen markers for one team member. */
 export interface NotificationSettingsType {
   id: string;
   tokens: string[];
   prefs: NotificationPrefs;
+  /** Last seen timestamp per notification category. */
+  seen?: Record<string, number>;
   updatedAt: number;
 }
 
-/** Team notice shown in the admin activity feed. */
+/** Chat / notice shown in the team chat and notice bell. */
 export interface AvisoType {
   id: string;
   txt: string;
   urg: boolean;
-  tipo: 'aviso' | 'urgentes' | 'liberado' | 'web' | 'seguimiento';
+  tipo:
+    | 'aviso'
+    | 'urgentes'
+    | 'urg'
+    | 'chat'
+    | 'adop'
+    | 'lev'
+    | 'ev'
+    | 'liberado'
+    | 'web'
+    | 'seguimiento';
   animalId?: string;
   a: string;
   aName?: string;
   t: number;
+  /** Reply target, if this message quotes another chat message. */
+  re?: { id: string; n: string; txt: string };
+  /** Emoji reactions keyed by emoji, valued by list of member emails. */
+  reac?: Record<string, string[]>;
+  /** System message category (levantar / evento). */
+  kind?: 'lev' | 'ev' | 'caso' | 'adop' | '';
+  /** Related document ID for system messages (levantar item or event). */
+  ref?: string;
   /** Released slot document ID (when tipo is liberado). */
   turnoId?: string;
   /** Released slot date key YYYY-MM-DD (when tipo is liberado). */
@@ -249,7 +285,7 @@ export interface AvisoType {
   hora?: string;
 }
 
-export type TurnoEstado = 'reservado' | 'publicado' | 'nopub';
+export type TurnoEstado = 'reservado' | 'programado' | 'publicado' | 'nopub';
 
 /** Publication slot reserved in the admin agenda. */
 export interface TurnoType {
@@ -271,6 +307,10 @@ export interface TurnoType {
   nT?: number;
   /** User who marked the slot as not published. */
   nA?: string;
+  /** Timestamp when the slot was marked as scheduled. */
+  prT?: number;
+  /** User who marked the slot as scheduled. */
+  prA?: string;
 }
 
 export interface InsumoHistoryEntry {
@@ -333,6 +373,10 @@ export interface FinanceAccountType {
   nombre: string;
   inicial: number;
   desde: string;
+  moneda?: 'UYU' | 'USD';
+  soloEgresos?: boolean;
+  orden?: number;
+  ejemplo?: boolean;
   a?: string;
   t?: number;
 }
@@ -350,6 +394,7 @@ export interface FinanceMovementType {
   cuentaId: string;
   prov?: string;
   animalId?: string;
+  vet?: string;
   comprobante?: Img;
   pdfs?: PdfMetadata[];
   link?: string;
@@ -358,6 +403,185 @@ export interface FinanceMovementType {
   t: number;
   colabId?: string;
   transactionId?: string;
+}
+
+/** Item that needs to be picked up (donation or transfer). */
+export interface LevantarType {
+  id: string;
+  que: string;
+  donde?: string;
+  contacto?: string;
+  tel?: string;
+  llevar?: string;
+  animalId?: string;
+  fecha?: string;
+  nota?: string;
+  urg?: boolean;
+  estado: 'pendiente' | 'hecho';
+  toma?: string;
+  tomaName?: string;
+  hA?: string;
+  hName?: string;
+  hT?: number;
+  a: string;
+  aName?: string;
+  t: number;
+}
+
+/** Adoption fair or community event. */
+export interface JornadaType {
+  id: string;
+  titulo: string;
+  fecha: string;
+  desde?: string;
+  hasta?: string;
+  lugar?: string;
+  notas?: string;
+  flyer?: Img;
+  a: string;
+  aName?: string;
+  t: number;
+}
+
+/** Person or animal attached to an event. */
+export interface JornadaPartType {
+  id: string;
+  jor: string;
+  tipo: 'persona' | 'animal';
+  va?: 'si' | 'no';
+  nota?: string;
+  animalId?: string;
+  nombre?: string;
+  lleva?: string;
+  llevaA?: string;
+  llevaTel?: string;
+  trae?: string;
+  traeA?: string;
+  traeTel?: string;
+  a: string;
+  aName?: string;
+  t: number;
+}
+
+/** Fundraiser cup design. */
+export interface TazaType {
+  id: string;
+  nombre: string;
+  precio: number;
+  ini: number;
+  orden?: number;
+}
+
+/** Cup sale record. */
+export interface TazaVentaType {
+  id: string;
+  dis: string;
+  n: number;
+  para?: string;
+  pagado: boolean;
+  donde?: string;
+  dondeTxt?: string;
+  dondeNom?: string;
+  monto: number;
+  nota?: string;
+  a: string;
+  aName?: string;
+  t: number;
+  pA?: string;
+  pName?: string;
+  pT?: number;
+  entregada?: boolean;
+  eA?: string;
+  eName?: string;
+  eT?: number;
+}
+
+/** Veterinary clinic account profile. */
+export interface VetType {
+  id: string;
+  nombre: string;
+  contacto?: string;
+  situacion?: string;
+  aviso?: string;
+  consulta?: string;
+  internacion?: string;
+  urgencias?: string;
+  cc?: string;
+  formaPago?: string;
+  procedimiento?: string;
+  factura?: string;
+  notas?: string;
+  detalle?: boolean;
+  orden?: number;
+  a?: string;
+  t?: number;
+}
+
+export type VetMovementKind = 'gasto' | 'pago' | 'entrega' | 'nc';
+
+/** Veterinary current-account movement. */
+export interface VetMovementType {
+  id: string;
+  vet: string;
+  tipo: VetMovementKind;
+  monto: number;
+  fecha: string;
+  animal?: string;
+  resp?: string;
+  detalle?: string;
+  animalId?: string;
+  liq?: string;
+  doc?: string;
+  nota?: string;
+  origen?: string;
+  movId?: string;
+  desdeMov?: boolean;
+  a?: string;
+  aName?: string;
+  t?: number;
+}
+
+/** Per-animal vaccine request state. Stored with the animal ID as document ID. */
+export interface VaccineRecordType {
+  id: string;
+  animalId: string;
+  estado: 'pedir' | 'pedida' | 'recibida' | 'no';
+  fecha?: string;
+  fRec?: string;
+  a?: string;
+  aName?: string;
+  t?: number;
+}
+
+/** Manually tracked litter for vaccine requests. */
+export interface VaccineLitterType {
+  id: string;
+  camada: string;
+  fecha: string;
+  cant: number;
+  resp?: string;
+  pedido?: string;
+  retiro?: string;
+  nota?: string;
+  casos?: string[];
+  a?: string;
+  aName?: string;
+  pA?: string;
+  pAName?: string;
+  t?: number;
+}
+
+/** Config doc at config/vetSettings. */
+export interface VetSettingsType {
+  protocolo?: string[];
+}
+
+/** Config doc at config/vaccineSettings. */
+export interface VaccineSettingsType {
+  mails?: string;
+  desde_mail?: string;
+  desde?: number;
+  ultimo?: string;
 }
 
 /** Config doc stored at config/colab. */
@@ -522,7 +746,16 @@ export interface CollectionsType {
     | 'insumos'
     | 'colab'
     | 'financeAccounts'
-    | 'financeMovements';
+    | 'financeMovements'
+    | 'levantar'
+    | 'jornadas'
+    | 'jparts'
+    | 'tazas'
+    | 'tazaVentas'
+    | 'vets'
+    | 'vetMovements'
+    | 'vaccineRecords'
+    | 'vaccineLitters';
 }
 
 // ---------------------------------------------------------------------------

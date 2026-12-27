@@ -4,10 +4,15 @@ import type { NotificationPrefs } from '@/types';
 export const NOTIFICATION_DEFAULTS: NotificationPrefs = {
   recordatorio: true,
   liberado: true,
-  urgentes: true,
-  seguimientos: true,
+  web: true,
+  urg: true,
+  caso: true,
   colab: true,
-  avisos: false,
+  chat: false,
+  adop: false,
+  lev: false,
+  ev: false,
+  seguimientos: true,
 };
 
 export interface NotificationOption {
@@ -30,14 +35,34 @@ export const NOTIFICATION_OPTIONS: NotificationOption[] = [
     description: 'Para tomarlo con un toque',
   },
   {
-    key: 'urgentes',
-    title: 'Avisos urgentes del equipo',
+    key: 'web',
+    title: 'Novedades de la web',
+    description: 'Cambios de publicación',
+  },
+  {
+    key: 'urg',
+    title: 'Mensajes urgentes del chat',
     description: '',
   },
   {
-    key: 'seguimientos',
-    title: 'Seguimientos que tocan hoy',
-    description: 'Un resumen por la mañana',
+    key: 'caso',
+    title: 'Casos nuevos',
+    description: '',
+  },
+  {
+    key: 'adop',
+    title: 'Adopciones y bajas',
+    description: '',
+  },
+  {
+    key: 'lev',
+    title: 'Cosas para levantar',
+    description: '',
+  },
+  {
+    key: 'ev',
+    title: 'Eventos nuevos',
+    description: '',
   },
   {
     key: 'colab',
@@ -46,8 +71,13 @@ export const NOTIFICATION_OPTIONS: NotificationOption[] = [
     financeOnly: true,
   },
   {
-    key: 'avisos',
-    title: 'Todos los avisos del equipo',
+    key: 'chat',
+    title: 'Todos los mensajes del chat',
     description: 'Incluye los que no son urgentes',
+  },
+  {
+    key: 'seguimientos',
+    title: 'Seguimientos que tocan hoy',
+    description: 'Un resumen por la mañana',
   },
 ];

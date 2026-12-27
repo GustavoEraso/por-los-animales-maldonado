@@ -11,6 +11,7 @@ import { generateLitterId } from '@/lib/generateLitterId';
 import { auth } from '@/firebase';
 import { handlePromiseToast, handleToast } from '@/lib/handleToast';
 import { revalidateAnimalCache } from '@/lib/revalidateCache';
+import { notifyPlamEvent } from '@/lib/plamNotify';
 import { getFirestoreDocById } from '@/lib/firebase/getFirestoreDocById';
 import { createTimestamp } from '@/lib/dateUtils';
 import { logger } from '@/lib/logger';
@@ -425,6 +426,8 @@ export function useCreateAnimal(): UseCreateAnimalReturn {
       ...(motherId ? { motherId } : {}),
       ...(fatherId ? { fatherId } : {}),
       ...(isAddingSibling ? { litterId: qpLitterId, litterName: qpLitterName } : {}),
+      createdAt: createTimestamp(),
+      createdBy: auth.currentUser?.email?.toLowerCase() || '',
     };
     const newPrivateInfo: PrivateInfoType = {
       ...privateInfo,
@@ -505,6 +508,7 @@ export function useCreateAnimal(): UseCreateAnimalReturn {
     await flushPendingImageDeletes();
 
     await revalidateAnimalCache(id);
+    void notifyPlamEvent('caso', id);
     resetForm();
     router.replace('/plam-admin/animales');
   };
@@ -581,6 +585,8 @@ export function useCreateAnimal(): UseCreateAnimalReturn {
         litterName,
         ...(motherId ? { motherId } : {}),
         ...(fatherId ? { fatherId } : {}),
+        createdAt: createTimestamp(),
+        createdBy: auth.currentUser?.email?.toLowerCase() || '',
       };
 
       const newPrivateInfo: PrivateInfoType = {
@@ -663,6 +669,7 @@ export function useCreateAnimal(): UseCreateAnimalReturn {
     await flushPendingImageDeletes();
 
     await revalidateAnimalCache();
+    if (memberIds[0]) void notifyPlamEvent('caso', memberIds[0]);
     resetForm();
     router.replace('/plam-admin/animales');
   };
