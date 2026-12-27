@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
 import { AnimalTransactionType, PrivateInfoType, UserType } from '@/types';
 import { FIELD_ERROR_MESSAGES, FormErrors } from '../crear/constants';
 import { createTimestamp } from '@/lib/dateUtils';
@@ -34,6 +35,8 @@ export default function PrivateInfoFields({
   handlePrivateInfoChange,
   formatMillisForInputDate,
 }: PrivateInfoFieldsProps): React.ReactElement {
+  const { checkIsAdmin } = useAuth();
+  const isAdmin = checkIsAdmin();
   const [users, setUsers] = useState<UserType[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
   const [usersOpen, setUsersOpen] = useState(false);
@@ -66,89 +69,91 @@ export default function PrivateInfoFields({
   return (
     <section className="flex flex-col gap-4 bg-paper p-2 rounded-2xl">
       <h3 className="font-semibold text-center">Datos privados del Animal</h3>
-      <label className="flex flex-col font-bold gap-1">
-        Responsable:
-        {usersLoading ? (
-          <p className="text-xs text-ink/50 py-1 font-normal">Cargando...</p>
-        ) : (
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => setUsersOpen(!usersOpen)}
-              className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-left flex items-center justify-between font-normal"
-            >
-              <span>
-                {privateInfo.caseManager?.length
-                  ? (users.find((u) => u.id === privateInfo.caseManager![0])?.name ??
-                    privateInfo.caseManager![0])
-                  : 'Seleccionar responsable'}
-              </span>
-              <span className="text-xs text-ink/50 ml-2">{usersOpen ? '▲' : '▼'}</span>
-            </button>
-            {usersOpen && (
-              <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-48 overflow-y-auto">
-                {users
-                  .filter((u) => u.role !== 'user')
-                  .map((user) => (
-                    <button
-                      key={user.id}
-                      type="button"
-                      onClick={() => {
-                        setPrivateInfo((prev) => ({ ...prev, caseManager: [user.id] }));
-                        setShowOtherCaseManager(false);
-                        setUsersOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 transition-colors border-2 ${
-                        privateInfo.caseManager?.includes(user.id)
-                          ? 'bg-green-forest/15 border-green-forest/30'
-                          : 'border-transparent hover:bg-green-forest/10'
-                      }`}
-                    >
-                      <span className="block text-sm font-medium text-ink">{user.name}</span>
-                      <span className="block text-xs text-ink/60">{user.id}</span>
-                    </button>
-                  ))}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPrivateInfo((prev) => ({ ...prev, caseManager: [] }));
-                    setShowOtherCaseManager(true);
-                    setUsersOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 transition-colors border-2 ${
-                    showOtherCaseManager
-                      ? 'bg-green-forest/15 border-green-forest/30'
-                      : 'border-transparent hover:bg-green-forest/10'
-                  }`}
-                >
-                  <span className="block text-sm font-medium text-ink">Otro</span>
-                  <span className="block text-xs text-ink/60">Escribir nombre manualmente</span>
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-        {showOtherCaseManager && (
-          <>
-            <input
-              className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 font-normal mt-1"
-              type="text"
-              placeholder="Nombre del responsable"
-              value={privateInfo.caseManager?.[0] || ''}
-              onChange={(e) =>
-                setPrivateInfo((prev) => ({
-                  ...prev,
-                  caseManager: e.target.value ? [e.target.value] : [],
-                }))
-              }
-              required
-            />
-            <p className="text-xs text-ink/80 mt-1 font-normal">
-              Conviene seleccionar de la lista.
-            </p>
-          </>
-        )}
-      </label>
+      {isAdmin && (
+        <label className="flex flex-col font-bold gap-1">
+          Responsable:
+          {usersLoading ? (
+            <p className="text-xs text-ink/50 py-1 font-normal">Cargando...</p>
+          ) : (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setUsersOpen(!usersOpen)}
+                className="w-full p-2 border-2 border-green-dark bg-paper-light rounded-2xl text-left flex items-center justify-between font-normal"
+              >
+                <span>
+                  {privateInfo.caseManager?.length
+                    ? (users.find((u) => u.id === privateInfo.caseManager![0])?.name ??
+                      privateInfo.caseManager![0])
+                    : 'Seleccionar responsable'}
+                </span>
+                <span className="text-xs text-ink/50 ml-2">{usersOpen ? '▲' : '▼'}</span>
+              </button>
+              {usersOpen && (
+                <div className="absolute z-10 w-full mt-1 border-2 border-green-dark bg-paper-light rounded-2xl shadow-sticker-lg max-h-48 overflow-y-auto">
+                  {users
+                    .filter((u) => u.role !== 'user')
+                    .map((user) => (
+                      <button
+                        key={user.id}
+                        type="button"
+                        onClick={() => {
+                          setPrivateInfo((prev) => ({ ...prev, caseManager: [user.id] }));
+                          setShowOtherCaseManager(false);
+                          setUsersOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-2 transition-colors border-2 ${
+                          privateInfo.caseManager?.includes(user.id)
+                            ? 'bg-green-forest/15 border-green-forest/30'
+                            : 'border-transparent hover:bg-green-forest/10'
+                        }`}
+                      >
+                        <span className="block text-sm font-medium text-ink">{user.name}</span>
+                        <span className="block text-xs text-ink/60">{user.id}</span>
+                      </button>
+                    ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrivateInfo((prev) => ({ ...prev, caseManager: [] }));
+                      setShowOtherCaseManager(true);
+                      setUsersOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 transition-colors border-2 ${
+                      showOtherCaseManager
+                        ? 'bg-green-forest/15 border-green-forest/30'
+                        : 'border-transparent hover:bg-green-forest/10'
+                    }`}
+                  >
+                    <span className="block text-sm font-medium text-ink">Otro</span>
+                    <span className="block text-xs text-ink/60">Escribir nombre manualmente</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+          {showOtherCaseManager && (
+            <>
+              <input
+                className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2 font-normal mt-1"
+                type="text"
+                placeholder="Nombre del responsable"
+                value={privateInfo.caseManager?.[0] || ''}
+                onChange={(e) =>
+                  setPrivateInfo((prev) => ({
+                    ...prev,
+                    caseManager: e.target.value ? [e.target.value] : [],
+                  }))
+                }
+                required
+              />
+              <p className="text-xs text-ink/80 mt-1 font-normal">
+                Conviene seleccionar de la lista.
+              </p>
+            </>
+          )}
+        </label>
+      )}
 
       <label className="flex flex-col font-bold gap-1">
         Nombre del contacto (transitorio/adoptante):

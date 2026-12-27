@@ -64,7 +64,13 @@ service cloud.firestore {
 
     /* ───── 3) animalPrivateInfo ───── */
     match /animalPrivateInfo/{id} {
-      allow read, write: if isRescuer();
+      allow read: if isRescuer();
+      allow create, delete: if isRescuer();
+      allow update: if isRescuer()
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['caseManager'])
+          || isAdmin()
+        );
     }
 
     /* ───── 4) animalTransactions ───── */

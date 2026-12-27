@@ -8,6 +8,7 @@ import {
   UserType,
 } from '@/types';
 import { auth } from '@/firebase';
+import { useAuth } from '@/contexts/AuthContext';
 import { postFirestoreData } from '@/lib/firebase/postFirestoreData';
 import { getFirestoreDocById } from '@/lib/firebase/getFirestoreDocById';
 import { postTransactionData } from '@/lib/firebase/dashboardAnalytics';
@@ -44,6 +45,8 @@ export default function AnimalPrivateInfoSection({
   setPrivateInfo,
   setAllAnimalTransactions,
 }: AnimalPrivateInfoSectionProps): React.ReactElement {
+  const { checkIsAdmin } = useAuth();
+  const isAdmin = checkIsAdmin();
   const [newNote, setNewNote] = useState<string>('');
   const [addNoteModalOpen, setAddNoteModalOpen] = useState<boolean>(false);
   const [editingNotes, setEditingNotes] = useState<Set<number>>(new Set());
@@ -128,6 +131,7 @@ export default function AnimalPrivateInfoSection({
   };
 
   const handleSaveCaseManager = async (): Promise<void> => {
+    if (!isAdmin) return;
     setEditCaseManagerOpen(false);
     const current = normalizeManager(privateInfo.caseManager);
     const updated = [...new Set(selectedCaseManagers)].filter(Boolean);
@@ -551,18 +555,20 @@ export default function AnimalPrivateInfoSection({
                 <span className="text-xs text-ink/80 ml-2">Conviene seleccionar de la lista</span>
               )}
             </p>
-            <button
-              className="bg-green-dark text-paper-light px-2 py-1 rounded-2xl text-sm hover:bg-green-dark transition flex items-center gap-1"
-              title="Cambiar responsable del caso"
-              onClick={() => {
-                setSelectedCaseManagers([...normalizeManager(caseManager)]);
-                setOtherManagerInput('');
-                setEditCaseManagerOpen(true);
-              }}
-            >
-              <EditIcon size={16} />
-              <span className="hidden sm:inline">Cambiar</span>
-            </button>
+            {isAdmin && (
+              <button
+                className="bg-green-dark text-paper-light px-2 py-1 rounded-2xl text-sm hover:bg-green-dark transition flex items-center gap-1"
+                title="Cambiar responsable del caso"
+                onClick={() => {
+                  setSelectedCaseManagers([...normalizeManager(caseManager)]);
+                  setOtherManagerInput('');
+                  setEditCaseManagerOpen(true);
+                }}
+              >
+                <EditIcon size={16} />
+                <span className="hidden sm:inline">Cambiar</span>
+              </button>
+            )}
           </div>
         )}
         <div className="bg-sun p-3 rounded-2xl flex items-center justify-between">
@@ -781,7 +787,7 @@ export default function AnimalPrivateInfoSection({
       <Modal
         buttonStyles="hidden"
         buttonText=""
-        isOpen={editCaseManagerOpen}
+        isOpen={isAdmin && editCaseManagerOpen}
         setIsOpen={setEditCaseManagerOpen}
       >
         <section className="flex flex-col items-center justify-center bg-paper w-full h-full p-6 gap-4 text-left">

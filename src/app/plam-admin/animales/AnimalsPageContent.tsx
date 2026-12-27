@@ -3,7 +3,10 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Animal } from '@/types';
+import { Animal, PrivateInfoType, UserType } from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
+import { useFirestoreCollection } from '@/hooks/useFirestoreCollection';
+import { normalizeManager } from '@/lib/data/seguimientos';
 import { compareId } from '@/lib/compareId';
 import FloatButton from '@/elements/FloatButton';
 
@@ -35,6 +38,31 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
   const router = useRouter();
   const searchParams = useSearchParams();
   const gridRef = useRef<HTMLDivElement>(null);
+  const { checkIsAdmin } = useAuth();
+  const isAdmin = checkIsAdmin();
+  const { items: privateInfos } = useFirestoreCollection<PrivateInfoType>('animalPrivateInfo', {
+    limitCount: 2000,
+    enabled: isAdmin,
+  });
+  const { items: users } = useFirestoreCollection<UserType>('authorizedEmails', {
+    limitCount: 200,
+    enabled: isAdmin,
+  });
+  const responsibleByAnimalId = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!isAdmin) return map;
+    const userNameByEmail = new Map<string, string>();
+    users.forEach((user) => userNameByEmail.set(user.id.toLowerCase(), user.name || ''));
+    privateInfos.forEach((privateInfo) => {
+      const managers = normalizeManager(privateInfo.caseManager);
+      if (managers.length === 0) return;
+      map.set(
+        privateInfo.id,
+        managers.map((manager) => userNameByEmail.get(manager.toLowerCase()) || manager).join(', ')
+      );
+    });
+    return map;
+  }, [isAdmin, privateInfos, users]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -335,6 +363,7 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
                 adminView
                 animal={animal}
                 href={`/plam-admin/animales/${animal.id}`}
+                responsible={isAdmin ? responsibleByAnimalId.get(animal.id) : undefined}
               />
             ))}
           </div>
@@ -412,6 +441,11 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
                         {animal.litterId && (
                           <span className="ml-1 bg-sun/25 text-ink text-xs px-1.5 py-0.5 rounded-2xl">
                             🐾 {animal.litterName || 'Camada'}
+                          </span>
+                        )}
+                        {isAdmin && responsibleByAnimalId.get(animal.id) && (
+                          <span className="mt-1 block text-xs font-semibold text-ink/60">
+                            Responsable: {responsibleByAnimalId.get(animal.id)}
                           </span>
                         )}
                       </td>

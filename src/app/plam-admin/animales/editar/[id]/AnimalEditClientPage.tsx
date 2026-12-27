@@ -1,6 +1,16 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Animal, Img, AnimalTransactionType, CompatibilityType, PrivateInfoType } from '@/types';
+import {
+  Animal,
+  Img,
+  AnimalTransactionType,
+  CompatibilityType,
+  PrivateInfoType,
+  UserType,
+} from '@/types';
+import { useAuth } from '@/contexts/AuthContext';
+import { useFirestoreCollection } from '@/hooks/useFirestoreCollection';
+import { normalizeManager } from '@/lib/data/seguimientos';
 import { deleteImage } from '@/lib/deleteIgame';
 import { postFirestoreData } from '@/lib/firebase/postFirestoreData';
 import { postTransactionData } from '@/lib/firebase/dashboardAnalytics';
@@ -81,6 +91,12 @@ export default function AnimalEditClientPage({
 }: AnimalEditClientPageProps): React.ReactElement {
   const router = useRouter();
   const currentId = animalId;
+  const { checkIsAdmin } = useAuth();
+  const isAdmin = checkIsAdmin();
+  const { items: users } = useFirestoreCollection<UserType>('authorizedEmails', {
+    limitCount: 200,
+    enabled: isAdmin,
+  });
 
   /** Applies sentinel defaults for seguimiento denormalized fields
    *  to avoid false-positive change detections against older Firestore docs. */
@@ -124,6 +140,8 @@ export default function AnimalEditClientPage({
       kids: 'no_se',
     }
   );
+  const currentCaseManagerId = normalizeManager(privateInfo.caseManager)[0] || '';
+  const selectableCaseManagers = users.filter((user) => user.role !== 'user');
 
   function formatMillisForInputDate(millis: number): string {
     const date = new Date(millis);
@@ -546,16 +564,33 @@ export default function AnimalEditClientPage({
           {animal.status && (
             <section className="bg-paper p-2 rounded-2xl">
               <h3 className="font-semibold text-center">Datos privados del Animal</h3>
-              <label className="flex flex-col font-bold gap-1">
-                Responsable:
-                <input
-                  className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
-                  type="text"
-                  name="caseManager"
-                  value={privateInfo.caseManager}
-                  onChange={handlePrivateInfoChange}
-                />
-              </label>
+              {isAdmin && (
+                <label className="flex flex-col font-bold gap-1">
+                  Responsable:
+                  <select
+                    className="outline-2 bg-paper-light outline-ink/10 rounded-2xl p-2"
+                    value={currentCaseManagerId}
+                    onChange={(event) => {
+                      const nextManager = event.target.value;
+                      setPrivateInfo((prev) => ({
+                        ...prev,
+                        caseManager: nextManager ? [nextManager] : [],
+                      }));
+                    }}
+                  >
+                    <option value="">Sin responsable</option>
+                    {selectableCaseManagers.map((user) => (
+                      <option key={user.id} value={user.id}>
+                        {user.name} ({user.id})
+                      </option>
+                    ))}
+                    {currentCaseManagerId &&
+                      !selectableCaseManagers.some((user) => user.id === currentCaseManagerId) && (
+                        <option value={currentCaseManagerId}>{currentCaseManagerId}</option>
+                      )}
+                  </select>
+                </label>
+              )}
 
               <label className="flex flex-col font-bold">
                 Patologías:

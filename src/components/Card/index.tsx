@@ -25,10 +25,12 @@ export default function Card({
   animal,
   href,
   adminView,
+  responsible,
 }: {
   animal: Animal;
   href?: string;
   adminView?: boolean;
+  responsible?: string;
 }): React.ReactElement {
   const { id, name, gender, lifeStage, images, status } = animal;
   const img = images?.[0] ?? {
@@ -128,6 +130,15 @@ export default function Card({
             <span className="w-fit rounded-full bg-paper px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-ink/60">
               ID: {animal.id}
             </span>
+          )}
+
+          {adminView && responsible && (
+            <p className="text-xs font-semibold text-ink/70">
+              <span className="font-extrabold uppercase tracking-wide text-ink/45">
+                Responsable:
+              </span>{' '}
+              {responsible}
+            </p>
           )}
 
           {status !== 'fallecido' && (
