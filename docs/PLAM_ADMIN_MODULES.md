@@ -55,9 +55,10 @@ Everything runs on Vercel + Firebase Spark (no Cloud Functions, no Cloud Schedul
   messages using a service account JWT signed with Node `crypto` (no `firebase-admin`
   dependency). Notification preferences live in `notificationSettings/{email}` (`prefs` and
   `seen` markers for the `/plam-admin/para-vos` bell).
-- `GET/POST /api/plam/cron`: protected by `CRON_SECRET`. Runs 30 minute agenda reminders and
-  the daily follow-up summary (once per day after 9:05 in America/Montevideo). Call it every
-  5 minutes with a free external scheduler such as cron-job.org:
+- `GET/POST /api/plam/cron`: protected by `CRON_SECRET`. Runs agenda reminders (within 35
+  minutes of the slot) and the daily follow-up summary (once per day after 9:05 in
+  America/Montevideo). Call it every 10 minutes with a free external scheduler such as
+  cron-job.org:
   `https://www.porlosanimalesmaldonado.org/api/plam/cron?secret=<CRON_SECRET>` (or send the
   secret via `x-cron-secret` / `Authorization: Bearer`).
 

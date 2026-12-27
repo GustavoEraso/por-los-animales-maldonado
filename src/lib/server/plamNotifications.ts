@@ -505,7 +505,7 @@ export async function handleColabCreated(colabId: string): Promise<number> {
 
 /**
  * Runs scheduled notifications:
- * - 30 minute agenda reminders (safe to call every 5 minutes).
+ * - Agenda reminders within 35 minutes of the slot (safe to call every 10 minutes).
  * - Daily adoption follow-up summary once per day after 9:05 in Montevideo.
  *
  * @returns Counters for observability

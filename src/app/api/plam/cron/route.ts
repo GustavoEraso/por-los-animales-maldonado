@@ -23,7 +23,7 @@ function getProvidedSecret(request: NextRequest): string {
 /**
  * GET/POST /api/plam/cron
  *
- * Runs agenda reminders (safe every 5 minutes) and the daily follow-up summary
+ * Runs agenda reminders (safe every 10 minutes) and the daily follow-up summary
  * once per day after 9:05 in America/Montevideo. Protected by CRON_SECRET via
  * `x-cron-secret`, `Authorization: Bearer <secret>` or `?secret=`.
  */
