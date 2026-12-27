@@ -128,21 +128,7 @@ export interface PrivateInfoType {
   currentAdopterApplicantId?: string;
   /** Last follow-up outcome recorded from the admin app. */
   lastFollowUpOutcome?: FollowUpOutcome;
-  /** Operational case stage used by the admin "Casos" view. */
-  caseStage?: CaseStage;
-  /** Zone or neighborhood of the case. */
-  zona?: string;
 }
-
-/** Operational case stages used by the admin quick case view. */
-export type CaseStage =
-  | 'rescatado'
-  | 'veterinaria'
-  | 'transito'
-  | 'adopcion'
-  | 'nodisp'
-  | 'adoptado'
-  | 'baja';
 
 /** Outcomes that can be recorded for an adoption follow-up event. */
 export type FollowUpOutcome = 'sinresp' | 'resp' | 'castr' | 'visita' | 'alerta' | 'otro';
@@ -233,7 +219,6 @@ export interface NotificationPrefs {
   caso: boolean;
   colab: boolean;
   chat: boolean;
-  adop: boolean;
   lev: boolean;
   ev: boolean;
   seguimientos: boolean;
@@ -254,17 +239,7 @@ export interface AvisoType {
   id: string;
   txt: string;
   urg: boolean;
-  tipo:
-    | 'aviso'
-    | 'urgentes'
-    | 'urg'
-    | 'chat'
-    | 'adop'
-    | 'lev'
-    | 'ev'
-    | 'liberado'
-    | 'web'
-    | 'seguimiento';
+  tipo: 'aviso' | 'urgentes' | 'urg' | 'chat' | 'lev' | 'ev' | 'liberado' | 'web' | 'seguimiento';
   animalId?: string;
   a: string;
   aName?: string;
@@ -274,7 +249,7 @@ export interface AvisoType {
   /** Emoji reactions keyed by emoji, valued by list of member emails. */
   reac?: Record<string, string[]>;
   /** System message category (levantar / evento). */
-  kind?: 'lev' | 'ev' | 'caso' | 'adop' | '';
+  kind?: 'lev' | 'ev' | 'caso' | '';
   /** Related document ID for system messages (levantar item or event). */
   ref?: string;
   /** Released slot document ID (when tipo is liberado). */
@@ -541,29 +516,14 @@ export interface VetMovementType {
   t?: number;
 }
 
-/** Per-animal vaccine request state. Stored with the animal ID as document ID. */
-export interface VaccineRecordType {
-  id: string;
-  animalId: string;
-  estado: 'pedir' | 'pedida' | 'recibida' | 'no';
-  fecha?: string;
-  fRec?: string;
-  a?: string;
-  aName?: string;
-  t?: number;
-}
-
-/** Manually tracked litter for vaccine requests. */
+/** Vaccine request state tracked for a real animal litter. */
 export interface VaccineLitterType {
   id: string;
-  camada: string;
-  fecha: string;
-  cant: number;
-  resp?: string;
+  litterKey: string;
+  litterId?: string;
   pedido?: string;
   retiro?: string;
   nota?: string;
-  casos?: string[];
   a?: string;
   aName?: string;
   pA?: string;
@@ -754,7 +714,6 @@ export interface CollectionsType {
     | 'tazaVentas'
     | 'vets'
     | 'vetMovements'
-    | 'vaccineRecords'
     | 'vaccineLitters';
 }
 

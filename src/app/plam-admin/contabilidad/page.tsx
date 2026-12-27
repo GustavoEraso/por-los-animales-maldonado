@@ -128,7 +128,6 @@ function ContabilidadContent(): React.ReactElement {
   const [formAccountId, setFormAccountId] = useState<string>('');
   const [formProvider, setFormProvider] = useState<string>('');
   const [formAnimalId, setFormAnimalId] = useState<string>('');
-  const [formVetId, setFormVetId] = useState<string>('');
   const [formLink, setFormLink] = useState<string>('');
   const [formReceipt, setFormReceipt] = useState<Img | undefined>(undefined);
   const [formPdfs, setFormPdfs] = useState<PdfMetadata[]>([]);
@@ -316,7 +315,6 @@ function ContabilidadContent(): React.ReactElement {
     setFormAccountId(accounts[0]?.id || '');
     setFormProvider('');
     setFormAnimalId('');
-    setFormVetId('');
     setFormLink('');
     setFormReceipt(undefined);
     setFormPdfs([]);
@@ -347,7 +345,6 @@ function ContabilidadContent(): React.ReactElement {
     setFormAccountId(movement.cuentaId || accounts[0]?.id || '');
     setFormProvider(movement.prov || '');
     setFormAnimalId(movement.animalId || '');
-    setFormVetId(movement.vet || '');
     setFormLink(movement.link || '');
     setFormReceipt(movement.comprobante);
     setFormPdfs(movement.pdfs || []);
@@ -430,7 +427,7 @@ function ContabilidadContent(): React.ReactElement {
       cuentaId: formAccountId,
       prov: formProvider.trim(),
       animalId: formAnimalId,
-      vet: formVetId,
+      vet: editingMovement?.vet || '',
       comprobante: formReceipt,
       pdfs: formPdfs,
       link: safeLink,
@@ -519,46 +516,17 @@ function ContabilidadContent(): React.ReactElement {
         });
       }
 
-      const linkedVetMovement = vetMovements.find(
-        (vetMovement) => vetMovement.movId === movementId
-      );
-      if (movementForm.tipo === 'pago' && formVetId) {
-        if (linkedVetMovement) {
-          await updateDoc(doc(db, 'vetMovements', linkedVetMovement.id), {
-            vet: formVetId,
-            monto: amount,
-            fecha: data.fecha,
-            detalle: data.concepto || '',
-            animalId: formAnimalId,
-            movId: movementId,
-            desdeMov: linkedVetMovement.desdeMov ?? true,
-          });
-        } else {
-          await postFirestoreData({
-            data: {
-              vet: formVetId,
-              tipo: 'pago',
-              monto: amount,
-              fecha: data.fecha,
-              detalle: data.concepto || '',
-              animalId: formAnimalId,
-              resp: '',
-              movId: movementId,
-              desdeMov: true,
-              a: currentUser.id,
-              aName: currentUser.name,
-              t: Date.now(),
-            },
-            currentCollection: 'vetMovements',
-            id: generateId(),
-          });
-        }
-      } else if (linkedVetMovement) {
-        if (linkedVetMovement.desdeMov) {
-          await deleteFirestoreData({ collection: 'vetMovements', docId: linkedVetMovement.id });
-        } else {
-          await updateDoc(doc(db, 'vetMovements', linkedVetMovement.id), { movId: '' });
-        }
+      const linkedVetMovement = editingMovement?.vet
+        ? vetMovements.find((vetMovement) => vetMovement.movId === movementId)
+        : undefined;
+      if (editingMovement?.vet && linkedVetMovement) {
+        await updateDoc(doc(db, 'vetMovements', linkedVetMovement.id), {
+          monto: amount,
+          fecha: data.fecha,
+          detalle: data.concepto || '',
+          animalId: formAnimalId,
+          movId: movementId,
+        });
       }
       setMovementForm(null);
     } catch (error) {
@@ -1145,28 +1113,6 @@ function ContabilidadContent(): React.ReactElement {
                 ))}
               </select>
             </div>
-            {movementForm.tipo === 'pago' && vets.length > 0 && (
-              <div>
-                <label htmlFor="movement-vet" className={ADMIN_LABEL_CLASS}>
-                  ¿Es un pago a una veterinaria?
-                </label>
-                <select
-                  id="movement-vet"
-                  value={formVetId}
-                  onChange={(event) => setFormVetId(event.target.value)}
-                  className={ADMIN_SELECT_CLASS}
-                >
-                  <option value="">No</option>
-                  {[...vets]
-                    .sort((firstVet, secondVet) => (firstVet.orden || 99) - (secondVet.orden || 99))
-                    .map((vet) => (
-                      <option key={vet.id} value={vet.id}>
-                        {vet.nombre}
-                      </option>
-                    ))}
-                </select>
-              </div>
-            )}
             {movementForm.mode === 'create' && movementForm.tipo === 'pago' && formAnimalId && (
               <label className="flex cursor-pointer items-center gap-2 text-sm font-extrabold text-ink">
                 <input

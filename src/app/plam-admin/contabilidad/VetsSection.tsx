@@ -1123,7 +1123,7 @@ export default function VetsSection({
             </dl>
             {selectedMovement.animalId && (
               <Link
-                href={`/plam-admin/casos?animal=${selectedMovement.animalId}`}
+                href={`/plam-admin/animales/${selectedMovement.animalId}`}
                 prefetch={false}
                 className={ADMIN_SMALL_BUTTON}
               >

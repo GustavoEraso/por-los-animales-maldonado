@@ -253,7 +253,7 @@ export default function LineaTiempoPage() {
             </Link>
             <div className="flex items-center gap-2 rounded-2xl p-2 bg-sun">
               <CalendarIcon size="md" className="text-ink/70" title="Calendario de adopciones" />
-              <h4 className="text-2xl font-bold underline">Eventos</h4>
+              <h4 className="text-2xl font-bold underline">Historial</h4>
             </div>
           </div>
         </div>

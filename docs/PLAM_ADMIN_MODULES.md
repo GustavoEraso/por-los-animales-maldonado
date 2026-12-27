@@ -5,17 +5,17 @@ standalone PLAM PWA, using the existing Next.js app, Firebase project and design
 
 ## Modules
 
-| Route                        | Access          | Purpose                                                                                                                                                                                                                                                             |
-| ---------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/plam-admin/casos`          | `rescatista+`   | Operational case list built on top of `animals` + `animalPrivateInfo` (no duplicate case collection). Quick stage/zone updates, `nodisp` stage, litter creation, web visibility alerts and a combined timeline (with vet costs + vaccine status for finance users). |
-| `/plam-admin/avisos`         | `rescatista+`   | Team chat with urgent messages, replies, reactions, animal linking, pending pickup/event chips and live updates.                                                                                                                                                    |
-| `/plam-admin/para-vos`       | `rescatista+`   | In-app notification center: new cases, receipts, chat, pickups, events, adoptions and due follow-ups since the last visit, plus category toggles.                                                                                                                   |
-| `/plam-admin/agenda`         | `rescatista+`   | Publication slot agenda (7 days + history), reserve/release/publish, `programado` state, "No lo publiqué", Google Calendar link, urgent slots, in-app reminders and the Events / adoption fairs view (`jornadas` + `jparts`).                                       |
-| `/plam-admin/seguimientos`   | `rescatista+`   | Existing adoption follow-up dashboard enriched with follow-up outcomes, outcome filtering, WhatsApp links, castration tracking and optional team notices.                                                                                                           |
-| `/plam-admin/colaboraciones` | `financeAccess` | Donation receipt submission, destination accounts, verification workflow and automatic accounting income creation.                                                                                                                                                  |
-| `/plam-admin/insumos`        | `rescatista+`   | Supply inventory with stock movements, loans, history, low-stock alerts and optional animal event logging, plus sub-tabs for pickups ("Para levantar", `levantar`) and fundraiser cups (`tazas`, `tazaVentas`).                                                     |
-| `/plam-admin/contabilidad`   | `financeAccess` | Finance accounts (UYU/USD, expense-only), balance, monthly KPIs, category breakdown and movements, plus sub-tabs for veterinary current accounts (`vets`, `vetMovements`) and vaccine requests (`vaccineRecords`, `vaccineLitters`).                                |
-| `/plam-admin/perfil`         | `rescatista+`   | Notification preferences and web push activation.                                                                                                                                                                                                                   |
+| Route                        | Access          | Purpose                                                                                                                                                                                                                                             |
+| ---------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/plam-admin/animales`       | `rescatista+`   | Casos list (same `animals` + `animalPrivateInfo` collections) with the existing search, grid/table views and animal detail/edit flows.                                                                                                              |
+| `/plam-admin/avisos`         | `rescatista+`   | Team chat with urgent messages, replies, reactions, animal linking, pending pickup/event chips and live updates.                                                                                                                                    |
+| `/plam-admin/para-vos`       | `rescatista+`   | In-app notification center: new cases, receipts, chat, pickups, events and due follow-ups since the last visit. Notification preferences live in `/plam-admin/perfil`.                                                                              |
+| `/plam-admin/agenda`         | `rescatista+`   | Publication slot agenda (7 days + history), reserve/release/publish, `programado` state, "No lo publiqué", Google Calendar link, urgent slots, in-app reminders and the Events / adoption fairs view (`jornadas` + `jparts`).                       |
+| `/plam-admin/seguimientos`   | `rescatista+`   | Existing adoption follow-up dashboard enriched with follow-up outcomes, outcome filtering, WhatsApp links, castration tracking and optional team notices.                                                                                           |
+| `/plam-admin/colaboraciones` | `financeAccess` | Donation receipt submission, destination accounts, verification workflow and automatic accounting income creation.                                                                                                                                  |
+| `/plam-admin/insumos`        | `rescatista+`   | Supply inventory with stock movements, loans, history, low-stock alerts and optional animal event logging, plus sub-tabs for pickups ("Para levantar", `levantar`) and fundraiser cups (`tazas`, `tazaVentas`).                                     |
+| `/plam-admin/contabilidad`   | `financeAccess` | Finance accounts (UYU/USD, expense-only), balance, monthly KPIs, category breakdown and movements, plus sub-tabs for veterinary current accounts (`vets`, `vetMovements`) and vaccine requests derived from real animal litters (`vaccineLitters`). |
+| `/plam-admin/perfil`         | `rescatista+`   | Notification preferences and web push activation.                                                                                                                                                                                                   |
 
 ## Finance access
 
@@ -26,8 +26,8 @@ Finance modules are protected in three layers:
    superadmin role).
 3. **Firestore rules**: `isFinance()` requires `role == 'superadmin'` or
    `financeAccess == true` on the user's `authorizedEmails` document. It protects `colab`,
-   `financeAccounts`, `financeMovements`, `vets`, `vetMovements`, `vaccineRecords`,
-   `vaccineLitters` and the `config/colab`, `config/fin`, `config/vetSettings` +
+   `financeAccounts`, `financeMovements`, `vets`, `vetMovements`, `vaccineLitters` and the
+   `config/colab`, `config/fin`, `config/vetSettings` +
    `config/vaccineSettings` documents.
 
 Only a `superadmin` can toggle `financeAccess` from `/plam-admin/usuarios`. Regular admins

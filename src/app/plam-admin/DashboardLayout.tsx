@@ -83,12 +83,6 @@ const NAV_ITEMS: AdminNavItem[] = [
   },
   {
     label: 'Casos',
-    href: '/plam-admin/casos',
-    icon: GridViewIcon,
-    requiredRole: 'rescatista',
-  },
-  {
-    label: 'Animales',
     href: '/plam-admin/animales',
     icon: PetsIcon,
     requiredRole: 'rescatista',

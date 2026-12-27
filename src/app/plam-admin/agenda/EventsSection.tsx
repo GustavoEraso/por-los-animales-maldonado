@@ -854,7 +854,7 @@ export default function EventsSection({ initialEventId }: EventsSectionProps): R
                           <strong className="font-display text-base text-ink">{animalName}</strong>
                           {part.animalId && (
                             <Link
-                              href={`/plam-admin/casos?animal=${part.animalId}`}
+                              href={`/plam-admin/animales/${part.animalId}`}
                               prefetch={false}
                               className="text-xs font-extrabold text-green-forest underline-offset-2 hover:underline"
                             >

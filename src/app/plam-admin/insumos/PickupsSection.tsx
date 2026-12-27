@@ -388,7 +388,7 @@ export default function PickupsSection(): React.ReactElement {
         )}
         {pickup.animalId && (
           <Link
-            href={`/plam-admin/casos?animal=${pickup.animalId}`}
+            href={`/plam-admin/animales/${pickup.animalId}`}
             prefetch={false}
             className={ADMIN_SMALL_BUTTON}
           >

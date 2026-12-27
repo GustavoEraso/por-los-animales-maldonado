@@ -288,7 +288,7 @@ export default function AnimalsPageContent({ initialAnimals }: AnimalsPageConten
               className="flex items-center gap-2 px-2 text-ink/50"
             >
               <CalendarIcon size="md" title="Calendario de adopciones" />
-              <h4 className="text-2xl font-bold underline">Eventos</h4>
+              <h4 className="text-2xl font-bold underline">Historial</h4>
             </Link>
           </div>
 

@@ -22,7 +22,6 @@ const NOTIFICATION_DEFAULTS: NotificationPrefs = {
   caso: true,
   colab: true,
   chat: false,
-  adop: false,
   lev: false,
   ev: false,
   seguimientos: true,
@@ -112,7 +111,6 @@ function parsePreferences(rawPrefs: unknown): NotificationPrefs {
     caso: readBoolean('caso'),
     colab: readBoolean('colab'),
     chat: readBoolean('chat', 'avisos'),
-    adop: readBoolean('adop'),
     lev: readBoolean('lev'),
     ev: readBoolean('ev'),
     seguimientos: readBoolean('seguimientos'),
@@ -355,7 +353,6 @@ export async function verifyFirebaseIdToken(
 
 const AVISO_TITLES: Partial<Record<keyof NotificationPrefs, string>> = {
   urg: '🚨 Urgente',
-  adop: '🎉 Adopciones y bajas',
   lev: '🚗 Para levantar',
   ev: '🎪 Eventos',
   web: '🔄 Cambios en la web',
@@ -409,13 +406,11 @@ export async function handleAvisoCreated(avisoId: string): Promise<number> {
       ? 'lev'
       : kind === 'ev' || tipo === 'ev'
         ? 'ev'
-        : kind === 'adop' || tipo === 'adop'
-          ? 'adop'
-          : tipo === 'seguimiento'
-            ? 'seguimientos'
-            : tipo === 'web'
-              ? 'web'
-              : 'chat';
+        : tipo === 'seguimiento'
+          ? 'seguimientos'
+          : tipo === 'web'
+            ? 'web'
+            : 'chat';
 
   const members = await loadOperationalMembers();
   const recipients = members.filter(
@@ -435,7 +430,7 @@ export async function handleAvisoCreated(avisoId: string): Promise<number> {
       : category === 'ev'
         ? `${ADMIN_URL}/agenda?mode=events${referenceId ? `&event=${encodeURIComponent(referenceId)}` : ''}`
         : animalId
-          ? `${ADMIN_URL}/casos?animal=${encodeURIComponent(animalId)}`
+          ? `${ADMIN_URL}/animales/${encodeURIComponent(animalId)}`
           : `${ADMIN_URL}/avisos`;
 
   return sendToMembers(recipients, {
@@ -454,10 +449,7 @@ export async function handleAvisoCreated(avisoId: string): Promise<number> {
  * @returns Number of successful deliveries
  */
 export async function handleCasoCreated(animalId: string, actorEmail: string): Promise<number> {
-  const [animal, privateInfo] = await Promise.all([
-    getDocument('animals', animalId),
-    getDocument('animalPrivateInfo', animalId),
-  ]);
+  const animal = await getDocument('animals', animalId);
   if (!animal) return 0;
 
   const members = await loadOperationalMembers();
@@ -465,12 +457,7 @@ export async function handleCasoCreated(animalId: string, actorEmail: string): P
     (member) => member.email !== actorEmail.toLowerCase() && wants(member, 'caso')
   );
   const animalName = asString(animal.data.name, 'Sin nombre');
-  const privateData = privateInfo?.data || {};
-  const details = [
-    asString(animal.data.species),
-    asString(animal.data.litterName),
-    asString(privateData.zona),
-  ]
+  const details = [asString(animal.data.species), asString(animal.data.litterName)]
     .filter(Boolean)
     .join(' · ');
   const authorName =
@@ -480,7 +467,7 @@ export async function handleCasoCreated(animalId: string, actorEmail: string): P
   return sendToMembers(recipients, {
     title: `🐾 Caso nuevo: ${animalName}`,
     body,
-    url: `${ADMIN_URL}/casos?animal=${encodeURIComponent(animalId)}`,
+    url: `${ADMIN_URL}/animales/${encodeURIComponent(animalId)}`,
     tag: `caso-${animalId}`,
   });
 }

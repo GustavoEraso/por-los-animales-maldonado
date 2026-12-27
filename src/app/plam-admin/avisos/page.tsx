@@ -443,7 +443,7 @@ export default function ChatPage(): React.ReactElement {
                           )}
                           {aviso.animalId && (
                             <Link
-                              href={`/plam-admin/casos?animal=${aviso.animalId}`}
+                              href={`/plam-admin/animales/${aviso.animalId}`}
                               prefetch={false}
                               className={ADMIN_SMALL_BUTTON}
                             >
@@ -493,7 +493,7 @@ export default function ChatPage(): React.ReactElement {
                         <p className="mt-0.5 whitespace-pre-wrap break-words">{aviso.txt}</p>
                         {aviso.animalId && (
                           <Link
-                            href={`/plam-admin/casos?animal=${aviso.animalId}`}
+                            href={`/plam-admin/animales/${aviso.animalId}`}
                             prefetch={false}
                             onClick={(event) => event.stopPropagation()}
                             className={`mt-1 inline-flex rounded-full px-2 py-1 text-[11px] font-extrabold ${

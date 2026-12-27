@@ -9,7 +9,6 @@ export const NOTIFICATION_DEFAULTS: NotificationPrefs = {
   caso: true,
   colab: true,
   chat: false,
-  adop: false,
   lev: false,
   ev: false,
   seguimientos: true,
@@ -47,11 +46,6 @@ export const NOTIFICATION_OPTIONS: NotificationOption[] = [
   {
     key: 'caso',
     title: 'Casos nuevos',
-    description: '',
-  },
-  {
-    key: 'adop',
-    title: 'Adopciones y bajas',
     description: '',
   },
   {
