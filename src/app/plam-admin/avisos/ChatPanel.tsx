@@ -27,6 +27,129 @@ import type {
 import { logger } from '@/lib/logger';
 
 const REACTION_EMOJIS = ['👍', '❤️', '😂', '🎉', '🙏', '🐾'];
+const SWIPE_REPLY_THRESHOLD = 56;
+const SWIPE_REPLY_MAX = 88;
+
+interface SwipeReplyContainerProps {
+  children: React.ReactNode;
+  onReply: () => void;
+}
+
+/**
+ * Wraps one chat message and lets users swipe horizontally (touch or mouse)
+ * to trigger the reply action, showing a reply indicator while dragging.
+ */
+function SwipeReplyContainer({ children, onReply }: SwipeReplyContainerProps): React.ReactElement {
+  const [offset, setOffset] = useState<number>(0);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const gestureRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    swiping: boolean;
+    offset: number;
+  } | null>(null);
+  const didSwipeRef = useRef<boolean>(false);
+
+  const resetGesture = (): void => {
+    gestureRef.current = null;
+    setOffset(0);
+    setIsDragging(false);
+  };
+
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('article')) return;
+    if (target.closest('a, button, input, textarea, select, summary, label')) return;
+    didSwipeRef.current = false;
+    gestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      swiping: false,
+      offset: 0,
+    };
+  };
+
+  const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const gesture = gestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - gesture.startX;
+    const deltaY = event.clientY - gesture.startY;
+
+    if (!gesture.swiping) {
+      if (Math.abs(deltaY) > 12 && Math.abs(deltaY) > Math.abs(deltaX)) {
+        resetGesture();
+        return;
+      }
+      if (deltaX > 12 && Math.abs(deltaX) > Math.abs(deltaY) * 1.2) {
+        gesture.swiping = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setIsDragging(true);
+        window.getSelection()?.removeAllRanges();
+      } else {
+        return;
+      }
+    }
+
+    didSwipeRef.current = true;
+    const clampedOffset = Math.max(0, Math.min(deltaX, SWIPE_REPLY_MAX));
+    gesture.offset = clampedOffset;
+    setOffset(clampedOffset);
+  };
+
+  const handlePointerUp = (event: React.PointerEvent<HTMLDivElement>): void => {
+    const gesture = gestureRef.current;
+    if (!gesture || gesture.pointerId !== event.pointerId) return;
+    const shouldReply = gesture.swiping && gesture.offset >= SWIPE_REPLY_THRESHOLD;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    resetGesture();
+    if (shouldReply) {
+      onReply();
+    }
+  };
+
+  const handlePointerCancel = (): void => {
+    resetGesture();
+  };
+
+  const handleClickCapture = (event: React.MouseEvent<HTMLDivElement>): void => {
+    if (!didSwipeRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    didSwipeRef.current = false;
+  };
+
+  const indicatorOpacity = Math.min(1, offset / 32);
+
+  return (
+    <div
+      className="relative touch-pan-y"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onClickCapture={handleClickCapture}
+    >
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border-2 border-green-forest bg-paper text-lg font-extrabold text-green-forest transition-opacity"
+        style={{ opacity: indicatorOpacity }}
+      >
+        ↩
+      </span>
+      <div
+        className={isDragging ? '' : 'transition-transform duration-200'}
+        style={{ transform: offset > 0 ? `translateX(${offset}px)` : undefined }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function formatMessageTime(timestamp: number): string {
   return new Date(timestamp).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' });
@@ -396,120 +519,122 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
               return (
                 <div key={aviso.id}>
                   {dayHeader}
-                  {isSystem ? (
-                    <article
-                      className={`mx-auto max-w-2xl cursor-pointer rounded-2xl border-2 bg-paper px-3 py-2 text-sm font-semibold text-ink ${
-                        aviso.urg ? 'border-signal/40 bg-signal/5' : 'border-ink/10'
-                      }`}
-                      onClick={() =>
-                        setSelectedMessageId((previous) =>
-                          previous === aviso.id ? null : aviso.id
-                        )
-                      }
-                    >
-                      <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
-                        {aviso.kind === 'lev'
-                          ? '🚗 Para levantar'
-                          : aviso.kind === 'ev'
-                            ? '🎪 Eventos'
-                            : '💬 Aviso'}
-                        {aviso.urg ? ' · Urgente' : ''}
-                      </p>
-                      <p className="mt-1 whitespace-pre-wrap break-words">{aviso.txt}</p>
-                      <div className="mt-2 flex flex-wrap items-center gap-2">
-                        {aviso.kind === 'lev' && (
-                          <Link
-                            href="/plam-admin/insumos?mode=levantar"
-                            prefetch={false}
-                            className={ADMIN_SMALL_BUTTON}
+                  <SwipeReplyContainer onReply={() => handleReply(aviso)}>
+                    {isSystem ? (
+                      <article
+                        className={`mx-auto max-w-2xl cursor-pointer rounded-2xl border-2 bg-paper px-3 py-2 text-sm font-semibold text-ink ${
+                          aviso.urg ? 'border-signal/40 bg-signal/5' : 'border-ink/10'
+                        }`}
+                        onClick={() =>
+                          setSelectedMessageId((previous) =>
+                            previous === aviso.id ? null : aviso.id
+                          )
+                        }
+                      >
+                        <p className="text-[11px] font-extrabold uppercase tracking-wide text-ink/45">
+                          {aviso.kind === 'lev'
+                            ? '🚗 Para levantar'
+                            : aviso.kind === 'ev'
+                              ? '🎪 Eventos'
+                              : '💬 Aviso'}
+                          {aviso.urg ? ' · Urgente' : ''}
+                        </p>
+                        <p className="mt-1 whitespace-pre-wrap break-words">{aviso.txt}</p>
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {aviso.kind === 'lev' && (
+                            <Link
+                              href="/plam-admin/insumos?mode=levantar"
+                              prefetch={false}
+                              className={ADMIN_SMALL_BUTTON}
+                            >
+                              Abrir →
+                            </Link>
+                          )}
+                          {aviso.kind === 'ev' && (
+                            <Link
+                              href={`/plam-admin/agenda?mode=events${aviso.ref ? `&event=${aviso.ref}` : ''}`}
+                              prefetch={false}
+                              className={ADMIN_SMALL_BUTTON}
+                            >
+                              Abrir →
+                            </Link>
+                          )}
+                          {aviso.animalId && (
+                            <Link
+                              href={`/plam-admin/animales/${aviso.animalId}`}
+                              prefetch={false}
+                              className={ADMIN_SMALL_BUTTON}
+                            >
+                              🐾 {linkedAnimalName || 'Ver animal'}
+                            </Link>
+                          )}
+                          <span className="text-[11px] font-semibold text-ink/50">
+                            {aviso.a ? resolveAuthorName(aviso) : aviso.aName} ·{' '}
+                            {formatMessageTime(aviso.t)}
+                          </span>
+                        </div>
+                        {reactionHtml}
+                        {actions}
+                      </article>
+                    ) : (
+                      <article
+                        className={`max-w-[85%] cursor-pointer rounded-2xl border-2 px-3 py-2 text-sm font-semibold shadow-sticker-sm sm:max-w-[75%] ${
+                          isMine
+                            ? 'ml-auto border-green-forest/30 bg-green-forest text-paper-light'
+                            : 'border-ink/10 bg-paper-light text-ink'
+                        } ${aviso.urg ? 'ring-2 ring-signal' : ''}`}
+                        onClick={() =>
+                          setSelectedMessageId((previous) =>
+                            previous === aviso.id ? null : aviso.id
+                          )
+                        }
+                      >
+                        <p
+                          className={`text-[11px] font-extrabold ${
+                            isMine ? 'text-paper-light/80' : 'text-ink/55'
+                          }`}
+                        >
+                          {resolveAuthorName(aviso)}
+                          {aviso.urg ? ' · 🚨 Urgente' : ''}
+                        </p>
+                        {aviso.re && (
+                          <div
+                            className={`my-1 rounded-2xl border-l-4 px-2 py-1 text-xs ${
+                              isMine
+                                ? 'border-sun bg-paper-light/10 text-paper-light/85'
+                                : 'border-green-forest bg-paper text-ink/70'
+                            }`}
                           >
-                            Abrir →
-                          </Link>
+                            <strong>{aviso.re.n}</strong>: {aviso.re.txt}
+                          </div>
                         )}
-                        {aviso.kind === 'ev' && (
-                          <Link
-                            href={`/plam-admin/agenda?mode=events${aviso.ref ? `&event=${aviso.ref}` : ''}`}
-                            prefetch={false}
-                            className={ADMIN_SMALL_BUTTON}
-                          >
-                            Abrir →
-                          </Link>
-                        )}
+                        <p className="mt-0.5 whitespace-pre-wrap break-words">{aviso.txt}</p>
                         {aviso.animalId && (
                           <Link
                             href={`/plam-admin/animales/${aviso.animalId}`}
                             prefetch={false}
-                            className={ADMIN_SMALL_BUTTON}
+                            onClick={(event) => event.stopPropagation()}
+                            className={`mt-1 inline-flex rounded-full px-2 py-1 text-[11px] font-extrabold ${
+                              isMine
+                                ? 'bg-paper-light/15 text-paper-light'
+                                : 'bg-paper text-green-forest'
+                            }`}
                           >
                             🐾 {linkedAnimalName || 'Ver animal'}
                           </Link>
                         )}
-                        <span className="text-[11px] font-semibold text-ink/50">
-                          {aviso.a ? resolveAuthorName(aviso) : aviso.aName} ·{' '}
-                          {formatMessageTime(aviso.t)}
-                        </span>
-                      </div>
-                      {reactionHtml}
-                      {actions}
-                    </article>
-                  ) : (
-                    <article
-                      className={`max-w-[85%] cursor-pointer rounded-2xl border-2 px-3 py-2 text-sm font-semibold shadow-sticker-sm sm:max-w-[75%] ${
-                        isMine
-                          ? 'ml-auto border-green-forest/30 bg-green-forest text-paper-light'
-                          : 'border-ink/10 bg-paper-light text-ink'
-                      } ${aviso.urg ? 'ring-2 ring-signal' : ''}`}
-                      onClick={() =>
-                        setSelectedMessageId((previous) =>
-                          previous === aviso.id ? null : aviso.id
-                        )
-                      }
-                    >
-                      <p
-                        className={`text-[11px] font-extrabold ${
-                          isMine ? 'text-paper-light/80' : 'text-ink/55'
-                        }`}
-                      >
-                        {resolveAuthorName(aviso)}
-                        {aviso.urg ? ' · 🚨 Urgente' : ''}
-                      </p>
-                      {aviso.re && (
                         <div
-                          className={`my-1 rounded-2xl border-l-4 px-2 py-1 text-xs ${
-                            isMine
-                              ? 'border-sun bg-paper-light/10 text-paper-light/85'
-                              : 'border-green-forest bg-paper text-ink/70'
+                          className={`mt-1 text-right text-[10px] font-semibold ${
+                            isMine ? 'text-paper-light/70' : 'text-ink/45'
                           }`}
                         >
-                          <strong>{aviso.re.n}</strong>: {aviso.re.txt}
+                          {formatMessageTime(aviso.t)}
                         </div>
-                      )}
-                      <p className="mt-0.5 whitespace-pre-wrap break-words">{aviso.txt}</p>
-                      {aviso.animalId && (
-                        <Link
-                          href={`/plam-admin/animales/${aviso.animalId}`}
-                          prefetch={false}
-                          onClick={(event) => event.stopPropagation()}
-                          className={`mt-1 inline-flex rounded-full px-2 py-1 text-[11px] font-extrabold ${
-                            isMine
-                              ? 'bg-paper-light/15 text-paper-light'
-                              : 'bg-paper text-green-forest'
-                          }`}
-                        >
-                          🐾 {linkedAnimalName || 'Ver animal'}
-                        </Link>
-                      )}
-                      <div
-                        className={`mt-1 text-right text-[10px] font-semibold ${
-                          isMine ? 'text-paper-light/70' : 'text-ink/45'
-                        }`}
-                      >
-                        {formatMessageTime(aviso.t)}
-                      </div>
-                      {reactionHtml}
-                      {actions}
-                    </article>
-                  )}
+                        {reactionHtml}
+                        {actions}
+                      </article>
+                    )}
+                  </SwipeReplyContainer>
                 </div>
               );
             })}
