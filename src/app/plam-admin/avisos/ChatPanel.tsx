@@ -253,6 +253,12 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
     return map;
   }, [users]);
 
+  const eventById = useMemo(() => {
+    const map = new Map<string, JornadaType>();
+    events.forEach((event) => map.set(event.id, event));
+    return map;
+  }, [events]);
+
   useEffect(() => {
     const container = messagesContainerRef.current;
     if (container) {
@@ -489,6 +495,9 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
               const linkedAnimalName = aviso.animalId
                 ? animalNameById.get(aviso.animalId)
                 : undefined;
+              const linkedEvent =
+                aviso.kind === 'ev' && aviso.ref ? eventById.get(aviso.ref) : undefined;
+              const linkedEventFlyer = linkedEvent?.flyer;
               const isSystem = Boolean(aviso.kind) || (!aviso.a && aviso.aName);
               const reactionHtml = reactions.length > 0 && (
                 <div className="mt-1 flex flex-wrap gap-1">
@@ -572,6 +581,25 @@ export default function ChatPanel({ variant = 'page' }: ChatPanelProps): React.R
                         <div className="mt-1">
                           <LinkifiedMessageText text={aviso.txt} />
                         </div>
+                        {linkedEventFlyer?.imgUrl && (
+                          <Link
+                            href={`/plam-admin/agenda?mode=events&event=${linkedEvent?.id || aviso.ref}`}
+                            prefetch={false}
+                            onClick={(clickEvent) => clickEvent.stopPropagation()}
+                            className="mt-2 block w-fit"
+                          >
+                            <img
+                              src={linkedEventFlyer.imgUrl}
+                              alt={
+                                linkedEvent?.titulo
+                                  ? `Flyer de ${linkedEvent.titulo}`
+                                  : 'Flyer del evento'
+                              }
+                              loading="lazy"
+                              className="max-h-72 max-w-full rounded-2xl border-2 border-ink/10 object-contain"
+                            />
+                          </Link>
+                        )}
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           {aviso.kind === 'lev' && (
                             <Link
