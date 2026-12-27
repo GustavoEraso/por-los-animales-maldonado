@@ -27,6 +27,7 @@ import { notifyPlamEvent } from '@/lib/plamNotify';
 import generateId from '@/lib/generateId';
 import { logger } from '@/lib/logger';
 import { formatDateKey, formatMoney, formatRelativeTime, getTodayKeyUY } from '@/lib/adminFormat';
+import { normalizeManager } from '@/lib/data/seguimientos';
 import {
   CASE_HIDDEN_FILTER_STAGES,
   CASE_STAGE_CLASSES,
@@ -400,10 +401,10 @@ export default function CasosPage(): React.ReactElement {
           animal.species,
           animal.litterName,
           privateInfo?.zona,
-          (privateInfo?.caseManager || []).join(' '),
+          normalizeManager(privateInfo?.caseManager).join(' '),
           privateInfo?.contactName,
           contactText,
-          (privateInfo?.notes || []).join(' '),
+          normalizeManager(privateInfo?.notes).join(' '),
         ]
           .join(' ')
           .toLowerCase()
@@ -756,6 +757,7 @@ export default function CasosPage(): React.ReactElement {
           <section className="grid max-w-5xl gap-3 sm:grid-cols-2">
             {filteredCases.map(({ animal, privateInfo, stage }) => {
               const imageUrl = animal.images?.[0]?.imgUrl;
+              const caseManagers = normalizeManager(privateInfo?.caseManager);
               return (
                 <button
                   key={animal.id}
@@ -801,9 +803,9 @@ export default function CasosPage(): React.ReactElement {
                         </span>
                       )}
                     </span>
-                    {(privateInfo?.caseManager || []).length > 0 && (
+                    {caseManagers.length > 0 && (
                       <span className="mt-1 block truncate text-[11px] font-semibold text-ink/45">
-                        A cargo: {(privateInfo?.caseManager || []).join(', ')}
+                        A cargo: {caseManagers.join(', ')}
                       </span>
                     )}
                   </span>
@@ -850,7 +852,7 @@ export default function CasosPage(): React.ReactElement {
                 ['Edad', selectedCase.animal.lifeStage],
                 ['Camada', selectedCase.animal.litterName],
                 ['Zona', selectedCase.privateInfo?.zona],
-                ['A cargo de', (selectedCase.privateInfo?.caseManager || []).join(', ')],
+                ['A cargo de', normalizeManager(selectedCase.privateInfo?.caseManager).join(', ')],
                 ['Contacto', selectedCase.privateInfo?.contactName],
                 [
                   'Ingresó',
@@ -873,11 +875,11 @@ export default function CasosPage(): React.ReactElement {
                 ))}
             </dl>
 
-            {(selectedCase.privateInfo?.notes || []).length > 0 && (
+            {normalizeManager(selectedCase.privateInfo?.notes).length > 0 && (
               <div className="rounded-2xl bg-paper p-3">
                 <h3 className="text-[11px] font-extrabold uppercase text-ink/50">Notas</h3>
                 <p className="mt-1 whitespace-pre-wrap text-sm font-semibold text-ink">
-                  {(selectedCase.privateInfo?.notes || []).join('\n')}
+                  {normalizeManager(selectedCase.privateInfo?.notes).join('\n')}
                 </p>
               </div>
             )}

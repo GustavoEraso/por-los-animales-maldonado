@@ -14,6 +14,7 @@ import {
 import { NOTIFICATION_DEFAULTS } from '@/lib/notifications';
 import { handleToast } from '@/lib/handleToast';
 import { formatMoney, formatRelativeTime } from '@/lib/adminFormat';
+import { normalizeManager } from '@/lib/data/seguimientos';
 import { ADMIN_CARD_CLASS, ADMIN_PANEL_CLASS } from '@/lib/adminUi';
 import type {
   Animal,
@@ -281,7 +282,9 @@ export default function ParaVosPage(): React.ReactElement {
       if (privateInfo.followUpStatus === 'closed') return;
       const nextFollowUpDate = Number(privateInfo.nextFollowUpDate || 0);
       if (nextFollowUpDate <= 0 || nextFollowUpDate > endOfToday.getTime()) return;
-      const managers = (privateInfo.followUpManager || []).map((manager) => manager.toLowerCase());
+      const managers = normalizeManager(privateInfo.followUpManager).map((manager) =>
+        manager.toLowerCase()
+      );
       if (!managers.includes(memberEmail)) return;
       pushItem(
         'seg',

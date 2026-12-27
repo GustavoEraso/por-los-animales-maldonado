@@ -13,6 +13,7 @@ import { handleToast } from '@/lib/handleToast';
 import generateId from '@/lib/generateId';
 import { formatDateKey, getTodayKeyUY } from '@/lib/adminFormat';
 import { deriveCaseStage, isCaseStageOpen } from '@/lib/casos';
+import { normalizeManager } from '@/lib/data/seguimientos';
 import {
   ADMIN_CARD_CLASS,
   ADMIN_GHOST_BUTTON,
@@ -351,7 +352,7 @@ export default function VaccinesSection(): React.ReactElement {
         .map((item) => getDateKeyFromTimestamp(Number(item.animal.waitingSince || 0)))
         .filter(Boolean)
         .sort();
-      const managerId = String(firstItem.privateInfo?.caseManager?.[0] || '');
+      const managerId = String(normalizeManager(firstItem.privateInfo?.caseManager)[0] || '');
       const managerName =
         userNameByEmail.get(managerId.toLowerCase()) || managerId || currentUser.name;
       const litterId = generateId();

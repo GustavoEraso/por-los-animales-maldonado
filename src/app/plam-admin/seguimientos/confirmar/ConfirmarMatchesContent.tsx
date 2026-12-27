@@ -10,6 +10,7 @@ import { postFirestoreData } from '@/lib/firebase/postFirestoreData';
 import { handlePromiseToast, handleToast } from '@/lib/handleToast';
 import { generateAnimalId } from '@/lib/generateAnimalId';
 import { createTimestamp } from '@/lib/dateUtils';
+import { normalizeManager } from '@/lib/data/seguimientos';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Loader from '@/components/Loader';
 import { Modal } from '@/components/Modal';
@@ -790,10 +791,11 @@ export default function ConfirmarMatchesContent(): React.ReactElement {
       {
         key: 'followUpManager',
         label: 'Resp. seguimiento',
-        currentValue: pi?.followUpManager?.join(', ') ?? '(vacío)',
+        currentValue: normalizeManager(pi?.followUpManager).join(', ') || '(vacío)',
         newValue: ev.followUpManager || '(vacío)',
         hasChanged:
-          (ev.followUpManager || '') !== (pi?.followUpManager?.[0] ?? '') && !!ev.followUpManager,
+          (ev.followUpManager || '') !== (normalizeManager(pi?.followUpManager)[0] ?? '') &&
+          !!ev.followUpManager,
       },
       {
         key: 'newName',
